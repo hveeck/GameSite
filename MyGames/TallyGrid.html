@@ -1009,7 +1009,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
 .card-face{background:#fffefa!important;border-color:#d8d7d2!important;box-shadow:0 2px 4px #0003,0 1px 0 #fff inset!important;border-radius:6px!important}.grid-cell .card-face{width:78%;height:96%}.hand-card-wrapper .card-face{width:100%;height:100%}.combo-slot .card-face{width:100%;height:calc(100% - 16px)}
 </style><style>
 .centered-settings{text-align:center;display:flex;justify-content:center}.mobile-layout #game-container{max-width:390px}.mobile-layout #setup-screen{padding:10px}.mobile-layout .setup-modal{width:100%;max-width:390px;padding:20px 16px}.mobile-layout .top-utility-bar{flex-direction:column;gap:8px}.mobile-layout .util-buttons{flex-wrap:wrap;justify-content:center;gap:5px}.mobile-layout .icon-btn{font-size:11px;padding:7px 9px}.mobile-layout .board-arena-wrapper{max-width:370px;padding:8px}.mobile-layout .board-5x5{gap:4px}.mobile-layout .hand-card-wrapper{width:54px;height:76px}.mobile-layout .player-dashboard,.mobile-layout .opponent-dashboard{width:100%;padding:10px}.mobile-layout .score-number{font-size:24px}.mobile-layout .side-player{position:static;width:auto;margin:5px;padding:10px;align-self:stretch}.mobile-layout .side-player[hidden]{display:none}.mobile-layout .player-hand-dock{width:100%;padding:10px}.mobile-layout .powers-legend-bar{flex-wrap:wrap;gap:8px}.mobile-layout .result-card{max-width:390px;padding:16px}.mobile-layout .combo-layout{--combo-width:44px;--combo-height:65px;gap:7px}
-</style><style>#screen-size{position:fixed;top:12px;right:12px;z-index:2500;background:#1b2530;border:1px solid #526170;box-shadow:0 2px 8px #0003} .top-utility-bar{margin-top:38px}#setup-screen{padding-top:60px}@media(max-width:480px){#screen-size{top:8px;right:8px;font-size:11px}}</style><style>.name-input{width:100%;padding:11px 13px;background:#111820;color:#edf1f5;border:1px solid #526170;border-radius:8px;font:inherit}.name-input:focus{outline:2px solid #d8b563;outline-offset:2px}[hidden]{display:none!important}</style><style>.hint-cell{outline:3px solid #e8bc63;outline-offset:2px}.util-buttons{flex-wrap:wrap}</style><style>#solo-goals{font-size:12px;color:#93a4b6;text-align:center;line-height:1.7;padding:2px 8px}#solo-goals strong{font-weight:500;color:#becbd7}</style><style>.three-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.three-settings>div{min-width:0;text-align:center}.three-settings .setup-btn{width:100%;padding:10px 3px;font-size:12px;white-space:nowrap}.three-settings .setup-label{font-size:10px;letter-spacing:.4px}.bot-hand-preview{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.bot-hand-preview .card-face{width:30px!important;height:42px!important;flex:none}.bot-hand-preview .card-face svg{width:100%;height:100%}@media(max-width:480px){.setup-modal{padding:16px 12px}.three-settings .setup-btn{font-size:10px}}</style><style>
+</style><style>#screen-size{position:fixed;top:12px;right:12px;z-index:2500;background:#1b2530;border:1px solid #526170;box-shadow:0 2px 8px #0003} .top-utility-bar{margin-top:38px}#setup-screen{padding-top:60px}@media(max-width:480px){#screen-size{top:8px;right:8px;font-size:11px}}</style><style>.name-input{width:100%;padding:11px 13px;background:#111820;color:#edf1f5;border:1px solid #526170;border-radius:8px;font:inherit}.name-input:focus{outline:2px solid #d8b563;outline-offset:2px}[hidden]{display:none!important}</style><style>.hint-cell{outline:3px solid #e8bc63;outline-offset:2px}.util-buttons{flex-wrap:wrap}</style><style>#solo-goals{font-size:12px;color:#93a4b6;text-align:center;line-height:1.7;padding:2px 8px}#solo-goals strong{font-weight:500;color:#becbd7}</style><style>.three-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.three-settings>div{min-width:0;text-align:center}.three-settings .setup-btn{width:100%;padding:10px 3px;font-size:12px;white-space:nowrap}.three-settings .setup-label{font-size:10px;letter-spacing:.4px}.bot-hand-preview{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}.bot-hand-preview .card-face{width:30px!important;height:42px!important;flex:none}.bot-hand-preview .card-face svg{width:100%;height:100%}@media(max-width:480px){.setup-modal{padding:16px 12px}.three-settings .setup-btn{font-size:10px}}</style><style>
 .open-bot-hands{width:100%;display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:10px}
 .bot-hand-dock{min-width:0;flex:1 1 185px;max-width:100%;background:rgba(15,23,42,.75);border:1px solid rgba(229,184,105,.35);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:9px}
 .bot-hand-dock .hand-header{width:100%;display:flex;justify-content:space-between;gap:8px}
@@ -1051,7 +1051,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
 
       <!-- Board Setup Selection -->
       <div class="setup-group">
-        <label class="setup-label">Board Setup</label>
+        <label class="setup-label">Opening layout (Open Canvas: 1 center card; Cross: 5-card cross; Checkerboard: 13 cards)</label>
         <div class="setup-options" id="opt-setup">
           <button type="button" class="setup-btn" data-val="cross">Cross</button>
           <button type="button" class="setup-btn active" data-val="open">Open Canvas</button>
@@ -1063,9 +1063,9 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       <div class="setup-group"><label class="setup-label">Players</label><div class="setup-options" id="opt-players"><button class="setup-btn" data-count="1">1 player</button><button class="setup-btn active" data-count="2">2 players</button><button class="setup-btn" data-count="3">3 players</button><button class="setup-btn" data-count="4">4 players</button></div></div>
       <p id="solo-desc" class="setup-desc" hidden>Solo: fill the board and earn the highest score you can. Same deck and scoring.</p>
       <div class="setup-group"><div class="three-settings">
-<div><span class="setup-label">J/Q/K Court Powers</span><button class="setup-btn" id="toggle-powers" aria-pressed="false">Powers: Off</button></div>
-<div><span class="setup-label">Scoring</span><button class="setup-btn" id="toggle-scoring" aria-pressed="false">Classic scoring</button></div>
-<div><span class="setup-label">Bot Hands</span><button class="setup-btn" id="toggle-hands" aria-pressed="false">Closed hands</button></div>
+<div><span class="setup-label">Court Powers (optional)</span><button class="setup-btn" id="toggle-powers" aria-pressed="false">Powers: Off</button></div>
+
+<div><span class="setup-label">Hands (Closed = hidden; Open = visible)</span><button class="setup-btn" id="toggle-hands" aria-pressed="false">Closed hands</button></div>
 </div></div>
       <button type="button" class="btn-start-match" id="btn-start-match">Start Match</button>
     </div>
@@ -1130,6 +1130,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
         <span id="hand-owner-label">Your Hand (Select a Card to Play)</span>
         <span id="deck-count-label">Deck: 45 cards</span>
       </div>
+      <div id="refresh-panel" style="display:none;width:100%;text-align:center;font-size:12px;color:#d6dfe6"></div>
       <div class="hand-cards-row" id="hand-cards-row">
         <!-- Up to 4 cards populated via JS -->
       </div>
@@ -1176,7 +1177,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
     <div class="modal-card">
       <button type="button" class="modal-btn-close" id="btn-close-joker">&times;</button>
       <h2 class="modal-title">Chameleon Joker</h2>
-      <p class="modal-desc">Assign this Joker any Rank (A–10) and Suit for scoring combinations.</p>
+      <p class="modal-desc">Choose its rank and suit for this play. With court powers on, it remains wild on every future turn. With powers off, afterward it counts as 1 or 10 for sums only.</p>
       
       <div style="font-size:0.75rem; color:var(--gold-primary); margin-bottom:6px; font-weight:700;">CHOOSE RANK</div>
       <div class="joker-picker-ranks" id="joker-rank-picker">
@@ -1209,43 +1210,28 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
     <div class="modal-card" style="max-width: 500px;">
       <button type="button" class="modal-btn-close" id="btn-close-rules">&times;</button>
       <h2 class="modal-title">Rules & Scoring Guide</h2>
-      <div class="rules-list">
-        <div class="rules-section-title">Objective & Playing</div>
-        <div>Play on a 5×5 grid with 1–4 players. The game uses one shuffled 54-card deck: 52 standard cards and 2 Jokers, with no replacement. Take turns placing one card from your hand in an empty space touching a card already on the board <strong>by an edge</strong> (up, down, left, or right), then draw a replacement card when available. Diagonal-only contact does not count. The initial board varies with your chosen layout. In multiplayer, the highest total score when the board fills wins; in solo, maximize your final total.</div>
-        <div class="rules-section-title">Card Values — Both Scoring Modes</div>
-        <div><strong>Ace = 1.</strong> Number cards <strong>2–10</strong> are worth their printed number. <strong>Jack, Queen, and King = 10 points each</strong> when adding card values for 15 and 31. For runs, ranks are A, 2, 3, …, 10, J, Q, K in that order (Ace is low). For pairs, cards must match <em>rank</em>, not just value: J and K are both worth 10 in sums but do <strong>not</strong> form a pair. Suits are ♠, ♥, ♦, ♣.</div>
-        <div class="rules-section-title">General Scoring</div>
-        <div>You score combinations <strong>created or extended by the card you just placed</strong>; a combination must include that new card. You may earn several awards on a single move (such as a 15 and a pair). Scores are awarded immediately; combinations already sitting on the board are not scored again unless they form a new qualifying combination involving your played card. The same card can take part in multiple distinct combinations.</div>
-        <div id="rookie-rules">
-          <div class="rules-section-title">Classic Scoring — Straight Rows or Columns</div>
-          <div>Every scoring combination must occupy <strong>consecutive, uninterrupted cells in the same single row or column</strong>, including your new card. No gaps, bends, branching, or diagonal connections. <strong>Flushes never score in Classic.</strong></div>
-          <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
-            <li><strong>15 = 3 points:</strong> Each distinct consecutive segment of at least two cards totaling exactly 15. Example: 7 + 8 = 15; J + 5 = 15 because J is worth 10.</li>
-            <li><strong>Pairs and sets:</strong> Consecutive identical ranks in the same row/column earn <strong>2 points for 2</strong>, <strong>6 for 3</strong>, <strong>12 for 4</strong>, or <strong>15 for 5</strong>. Different suits can pair. Example: 9♠ next to 9♥ makes a pair; J and Q do not.</li>
-            <li><strong>Runs:</strong> 3 consecutive cells showing consecutive ranks <em>in ascending or descending spatial order</em> earn <strong>4 points</strong>; 4 cards earn <strong>8</strong>; 5 earn <strong>12</strong>. Example: 4–5–6 scores; 5–4–6 does not. A smaller run fully contained within a longer scored run is not counted again.</li>
-            <li><strong>31 = 6 points:</strong> All currently occupied cards in the entire row or column must total exactly 31 (even if one or more spaces are still empty). You cannot skip an occupied card to make 31. Filling an empty space later does not undo previously earned points. Each <strong>row</strong> and each <strong>column</strong> can award a 31 bonus only <strong>once during the entire game</strong>, regardless of which player earned it. A new 31 on an already-claimed row/column earns no second bonus.</li>
-          </ul>
-        </div>
-        <div id="pro-rules">
-          <div class="rules-section-title">Expanded Scoring — Connected Shapes</div>
-          <div>For <strong>15s, runs, and flushes</strong>, cards may form any <strong>orthogonally connected</strong> group that includes the newly placed card: a chain, bend, T, or branch all qualify. Every card in the group must be reachable from another group card through edge-to-edge touches. <strong>Diagonals alone do not connect.</strong> These connected groups contain 2–5 cards for 15s and 3–5 for runs/flushes. Cards need not appear in rank order on the grid for an Expanded run.</div>
-          <ul style="padding-left:18px;display:flex;flex-direction:column;gap:5px">
-            <li><strong>15 = 3 points:</strong> Every distinct connected group of 2–5 cards totaling exactly 15. Example: a 7 and 8 touching on a corner-shaped chain still score if the cards of the chosen group connect edge-to-edge.</li>
-            <li><strong>Runs:</strong> A connected group containing 3, 4, or 5 <strong>distinct consecutive ranks in any arrangement</strong> earns <strong>4, 8, or 12 points</strong>. Example: 5–4–6 can score in Expanded as long as the three cards form a connected group. A contained shorter run is not awarded again when its longer run scores.</li>
-            <li><strong>Flushes:</strong> 3, 4, or 5 connected cards <strong>all of the same suit</strong> earn <strong>2, 4, or 8 points</strong>. Contained smaller flushes are not also awarded when a larger flush scores. A Queen uses its printed suit, not a wildcard suit.</li>
-            <li><strong>Pairs and sets:</strong> Unlike the three combinations above, pairs remain <strong>straight and consecutive in a single row or column</strong>. Exact matching rank awards <strong>2/6/12/15 points</strong> for 2/3/4/5 cards.</li>
-            <li><strong>31 = 6 points:</strong> The values of <strong>every currently occupied card in the entire row or column</strong> must total exactly 31. Empty spaces are allowed, but you cannot omit occupied cards or score a subsection. The bonus may be collected <strong>only once per row and once per column across the whole game</strong>.</li>
-          </ul>
-        </div>
-        <div class="rules-section-title">J/Q/K Court Powers — Optional</div>
-        <div>The <strong>J/Q/K Court Powers</strong> setup switch starts <strong>Off</strong>. With powers Off, J/Q/K are regular cards (value 10 for sums; J, Q, K as their respective ranks in runs and sets). When powers are On:</div>
-        <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px">
-          <li><strong>Jack — Suit Strike:</strong> In addition to regular scoring, gain <strong>+3 points per card</strong> directly adjacent above/below/left/right that shares the Jack’s printed suit. Diagonals do not count.</li>
-          <li><strong>Queen — Wild Run:</strong> A Queen may stand for a missing rank <strong>in a run only</strong>. In Classic its position must fit the straight ascending/descending run; in Expanded it can stand for a needed rank anywhere in the connected group. It is still worth <strong>10 for 15/31</strong>, counts as rank Q for pairs, and uses its actual printed suit for Expanded flushes.</li>
-          <li><strong>King — The Usurper:</strong> Play normally into an empty valid cell, or <strong>once per player per game</strong> use a King to overwrite an existing <strong>A–10</strong> card on the board, removing that old card. The King keeps its printed rank, suit, and sum value of <strong>10</strong>; it is <strong>not a wildcard</strong>. A King cannot overwrite J, Q, K, or Joker cards.</li>
-        </ul>
-        <div class="rules-section-title">Jokers & Hand Visibility</div>
-        <div><strong>Joker — Chameleon:</strong> When you play either Joker, choose any <strong>A–10 rank</strong> and one of the four suits. It then scores using those chosen properties (the chosen rank also determines its value for 15 and 31). Jokers are present regardless of whether court powers are enabled. <strong>Open Hands</strong> shows the bots’ cards; <strong>Closed Hands</strong> hides them. Neither changes how points are calculated.</div>
+      <div class="rules-list" style="max-height:65vh;gap:9px;">
+        <div class="rules-section-title">Setup (1–4 players)</div>
+        <div>Use a 54-card deck (including 2 Jokers). Place the opening cards on the board, then deal <strong>4 cards to each player</strong>. <strong>Closed hands (default)</strong>: opponents cannot see your cards. <strong>Open hands</strong>: everyone's cards are visible. Board cards are always face up.</div>
+        <div><strong>Opening:</strong> Open Canvas (default): one center card. Cross: center and its four neighbors (for 3 players, leave the TOP arm empty). Checkerboard: 13 alternating cards.</div>
+        <div><strong>Court powers:</strong> Off (default), or On for the powers listed below.</div>
+        <div class="rules-section-title">Taking a Turn</div>
+        <div>Place one card in an empty space touching an existing card horizontally or vertically. Score all newly created combinations that include your card, then draw back to 4 cards when possible. Highest total when the board fills wins.</div>
+        <div><strong>Hand Refresh (2 players only):</strong> Instead of placing a card, discard 1–4 cards and draw replacements. Your turn ends. Not available with 3 or 4 players.</div>
+        <div class="rules-section-title">Card Values</div>
+        <div>A = 1; 2–10 = face value; J, Q, K = 10 for sums. Runs use ranks A, 2, …, 10, J, Q, K. Sets match rank, not numerical value.</div>
+        <div><strong>Joker (powers off):</strong> When first played, choose any A–10 rank and suit. On later turns, it counts as 1 or 10 for sums only, never for runs or sets.</div>
+        <div class="rules-section-title" id="rookie-rules">Scoring</div>
+        <div>Only consecutive cards in a single straight row or column, no gaps or diagonals. Each combination must include your just-placed card. Multiple combinations can score. No flushes.</div>
+        <div><strong>Pairs / sets:</strong> 2 of a kind = 2; 3 = 6; 4 = 12; 5 = 15 points.</div>
+        <div><strong>Runs:</strong> 3 cards = 4; 4 = 8; 5 = 12 points. Ranks must ascend or descend in spatial order.</div>
+        <div><strong>Sum of 15:</strong> 4 points. <strong>Sum of 31:</strong> 8 points. A 31 can only be scored once per row and once per column during the game.</div>
+        <div class="rules-section-title">Optional Court Powers</div>
+        <div>All J, Q, K remain worth <strong>10 for sums</strong>.</div>
+        <div><strong>Jack — Suit Strike:</strong> +5 points for each edge-adjacent card of the Jack's suit.</div>
+        <div><strong>Queen — Wild Queen:</strong> Substitute any rank for runs or pairs/sets. Still 10 for sums.</div>
+        <div><strong>King — Royal Double:</strong> Playing a King doubles the entire score from that move, including all scoring combinations.</div>
+        <div><strong>Joker (powers on):</strong> Always wild, as any rank A–10 and any suit. It may change its value and suit on EVERY future turn and between scoring combinations, but cannot copy court powers.</div>
       </div>
       <button type="button" class="btn-action-primary" style="margin-top:16px;" id="btn-close-rules-bottom">Got It</button>
     </div>
@@ -1491,89 +1477,64 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       return [...withHead, ...withoutHead];
     }
 
-    function evaluateLine(cards, newCard = null) {
-      if (!cards || cards.length < 2) {
-        return { score: 0, breakdowns: [], is31: false };
+    // Jokers are flexible after placement. Without powers, existing Jokers
+    // may contribute 1 or 10 to sums only; with powers, any A-10 rank/suit.
+    function optionsForSum(card, newCard) {
+      if (!card.isJoker) return [card.value];
+      if (GameState.powersEnabled) return [1,2,3,4,5,6,7,8,9,10];
+      return card === newCard ? [card.value] : [1,10];
+    }
+    function sumsTo(cards, target, newCard) {
+      let sums=new Set([0]);
+      for(const card of cards){const next=new Set();for(const sum of sums)for(const v of optionsForSum(card,newCard))next.add(sum+v);sums=next;}
+      return sums.has(target);
+    }
+    function rankOptions(card,newCard) {
+      if(card.isJoker){
+        if(GameState.powersEnabled)return [1,2,3,4,5,6,7,8,9,10];
+        return card===newCard?[card.rankVal]:[];
       }
-
-      let score = 0;
-      const breakdowns = [];
-
-      // Fifteens use uninterrupted segments containing the newly played card. 31 is evaluated separately across every occupied card in the entire row/column.
-      let is31 = false;
-      for (let start=0; start<cards.length; start++) {
-        for(let end=start+2; end<=cards.length; end++) {
-          const combo=cards.slice(start,end);
-          if(newCard && !combo.includes(newCard)) continue;
-          const sum=combo.reduce((n,c)=>n+c.value,0);
-          if(sum===15) { score+=3; breakdowns.push({text:'Fifteen',pts:3,cards:combo}); }
-        }
-      }
-
-      // 3. Pairs / Sets
-      // Matching ranks must occupy consecutive touching cells in this line.
-      for (let start = 0; start < cards.length;) {
-        let end = start + 1;
-        while (end < cards.length && cards[end].rank === cards[start].rank) end++;
-        const group = cards.slice(start, end);
-        const count = group.length;
-        if (count >= 2 && (!newCard || group.includes(newCard))) {
-          const pts = count===5 ? 15 : count * (count - 1);
-          score += pts;
-          const name = count === 2 ? 'Pair' : `${count}-of-a-kind`;
-          breakdowns.push({text: `${name} of ${cards[start].rank}s`, pts, cards: group});
-        }
-        start = end;
-      }
-
-      // Runs: consecutive touching cells; each enabled Queen can fill one rank.
-      const countedRuns=[];
-      for(const len of [5,4,3]) {
-        for(let start=0;start+len<=cards.length;start++) {
-          const indices=Array.from({length:len},(_,i)=>start+i);
-          const group=cards.slice(start,start+len);
-          if(newCard && !group.includes(newCard)) continue;
-          if(countedRuns.some(full=>indices.every(i=>full.includes(i)))) continue;
-          const ranks=group.map(c=>c.rankVal);
-          const natural=[1,-1].some(direction=>ranks.every((rank,i)=>i===0||rank===ranks[i-1]+direction));
-          let wild=false;
-          if(!natural && GameState.powersEnabled && group.some(c=>c.rank==='Q')) {
-            for(const direction of [1,-1]) {
-              const fixedIndex=group.findIndex(c=>c.rank!=='Q');
-              const first=fixedIndex===-1?(direction===1?1:13):group[fixedIndex].rankVal-direction*fixedIndex;
-              if(group.every((c,i)=>{
-                const expected=first+direction*i;
-                return expected>=1&&expected<=13&&(c.rank==='Q'||c.rankVal===expected);
-              })) {wild=true;break;}
-            }
-          }
-          if(natural||wild) {
-            countedRuns.push(indices);
-            const pts=({3:4,4:8,5:12})[len];score+=pts;
-            breakdowns.push({text:`${wild?'Queen Wild ':''}Run of ${len} (${group.map(c=>c.rank).join('-')})`,pts,cards:group});
-          }
-        }
-      }
-
-      // 5. Flushes
-      // Natural suits only: Queens never substitute another suit.
-      const naturalFlushGroups=[];
-      for(let start=0;GameState.scoringMode==='pro' && start<cards.length;) {
-        let end=start+1;
-        while(end<cards.length && cards[end].suit===cards[start].suit) end++;
+      if(GameState.powersEnabled && card.rank==='Q')return Array.from({length:13},(_,i)=>i+1);
+      return [card.rankVal];
+    }
+    function evaluateLine(cards, newCard=null) {
+      let score=0;const breakdowns=[];
+      if(cards.length<2)return {score,breakdowns,is31:false};
+      for(let start=0;start<cards.length;start++)for(let end=start+2;end<=cards.length;end++){
         const group=cards.slice(start,end);
-        if(group.length>=3) {
-          naturalFlushGroups.push(group);
-          if(!newCard || group.includes(newCard)) {
-            const pts=({3:2,4:4,5:8})[group.length];score+=pts;breakdowns.push({text:`Flush of ${group.length} ${group[0].suit}`,pts,cards:group});
-          }
-        }
-        start=end;
+        if(newCard&&!group.includes(newCard))continue;
+        if(sumsTo(group,15,newCard)) {score+=4;breakdowns.push({text:'Fifteen',pts:4,cards:group});}
       }
-      return { score, breakdowns, is31 };
+      // Sets: a Queen (powers on) or Joker (powers on, or on its initial
+      // turn with powers off) can complete any matching rank.
+      for(let len=5;len>=2;len--)for(let start=0;start+len<=cards.length;start++){
+        const group=cards.slice(start,start+len);
+        if(newCard&&!group.includes(newCard))continue;
+        if(!group.every(c=>rankOptions(c,newCard).length))continue;
+        if(!rankOptions(group[0],newCard).some(rank=>group.every(c=>rankOptions(c,newCard).includes(rank))))continue;
+        if(breakdowns.some(b=>b.kind==='set'&&group.every(c=>b.cards.includes(c))))continue;
+        const pts=({2:2,3:6,4:12,5:15})[len];score+=pts;
+        breakdowns.push({text:len===2?'Pair':`${len}-of-a-kind`,pts,cards:group,kind:'set'});
+      }
+      const counted=[];
+      for(const len of [5,4,3])for(let start=0;start+len<=cards.length;start++){
+        const group=cards.slice(start,start+len);
+        if(newCard&&!group.includes(newCard))continue;
+        if(counted.some(g=>group.every(c=>g.includes(c))))continue;
+        const valid=[1,-1].some(direction=>{
+          for(let base=1;base<=13;base++)if(group.every((card,i)=>{
+            const rank=base+direction*i;
+            return rank>=1&&rank<=13&&rankOptions(card,newCard).includes(rank);
+          }))return true;
+          return false;
+        });
+        if(valid){const pts=({3:4,4:8,5:12})[len];score+=pts;counted.push(group);
+          breakdowns.push({text:`Run of ${len}`,pts,cards:group});}
+      }
+      return {score,breakdowns,is31:false};
     }
 
-    function getContinuousLine(board, r, c, isHorizontal) {
+        function getContinuousLine(board, r, c, isHorizontal) {
       const cards = [];
       const cellCoords = [];
       let startIdx, endIdx;
@@ -1636,7 +1597,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       let score=0; const breakdowns=[];
       // Distinct connected subsets of 2-5 cards totalling fifteen.
       for(const e of entries){
-        if(e.cards.reduce((sum,v)=>sum+v.value,0)===15){score+=3;breakdowns.push({text:'Connected fifteen',pts:3,cards:e.cards});}
+        if(e.cards.reduce((sum,v)=>sum+v.value,0)===15){score+=4;breakdowns.push({text:'Connected fifteen',pts:4,cards:e.cards});}
       }
       // A valid run contains distinct consecutive ranks. A queen may be a wild rank.
       const runs=[];
@@ -1671,95 +1632,44 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       }
       return {score,breakdowns};
     }
-    function evaluatePlacement(board, r, c, card, player) {
-      const originalCard = board[r][c].card;
-      board[r][c].card = card;
-
-      let totalScore = 0;
-      const breakdowns = [];
-
-      // 1. Horizontal continuous line
-      const hLine = getContinuousLine(board, r, c, true);
-      const hEval = evaluateLine(hLine.cards, card);
-      totalScore += hEval.score;
-      if (hEval.breakdowns.length > 0) {
-        hEval.breakdowns.forEach(b => breakdowns.push({ ...b, axis: 'Row' }));
+    function evaluatePlacement(board,r,c,card,player){
+      const original=board[r][c].card;board[r][c].card=card;
+      let totalScore=0;const breakdowns=[];
+      const h=getContinuousLine(board,r,c,true),v=getContinuousLine(board,r,c,false);
+      for(const [line,axis] of [[h,'Row'],[v,'Col']]){
+        const result=evaluateLine(line.cards,card);
+        totalScore+=result.score;
+        result.breakdowns.forEach(b=>breakdowns.push({...b,axis}));
       }
-
-      // 2. Vertical continuous line
-      const vLine = getContinuousLine(board, r, c, false);
-      const vEval = evaluateLine(vLine.cards, card);
-      totalScore += vEval.score;
-      if (vEval.breakdowns.length > 0) {
-        vEval.breakdowns.forEach(b => breakdowns.push({ ...b, axis: 'Col' }));
-      }
-
-      // A 31 considers ALL occupied cards in the entire row or column,
-      // including cards separated by empty cells. Once claimed it never scores again.
-      // Only the newly played card can trigger the award; old points are never revoked.
-      const rowCards = board[r].map(cell => cell.card).filter(Boolean);
-      const colCards = board.map(row => row[c].card).filter(Boolean);
-      const scored31Row = !GameState.claimed31Rows[r] && rowCards.reduce((sum, v) => sum + v.value, 0) === 31;
-      const scored31Col = !GameState.claimed31Cols[c] && colCards.reduce((sum, v) => sum + v.value, 0) === 31;
-      if (scored31Row) {
-        totalScore += 6;
-        breakdowns.push({text:'Entire-row 31',pts:6,is31:true,cards:rowCards,axis:'Row'});
-      }
-      if (scored31Col) {
-        totalScore += 6;
-        breakdowns.push({text:'Entire-column 31',pts:6,is31:true,cards:colCards,axis:'Col'});
-      }
-
-      if(GameState.scoringMode==='pro'){
-        // Remove line-only fifteens, runs and flushes; retain pairs and 31.
-        const lineOnly=b=>b.text==='Fifteen'||b.text.includes('Run of ')||b.text.includes('Flush of ');
-        for(let i=breakdowns.length-1;i>=0;i--) if(lineOnly(breakdowns[i])){totalScore-=breakdowns[i].pts;breakdowns.splice(i,1);}
-        const clusters=evaluateProClusters(board,r,c,card);
-        totalScore+=clusters.score;
-        clusters.breakdowns.forEach(b=>breakdowns.push({...b,axis:'Connected'}));
-      }
-
-      // 3. Jack Suit Strike bonus (+3 flat for each orthogonally adjacent card sharing suit)
-      let jackBonus = 0;
-      if (GameState.powersEnabled && card.rank === 'J') {
-        const neighbors = [
-          { r: r - 1, c },
-          { r: r + 1, c },
-          { r, c: c - 1 },
-          { r, c: c + 1 }
-        ];
-        let suitMatches = 0;
-        neighbors.forEach(n => {
-          if (n.r >= 0 && n.r < 5 && n.c >= 0 && n.c < 5) {
-            const neighborCard = board[n.r][n.c].card;
-            if (neighborCard && neighborCard.suit === card.suit) {
-              suitMatches++;
-            }
-          }
-        });
-        if (suitMatches > 0) {
-          jackBonus = suitMatches * 3;
-          totalScore += jackBonus;
-          breakdowns.push({
-            text: `Jack Suit Strike (${suitMatches} adj ${card.suit})`,
-            pts: jackBonus, cards:[card,...neighbors.filter(n=>n.r>=0&&n.r<5&&n.c>=0&&n.c<5).map(n=>board[n.r][n.c].card).filter(c=>c&&c.suit===card.suit)]
-          });
+      // 31 must be an uninterrupted segment including the played card.
+      function find31(line){
+        for(let len=line.cards.length;len>=2;len--)for(let start=0;start+len<=line.cards.length;start++){
+          const group=line.cards.slice(start,start+len);
+          if(group.includes(card)&&sumsTo(group,31,card))return group;
         }
+        return null;
       }
-
-      board[r][c].card = originalCard;
-
-      return {
-        totalScore,
-        breakdowns,
-        is31H: scored31Row,
-        is31V: scored31Col,
-        hCoords: hLine.cellCoords,
-        vCoords: vLine.cellCoords
-      };
+      const row31=!GameState.claimed31Rows[r]?find31(h):null;
+      const col31=!GameState.claimed31Cols[c]?find31(v):null;
+      if(row31){totalScore+=8;breakdowns.push({text:'31',pts:8,cards:row31,axis:'Row',is31:true});}
+      if(col31){totalScore+=8;breakdowns.push({text:'31',pts:8,cards:col31,axis:'Col',is31:true});}
+      if(GameState.powersEnabled && card.rank==='J'){
+        const adjacent=[[-1,0],[1,0],[0,-1],[0,1]].map(([dr,dc])=>board[r+dr]?.[c+dc]?.card).filter(Boolean);
+        const matches=adjacent.filter(other=>other.suit===card.suit||(other.isJoker && GameState.powersEnabled));
+        if(matches.length){const pts=matches.length*5;totalScore+=pts;
+          breakdowns.push({text:`Jack Suit Strike (${matches.length})`,pts,cards:[card,...matches]});}
+      }
+      if(GameState.powersEnabled && card.rank==='K' && totalScore>0){
+        const bonus=totalScore;totalScore*=2;
+        breakdowns.push({text:'King Royal Double',pts:bonus,cards:[card]});
+      }
+      board[r][c].card=original;
+      return {totalScore,breakdowns,is31H:!!row31,is31V:!!col31,hCoords:h.cellCoords,vCoords:v.cellCoords};
     }
 
-    /* =========================================================================
+
+
+        /* =========================================================================
        VALID MOVE CALCULATOR
        ========================================================================= */
     function getValidMoves(board, card, player) {
@@ -1786,13 +1696,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
             }
           }
 
-          // 2. King Overwrite: on top of any number card (A-10)
-          if (GameState.powersEnabled && card && card.rank === 'K' && !player.kingUsed && cell.card !== null) {
-            const tgt = cell.card;
-            if (['A', '2', '3', '4', '5', '6', '7', '8', '9', '10'].includes(tgt.rank)) {
-              moves.push({ r, c, isOverwrite: true });
-            }
-          }
+
         }
       }
 
@@ -2028,7 +1932,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       if(!card) return null;
       const el=document.createElement('div');
       el.className=`card-face ${card.suit==='♥'||card.suit==='♦'?'suit-red':'suit-black'}`;
-      el.setAttribute('role','img');el.setAttribute('aria-label',`${card.rank} ${card.suit}${card.isJoker?' (Joker)':''}`);
+      el.setAttribute('role','img');el.setAttribute('aria-label',card.isJoker ? `Joker (chosen as ${card.rank}${card.suit} when placed; ${GameState.powersEnabled?'wild on all future turns':'1 or 10 for sums thereafter'})` : `${card.rank} ${card.suit}`);
       el.innerHTML=cardMarkup(card);return el;
     }
 
@@ -2052,6 +1956,40 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       }
     }
 
+    function drawRefreshControls(){
+      const panel=document.getElementById('refresh-panel');
+      const player=GameState.players[GameState.currentTurn];
+      const allowed=GameState.playerCount===2&&!player.isAI&&!GameState.busy&&!GameState.gameOver&&player.hand.length>0&&GameState.deck.length>0;
+      panel.style.display=allowed?'block':'none';
+      if(!allowed)return;
+      panel.innerHTML='<button type="button" id="refresh-start" class="icon-btn" style="display:inline-block">Refresh hand (skip turn)</button>';
+      panel.querySelector('button').onclick=()=>{
+        if(!confirm('Refresh your hand instead of playing? You may choose 1–4 cards to replace.'))return;
+        const chosen=[];
+        const choices=document.createElement('div');choices.style.padding='8px';
+        choices.innerHTML='<div>Select cards to discard, then confirm:</div>';
+        player.hand.forEach((c,i)=>{const label=document.createElement('label');label.style.cssText='display:inline-block;padding:6px;cursor:pointer';
+          const box=document.createElement('input');box.type='checkbox';box.onchange=()=>{if(box.checked)chosen.push(i);else chosen.splice(chosen.indexOf(i),1);};
+          label.appendChild(box);label.append(` ${c.isJoker?'Joker':c.rank+c.suit}`);choices.appendChild(label);});
+        const button=document.createElement('button');button.className='btn-action-primary';button.textContent='Discard selected cards and end turn';
+        button.onclick=()=>{
+          if(!chosen.length){alert('Select at least one card.');return;}
+          const count=Math.min(chosen.length,GameState.deck.length);
+          if(count<chosen.length){alert('Not enough cards remain in the deck.');return;}
+          chosen.sort((a,b)=>b-a).forEach(idx=>GameState.publicDiscards.push(...player.hand.splice(idx,1)));
+          for(let i=0;i<count;i++)player.hand.push(GameState.deck.pop());
+          GameState.selectedCardIdx=null;
+          GameState.turnCount++;
+          addLogEntry(`<strong>${escapeText(player.name)}</strong> refreshed ${count} card(s), skipping a placement.`);
+          GameState.currentTurn=(GameState.currentTurn+1)%GameState.players.length;
+          choices.remove();renderHand();renderBoard();updateDashboards();
+          const next=GameState.players[GameState.currentTurn];
+          GameState.busy=next.isAI;
+          if(next.isAI){const gen=GameState.generation;setTimeout(()=>{if(gen===GameState.generation)runAITurn();},700);}
+        };
+        choices.appendChild(button);panel.replaceChildren(choices);
+      };
+    }
     function renderHand() {
       UI.handCardsRow.innerHTML = '';
       const activePlayer = GameState.players[GameState.currentTurn];
@@ -2060,6 +1998,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
 
       UI.handOwnerLabel.textContent = `${displayedPlayer.name}'s Hand ${activePlayer.isAI ? '(Waiting for bot)' : GameState.busy ? '(Scoring...)' : '(Select a Card to Play)'}`;
       UI.deckCountLabel.textContent = `Deck: ${GameState.deck.length} cards`;
+      drawRefreshControls();
 
       displayedPlayer.hand.forEach((card, idx) => {
         const wrapper = document.createElement('div');
@@ -2193,7 +2132,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       sound.init();
       GameState.claimed31Rows=Array(5).fill(false);GameState.claimed31Cols=Array(5).fill(false);
       document.getElementById('hint-text').hidden=true;
-      document.getElementById('rookie-rules').hidden=GameState.scoringMode!=='rookie';document.getElementById('pro-rules').hidden=GameState.scoringMode!=='pro';
+      document.getElementById('rookie-rules').hidden=false;
       GameState.deck = createDeck();
       GameState.board = [];
       for (let r = 0; r < 5; r++) {
@@ -2246,7 +2185,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
           { r: 2, c: 3 }, // D3
           { r: 2, c: 1 }  // B3
         ];
-        crossPositions.filter(pos=>GameState.playerCount!==3 || pos.r!==2 || pos.c!==2).forEach(pos => {
+        crossPositions.filter(pos=>GameState.playerCount!==3 || pos.r!==1 || pos.c!==2).forEach(pos => {
           GameState.board[pos.r][pos.c].card = dealSeedCard();
         });
       } else if (GameState.boardSetup === 'checkerboard') {
@@ -2328,16 +2267,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
           }
         }
       }
-      // Handle King Overwrite
-      if (isOverwrite) {
-        const discarded = cellData.card;
-        player.kingUsed = true;
-        GameState.publicDiscards.push(discarded);
-        sound.playKingOverwrite();
-        addLogEntry(`👑 <strong>${escapeText(player.name)}</strong> executed <strong>King Overwrite</strong> at ${cellData.coord} (discarded ${discarded.rank}${discarded.suit})!`);
-      } else {
-        sound.playCardPlace();
-      }
+      sound.playCardPlace();
 
       cellData.card = playedCard;
       player.hand.splice(handIdx, 1);
@@ -2639,7 +2569,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
         document.querySelectorAll('.joker-rank-btn').forEach(b=>b.classList.toggle('selected',b.dataset.rank===selectedJokerRank));
         document.querySelectorAll('.joker-suit-btn').forEach(b=>b.classList.toggle('selected',b.dataset.suit===selectedJokerSuit));
       }
-      label.textContent=`Best immediate score: ${move.card.isJoker?'Joker as ':''}${move.card.rank}${move.card.suit} at ${String.fromCharCode(65+move.c)}${move.r+1} → +${move.score} points${move.isOverwrite?' (overwrite)':''}.`;
+      label.textContent=`Best immediate score: ${move.card.isJoker?'Joker as ':''}${move.card.rank}${move.card.suit} at ${String.fromCharCode(65+move.c)}${move.r+1} → +${move.score} points.`;
       const cell=UI.boardGrid.children[move.r*5+move.c];cell.classList.add('hint-cell');
     };
     let mobileLayout=window.matchMedia ? window.matchMedia('(max-width: 600px)').matches : false;
@@ -2689,8 +2619,8 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
     }
     document.getElementById('result-continue').onclick=()=>closeResult?.();
     document.getElementById('toggle-powers').onclick=function(){GameState.powersEnabled=!GameState.powersEnabled;this.textContent=`Powers: ${GameState.powersEnabled?'On':'Off'}`;this.setAttribute('aria-pressed',GameState.powersEnabled);this.classList.toggle('active',GameState.powersEnabled);};
-    document.getElementById('btn-rules').addEventListener('click',()=>{document.getElementById('rookie-rules').hidden=GameState.scoringMode!=='rookie';document.getElementById('pro-rules').hidden=GameState.scoringMode!=='pro';});
-    document.getElementById('toggle-scoring').onclick=function(){GameState.scoringMode=GameState.scoringMode==='rookie'?'pro':'rookie';this.textContent=GameState.scoringMode==='pro'?'Expanded scoring':'Classic scoring';this.classList.toggle('active',GameState.scoringMode==='pro');this.setAttribute('aria-pressed',GameState.scoringMode==='pro');};
+    document.getElementById('btn-rules').addEventListener('click',()=>{document.getElementById('rookie-rules').hidden=false;});
+
     document.getElementById('toggle-hands').onclick=function(){GameState.openHands=!GameState.openHands;this.textContent=GameState.openHands?'Open hands':'Closed hands';this.classList.toggle('active',GameState.openHands);this.setAttribute('aria-pressed',GameState.openHands);};
     document.getElementById('toggle-explanations').onclick=function(){GameState.explanations=!GameState.explanations;this.textContent=`Explanations: ${GameState.explanations?'On':'Off'}`;this.setAttribute('aria-pressed',GameState.explanations);};
     function updateSetupControls(){
