@@ -1177,7 +1177,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
     <div class="modal-card">
       <button type="button" class="modal-btn-close" id="btn-close-joker">&times;</button>
       <h2 class="modal-title">Chameleon Joker</h2>
-      <p class="modal-desc">Choose its rank and suit for this play. With court powers on, it remains wild on every future turn. With powers off, afterward it counts as 1 or 10 for sums only.</p>
+      <p class="modal-desc">Choose a rank (A = 1 through 10) and suit. Both are fixed for the rest of the match, with court powers on or off.</p>
       
       <div style="font-size:0.75rem; color:var(--gold-primary); margin-bottom:6px; font-weight:700;">CHOOSE RANK</div>
       <div class="joker-picker-ranks" id="joker-rank-picker">
@@ -1220,7 +1220,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
         <div><strong>Hand Refresh (2 players only):</strong> Instead of placing a card, discard 1–4 cards and draw replacements. Your turn ends. Not available with 3 or 4 players.</div>
         <div class="rules-section-title">Card Values</div>
         <div>A = 1; 2–10 = face value; J, Q, K = 10 for sums. Runs use ranks A, 2, …, 10, J, Q, K. Sets match rank, not numerical value.</div>
-        <div><strong>Joker (powers off):</strong> When first played, choose any A–10 rank and suit. On later turns, it counts as 1 or 10 for sums only, never for runs or sets.</div>
+        <div><strong>Joker:</strong> When played, choose any rank A–10 and suit. That rank, value and suit remain fixed for the entire match, for sums, runs and sets, with court powers on or off.</div>
         <div class="rules-section-title" id="rookie-rules">Scoring</div>
         <div>Only consecutive cards in a single straight row or column, no gaps or diagonals. Each combination must include your just-placed card. Multiple combinations can score. No flushes.</div>
         <div><strong>Pairs / sets:</strong> 2 of a kind = 2; 3 = 6; 4 = 12; 5 = 15 points.</div>
@@ -1231,7 +1231,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
         <div><strong>Jack — Suit Strike:</strong> +5 points for each edge-adjacent card of the Jack's suit.</div>
         <div><strong>Queen — Wild Queen:</strong> Substitute any rank for runs or pairs/sets. Still 10 for sums.</div>
         <div><strong>King — Royal Double:</strong> Playing a King doubles the entire score from that move, including all scoring combinations.</div>
-        <div><strong>Joker (powers on):</strong> Always wild, as any rank A–10 and any suit. It may change its value and suit on EVERY future turn and between scoring combinations, but cannot copy court powers.</div>
+        <div><strong>Joker (powers on):</strong> Uses its permanently assigned rank and suit, including for Jack suit matches. It cannot copy court powers.</div>
       </div>
       <button type="button" class="btn-action-primary" style="margin-top:16px;" id="btn-close-rules-bottom">Got It</button>
     </div>
@@ -1477,12 +1477,9 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       return [...withHead, ...withoutHead];
     }
 
-    // Jokers are flexible after placement. Without powers, existing Jokers
-    // may contribute 1 or 10 to sums only; with powers, any A-10 rank/suit.
+    // Assigned Joker values remain fixed for the entire match.
     function optionsForSum(card, newCard) {
-      if (!card.isJoker) return [card.value];
-      if (GameState.powersEnabled) return [1,2,3,4,5,6,7,8,9,10];
-      return card === newCard ? [card.value] : [1,10];
+      return [card.value];
     }
     function sumsTo(cards, target, newCard) {
       let sums=new Set([0]);
@@ -1490,10 +1487,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       return sums.has(target);
     }
     function rankOptions(card,newCard) {
-      if(card.isJoker){
-        if(GameState.powersEnabled)return [1,2,3,4,5,6,7,8,9,10];
-        return card===newCard?[card.rankVal]:[];
-      }
+      if(card.isJoker)return [card.rankVal];
       if(GameState.powersEnabled && card.rank==='Q')return Array.from({length:13},(_,i)=>i+1);
       return [card.rankVal];
     }
@@ -1505,8 +1499,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
         if(newCard&&!group.includes(newCard))continue;
         if(sumsTo(group,15,newCard)) {score+=4;breakdowns.push({text:'Fifteen',pts:4,cards:group});}
       }
-      // Sets: a Queen (powers on) or Joker (powers on, or on its initial
-      // turn with powers off) can complete any matching rank.
+      // Sets: Queens with powers on are wild; Jokers use their fixed rank.
       for(let len=5;len>=2;len--)for(let start=0;start+len<=cards.length;start++){
         const group=cards.slice(start,start+len);
         if(newCard&&!group.includes(newCard))continue;
@@ -1655,7 +1648,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       if(col31){totalScore+=8;breakdowns.push({text:'31',pts:8,cards:col31,axis:'Col',is31:true});}
       if(GameState.powersEnabled && card.rank==='J'){
         const adjacent=[[-1,0],[1,0],[0,-1],[0,1]].map(([dr,dc])=>board[r+dr]?.[c+dc]?.card).filter(Boolean);
-        const matches=adjacent.filter(other=>other.suit===card.suit||(other.isJoker && GameState.powersEnabled));
+        const matches=adjacent.filter(other=>other.suit===card.suit);
         if(matches.length){const pts=matches.length*5;totalScore+=pts;
           breakdowns.push({text:`Jack Suit Strike (${matches.length})`,pts,cards:[card,...matches]});}
       }
@@ -1726,7 +1719,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       return pool;
     }
     function jokerVariants(card, broad=true) {
-      if(!card.isJoker)return [card];
+      if(!card.isJoker || card.rank!=='JOKER')return [card];
       const ranks=broad?RANKS.slice(0,10):['A','5','10'];
       return ranks.flatMap(rank=>SUITS.map(suit=>({...card,rank,suit,value:getCardValue(rank),rankVal:getCardRankVal(rank)})));
     }
@@ -1932,7 +1925,7 @@ body{background:#111820!important;background-image:none!important} .setup-card,.
       if(!card) return null;
       const el=document.createElement('div');
       el.className=`card-face ${card.suit==='♥'||card.suit==='♦'?'suit-red':'suit-black'}`;
-      el.setAttribute('role','img');el.setAttribute('aria-label',card.isJoker ? `Joker (chosen as ${card.rank}${card.suit} when placed; ${GameState.powersEnabled?'wild on all future turns':'1 or 10 for sums thereafter'})` : `${card.rank} ${card.suit}`);
+      el.setAttribute('role','img');el.setAttribute('aria-label',card.isJoker ? (card.rank==='JOKER' ? 'Unassigned Joker' : `Joker (fixed as ${card.rank}${card.suit})`) : `${card.rank} ${card.suit}`);
       el.innerHTML=cardMarkup(card);return el;
     }
 

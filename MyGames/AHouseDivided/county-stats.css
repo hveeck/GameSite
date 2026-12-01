@@ -1,0 +1,17 @@
+/* Strategic county valuation: matched to the game's dark strategic panels. */
+.county-stats-panel{padding:18px 16px 17px}.county-stats-panel .section-head{margin:0 10px 9px 0}
+.county-stats-panel .stats-intro{color:#b5c8c9;font-size:11px;line-height:1.55;margin:6px 0 13px}
+.county-stats-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 13px}
+.county-stats-choices button{background:#1a313e;color:#b8cbd1;border:1px solid #496778;min-width:0;border-radius:4px;padding:9px 5px;font:500 10px 'DM Mono',monospace;cursor:pointer}
+.county-stats-choices button.active,.county-stats-choices button:hover{color:#ffe5b4;border-color:#d9b36f;background:#395260}
+.stats-gradient{display:flex;align-items:center;gap:9px;font:9px 'DM Mono',monospace;color:#aac0c5;margin:12px 0 17px}
+.stats-gradient i{flex:1;height:12px;border:1px solid #67808a;border-radius:3px;background:linear-gradient(90deg,hsl(5 63% 37%),hsl(41 63% 41%),hsl(133 63% 41%))}
+.county-stats-summary{color:#e6c38c;font:600 11px 'DM Mono',monospace;line-height:1.4;margin:0 0 10px}
+.stats-inspected{background:#233947;border:1px solid #56717d;padding:11px;border-radius:5px;margin:0 0 15px}
+.stats-inspected-title{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;color:#f1eadb}
+.stats-inspected-title strong{color:#e7bf82;white-space:nowrap}.stats-inspected small{display:block;color:#a9bec4;font-size:10px;line-height:1.5;margin-top:5px}
+.stats-subvalues{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.stats-subvalues span{background:#142833;padding:7px 4px;text-align:center;color:#a9c0c4;font-size:9px;border:1px solid #45606a;border-radius:3px}.stats-subvalues b{display:block;font-size:15px;color:#efcf9a;margin-top:3px}
+.stats-prompt{color:#a4bac1;font-size:11px;padding:7px 0 10px}.stats-rank-title{display:flex;justify-content:space-between;align-items:center;font:700 10px 'DM Mono',monospace;color:#d7e2df;letter-spacing:.08em;border-bottom:1px solid #435a64;padding-bottom:9px}.stats-rank-title small{color:#94abb1;font-weight:400;letter-spacing:0}
+.county-stats-ranking button{width:100%;display:flex;align-items:center;gap:10px;padding:10px 5px;border:0;border-bottom:1px solid #354c58;color:#dde6df;background:transparent;cursor:pointer;text-align:left}
+.county-stats-ranking button:hover{background:#27404d}.county-stats-ranking button>b{font:11px 'DM Mono',monospace;color:#dfbb84}.county-stats-ranking button>span{min-width:0;flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.county-stats-ranking button small{display:block;color:#93adb5;font-size:9px;margin-top:4px;overflow:hidden;text-overflow:ellipsis}.county-stats-ranking button strong{font-size:15px}
+.county-stats-disclaimer{color:#8faab2;font-size:10px;line-height:1.6;margin-top:12px}

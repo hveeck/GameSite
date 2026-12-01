@@ -1,0 +1,14 @@
+A HOUSE DIVIDED — v2.0.8
+
+NEW: County Stats strategic map
+- Stats button on the LEFT side navigation opens a dedicated county-value panel.
+- Color-coded county heatmap: red low, amber intermediate, green high.
+- Four metrics: Overall Value, Economy, Population, and Low Unrest.
+- Overall Value weights economy 50%, population 30%, and low unrest 20%.
+- Economy combines modeled county commerce, industry, and resources.
+- Low Unrest uses country stability and county integration (current-state estimate).
+- Every metric is scored relative to all currently generated counties (0–100).
+- For playable factions, the target list prioritizes foreign counties that border your land; otherwise shows best nationwide.
+- Click a ranked entry or map county to see breakdowns. Other map layers continue working.
+
+Other gameplay settings preserved from v2.0.7. The heatmap is a scouting aid and does not predict military costs or future occupation outcomes.
