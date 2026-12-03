@@ -2,6 +2,7 @@
 // no Gemini credential is ever held by this page.
 const CB_AI_ENDPOINT = 'https://joqypdrkojtinlflbvur.supabase.co/functions/v1/cluebugle-ai';
 let cbLastFallbackToastAt = 0;
+let cbCooldownUntil = 0;
 
 function cbNotifyFallback(reason) {
   const now = Date.now();
@@ -21,6 +22,12 @@ function cbAuthHeaders() {
 }
 
 async function cbGeminiRequest(g, team, level, role) {
+  const waitSec = Math.ceil((cbCooldownUntil - Date.now()) / 1000);
+  if (waitSec > 0) {
+    const err = new Error(`Gemini cooldown active. Retry in ${waitSec}s.`);
+    err.status = 429;
+    throw err;
+  }
   const other = team === 'red' ? 'blue' : 'red';
   const recentLog = (g.log || []).slice(0, 14).reverse();
   const data = {
@@ -55,6 +62,10 @@ async function cbGeminiRequest(g, team, level, role) {
       });
       const result = await response.json().catch(() => ({ error: 'Invalid response from Gemini service' }));
       if (response.ok && !result.error) return result;
+      if (response.status === 429) {
+        const m = /retry in (\d+)s/i.exec(result.error || '');
+        cbCooldownUntil = Date.now() + (m ? Number(m[1]) : 30) * 1000;
+      }
       const error = new Error(result.error || `AI returned ${response.status}`);
       error.status = response.status;
       throw error;
@@ -107,9 +118,11 @@ async function cbLiveGuess(g, team, level) {
     } catch (e) {
       console.warn('Gemini Guesser unavailable for this turn:', e);
       cbNotifyFallback(e.status ? `HTTP ${e.status}` : e.message || 'error');
+      g.aiPlan = { key: planKey, fallback: true };
       return { choice: aiGuess(g, team, level), fallback: true };
     }
   }
+  if (g.aiPlan.fallback) return { choice: aiGuess(g, team, level), fallback: true };
   if (g.guesses >= g.aiPlan.stopAfter) return { choice: null, fallback: false };
   const next = g.aiPlan.guesses.find((w) => g.words.includes(w) && !g.revealed[g.words.indexOf(w)]);
   return { choice: next ? { i: g.words.indexOf(next), sim: 1, margin: 1 } : null, fallback: false };

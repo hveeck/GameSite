@@ -85,13 +85,14 @@ async function askGemini(
   key: string,
   model: string,
   prompt: string,
-  options: { tier: ThinkTier; maxOutputTokens: number; deadline: number; temperature?: number }
+  options: { tier: ThinkTier; maxOutputTokens: number; deadline: number; temperature?: number; attempts?: number }
 ) {
   const { tier, maxOutputTokens, deadline, temperature = 0.35 } = options;
   const cooldown = quotaDelay(model);
   if (cooldown > 0) throw Error(`Gemini quota exceeded (429). Retry in ${cooldown}s.`);
   let last: Error = new Error('Gemini temporarily unavailable');
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const maxAttempts = options.attempts ?? 2;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const remaining = deadline - Date.now();
     if (remaining < 1000) throw last;
     const controller = new AbortController();
@@ -115,7 +116,7 @@ async function askGemini(
         const headerSeconds = Number(response.headers.get('retry-after'));
         const pause = Math.min(120, Math.max(10, Number(secondsFromBody) || headerSeconds || 30));
         modelPauseUntil.set(model, Date.now() + pause * 1000);
-        console.warn('ClueBugle Gemini quota reached', model, `cooldown ${Math.ceil(pause)}s`);
+        console.warn('ClueBugle Gemini quota reached', model, `cooldown ${Math.ceil(pause)}s`, errorBody.slice(0, 350));
         throw Error(`Gemini quota exceeded (429). Retry in ${Math.ceil(pause)}s.`);
       }
       if (response.ok) {
@@ -151,6 +152,30 @@ async function askGemini(
     }
   }
   throw last;
+}
+
+async function askWithFallback(
+  key: string,
+  models: string[],
+  prompt: string,
+  options: { tier: ThinkTier; maxOutputTokens: number; deadline: number; temperature?: number }
+) {
+  const unique = [...new Set(models.filter(Boolean))];
+  let lastErr: unknown = new Error('Gemini unavailable');
+  for (let i = 0; i < unique.length; i++) {
+    try {
+      return await askGemini(key, unique[i], prompt, { ...options, attempts: 1 });
+    } catch (e) {
+      lastErr = e;
+      const msg = String(e);
+      const canFallback = i < unique.length - 1 && (
+        /(429|500|502|503|504|404)/.test(msg) || (e instanceof Error && e.name === 'AbortError')
+      );
+      if (!canFallback) throw e;
+      console.warn(`ClueBugle failing over from ${unique[i]} to ${unique[i + 1]}:`, msg);
+    }
+  }
+  throw lastErr;
 }
 
 const CLUE_RULES = `STRICT CODENAMES CLUE RULES:
@@ -385,7 +410,7 @@ ALREADY USED CLUES: ${JSON.stringify([...usedClues])}
 Return 2 distinct safe options as JSON ONLY: {"candidates":[{"word":"CLUE","targets":["${target}"],"reason":"short link"}]}`;
 
         const deadline = Date.now() + 14000;
-        const resp = await askGemini(key, MODEL, quick, {
+        const resp = await askWithFallback(key, [MODEL, VERIFIER_MODEL], quick, {
           tier: 'LOW',
           maxOutputTokens: 1024,
           deadline,
@@ -437,7 +462,7 @@ Return compact JSON ONLY:
 {"candidates":[{"word":"CLUE","targets":["T1","T2"],"reason":"brief link"}]}`;
 
       const spyTier: ThinkTier = level === 'easy' ? 'LOW' : 'MEDIUM';
-      const output = await askGemini(key, MODEL, spyPrompt, {
+      const output = await askWithFallback(key, [MODEL, VERIFIER_MODEL], spyPrompt, {
         tier: spyTier,
         maxOutputTokens: 4096,
         deadline,
@@ -467,7 +492,7 @@ USED CLUES: ${JSON.stringify([...usedClues])}
 ASSASSIN: ${assassin || 'none'}
 Return 3 NEW legal one-word clues (preferring 2-word links) as JSON ONLY:
 {"candidates":[{"word":"CLUE","targets":["T1","T2"],"reason":"brief link"}]}`;
-        candidates = normalize(await askGemini(key, MODEL, reprompt, {
+        candidates = normalize(await askWithFallback(key, [MODEL, VERIFIER_MODEL], reprompt, {
           tier: 'LOW',
           maxOutputTokens: 1536,
           deadline,
@@ -483,11 +508,16 @@ Return 3 NEW legal one-word clues (preferring 2-word links) as JSON ONLY:
       try {
         rankings = await verifyClues(key, MODEL, available, candidates, deadline);
       } catch (e) {
-        const msg = String(e instanceof Error ? e.message : e);
-        return json(
-          { error: 'Clue verifier unavailable: ' + msg, code: msg.includes('(429)') ? 'GEMINI_RATE_LIMIT' : 'VERIFIER_UNAVAILABLE' },
-          msg.includes('(429)') ? 429 : 503
-        );
+        console.warn('Verifier unavailable; using top legal Gemini candidate directly:', String(e));
+        const fallbackPick = candidates.find((c) => c.n >= 2) || candidates[0];
+        return json({
+          word: fallbackPick.word,
+          n: fallbackPick.n,
+          targets: fallbackPick.targets,
+          reason: fallbackPick.reason,
+          provider: 'gemini',
+          verification: { predicted: fallbackPick.targets, risks: [], score: 0, note: 'Verifier skipped under rate limit' },
+        });
       }
 
       const assessments = candidates.map((c) => {
@@ -640,7 +670,7 @@ Set "stopAfter" to how many guesses you should attempt before voluntarily ending
 Never invent words not in UNREVEALED WORDS.
 Return compact JSON ONLY: {"guesses":["WORD1","WORD2"],"stopAfter":2,"reason":"brief reasoning"}`;
 
-    const guessOutput = await askGemini(key, MODEL, guessPrompt, {
+    const guessOutput = await askWithFallback(key, [MODEL, VERIFIER_MODEL], guessPrompt, {
       tier: level === 'hard' ? 'MEDIUM' : 'LOW',
       maxOutputTokens: 1536,
       deadline: Date.now() + 18000,
