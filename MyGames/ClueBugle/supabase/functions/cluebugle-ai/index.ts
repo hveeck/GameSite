@@ -129,7 +129,13 @@ async function askGemini(
         if (!answer) {
           throw Error(`Gemini returned no text (${raw.candidates?.[0]?.finishReason || raw.promptFeedback?.blockReason || 'unknown'})`);
         }
-        return parseJson(answer);
+        try {
+          return parseJson(answer);
+        } catch {
+          const finish = raw.candidates?.[0]?.finishReason || 'unknown';
+          console.error('GEMINI INVALID JSON', JSON.stringify({ model, finish, sample: answer.slice(0, 400) }));
+          throw new Error(`Gemini returned invalid JSON (${finish})`);
+        }
       }
       const upstreamError = await response.text();
       console.error('GEMINI UPSTREAM ERROR', JSON.stringify({
@@ -164,12 +170,13 @@ async function askWithFallback(
   let lastErr: unknown = new Error('Gemini unavailable');
   for (let i = 0; i < unique.length; i++) {
     try {
-      return await askGemini(key, unique[i], prompt, { ...options, attempts: 1 });
+      const tier = unique[i].includes('flash-lite') && options.tier === 'MEDIUM' ? 'LOW' : options.tier;
+      return await askGemini(key, unique[i], prompt, { ...options, tier, attempts: 1 });
     } catch (e) {
       lastErr = e;
       const msg = String(e);
       const canFallback = i < unique.length - 1 && (
-        /(429|500|502|503|504|404)/.test(msg) || (e instanceof Error && e.name === 'AbortError')
+        /(429|500|502|503|504|404|invalid JSON|returned no text)/i.test(msg) || (e instanceof Error && e.name === 'AbortError')
       );
       if (!canFallback) throw e;
       console.warn(`ClueBugle failing over from ${unique[i]} to ${unique[i + 1]}:`, msg);
@@ -248,7 +255,7 @@ Return compact JSON ONLY:
   try {
     result = await askGemini(key, VERIFIER_MODEL, prompt, {
       tier: 'LOW',
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,
       deadline,
       temperature: 0.1,
     });
@@ -257,7 +264,7 @@ Return compact JSON ONLY:
     if (!/(404|400|429)/.test(why) || fallbackModel === VERIFIER_MODEL) throw e;
     result = await askGemini(key, fallbackModel, prompt, {
       tier: 'LOW',
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,
       deadline,
       temperature: 0.1,
     });
@@ -346,7 +353,7 @@ JSON ONLY: {"overview":"Five sentences."}`;
       try {
         result = await askGemini(key, VERIFIER_MODEL, prompt, {
           tier: 'LOW',
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
           deadline: Date.now() + 14000,
           temperature: 0.2,
         });
@@ -354,7 +361,7 @@ JSON ONLY: {"overview":"Five sentences."}`;
         if (!/(404|429)/.test(String(e))) throw e;
         result = await askGemini(key, MODEL, prompt, {
           tier: 'LOW',
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
           deadline: Date.now() + 14000,
           temperature: 0.2,
         });
@@ -412,7 +419,7 @@ Return 2 distinct safe options as JSON ONLY: {"candidates":[{"word":"CLUE","targ
         const deadline = Date.now() + 14000;
         const resp = await askWithFallback(key, [MODEL, VERIFIER_MODEL], quick, {
           tier: 'LOW',
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
           deadline,
           temperature: 0.2,
         });
@@ -464,7 +471,7 @@ Return compact JSON ONLY:
       const spyTier: ThinkTier = level === 'easy' ? 'LOW' : 'MEDIUM';
       const output = await askWithFallback(key, [MODEL, VERIFIER_MODEL], spyPrompt, {
         tier: spyTier,
-        maxOutputTokens: 4096,
+        maxOutputTokens: 8192,
         deadline,
         temperature: level === 'easy' ? 0.55 : 0.4,
       });
@@ -494,7 +501,7 @@ Return 3 NEW legal one-word clues (preferring 2-word links) as JSON ONLY:
 {"candidates":[{"word":"CLUE","targets":["T1","T2"],"reason":"brief link"}]}`;
         candidates = normalize(await askWithFallback(key, [MODEL, VERIFIER_MODEL], reprompt, {
           tier: 'LOW',
-          maxOutputTokens: 1536,
+          maxOutputTokens: 4096,
           deadline,
           temperature: 0.25,
         }));
@@ -672,7 +679,7 @@ Return compact JSON ONLY: {"guesses":["WORD1","WORD2"],"stopAfter":2,"reason":"b
 
     const guessOutput = await askWithFallback(key, [MODEL, VERIFIER_MODEL], guessPrompt, {
       tier: level === 'hard' ? 'MEDIUM' : 'LOW',
-      maxOutputTokens: 1536,
+      maxOutputTokens: 4096,
       deadline: Date.now() + 18000,
       temperature: level === 'easy' ? 0.5 : 0.2,
     });
