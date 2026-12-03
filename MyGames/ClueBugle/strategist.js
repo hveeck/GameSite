@@ -311,13 +311,19 @@ function cbRank(g,clue){
   return g.words.map((word,i)=>({word,i,key:g.keys?.[i],s:cbSimilarity(clue,word)}))
     .filter(x=>!g.revealed[x.i]).sort((a,b)=>b.s-a.s||a.i-b.i);
 }
-function cbLegalClue(clue,board){
-  if(!/^[A-Z]+$/.test(clue)||clue==='SERVO'||board.has(clue))return false;
-  // A clue may not be a board word, its simple inflection, or a compound
-  // that literally contains a visible word as a component.
-  const singular=x=>x.endsWith('IES')?x.slice(0,-3)+'Y':x.endsWith('ES')?x.slice(0,-2):x.endsWith('S')?x.slice(0,-1):x;
-  return ![...board].some(w=>singular(w)===singular(clue)||
-    (w.length>=4&&(clue.startsWith(w)||clue.endsWith(w))));
+function cbLegalClue(clue, board) {
+  if (!/^[A-Z]{2,24}$/.test(clue) || clue === 'SERVO' || board.has(clue)) return false;
+  const singular = (x) =>
+    x.endsWith('IES') && x.length > 4 ? x.slice(0, -3) + 'Y'
+    : x.endsWith('ES') && x.length > 4 ? x.slice(0, -2)
+    : x.endsWith('S') && x.length > 3 ? x.slice(0, -1)
+    : x;
+  const cSing = singular(clue);
+  return ![...board].some((w) =>
+    singular(w) === cSing ||
+    (w.length >= 4 && (clue.startsWith(w) || clue.endsWith(w))) ||
+    (clue.length >= 4 && (w.startsWith(clue) || w.endsWith(clue)))
+  );
 }
 // Approximate a human guesser's first few choices under small variations in
 // interpretation. The guesser never receives team colors: only the spymaster

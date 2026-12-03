@@ -29,8 +29,35 @@ function newGame(){const {start,words,keys}=soloBoard();return{words,keys,reveal
 const remaining=(g,t)=>g.remaining?.[t]??g.keys.filter((v,i)=>v===t&&!g.revealed[i]).length;
 function log(g,s){g.log.unshift(s);g.log=g.log.slice(0,30)}
 function guessLimit(g){if(!g.clue||g.clue.n===0)return Infinity;return g.clue.n+1+(g.carryEnabled?g.clue.bonus||0:0)}
-function giveClue(g,word,n){if(g.phase!=='clue'||g.winner)throw Error('Not time for a clue');word=word.trim().toUpperCase();n=Number(n);if(!/^[A-Z]+$/.test(word))throw Error('Clue must be one ordinary word (no spaces or hyphens)');if(!Number.isInteger(n)||n<0||n>9)throw Error('Number must be 0–9');if(g.words.some(w=>w===word||w===word+'S'||w+'S'===word))throw Error('Clue cannot be a visible word');g.clue={word,n,bonus:g.carryEnabled?Math.min(8,g.carry?.[g.turn]||0):0};g.guesses=0;g.correctThisTurn=0;g.phase='guess';log(g,`${g.turn.toUpperCase()} clue: ${word} ${n}`);if(mode==='solo'){let recent=[];try{recent=JSON.parse(localStorage.getItem('cb_recent_clues')||'[]')}catch{}recent=[word,...recent.filter(x=>x!==word)].slice(0,45);localStorage.setItem('cb_recent_clues',JSON.stringify(recent))}}
-function endTurn(g){if(g.winner)return;if(g.clue&&g.carryEnabled){const old=g.carry[g.turn]||0;g.carry[g.turn]=Math.max(0,Math.min(8,old+g.clue.n-g.correctThisTurn));if(g.clue.n>g.correctThisTurn){const prior=g.priorClues||(g.priorClues={red:[],blue:[]});prior[g.turn]=[{word:g.clue.word,missed:g.clue.n-g.correctThisTurn},...prior[g.turn]].slice(0,4)}}g.turn=g.turn==='red'?'blue':'red';g.phase='clue';g.clue=null;g.guesses=0;g.correctThisTurn=0;g.round++;log(g,`Now ${g.turn.toUpperCase()}'s turn`)}
+function giveClue(g, word, n, provider) {
+  if (g.phase !== 'clue' || g.winner) throw Error('Not time for a clue');
+  word = word.trim().toUpperCase();
+  n = Number(n);
+  if (!/^[A-Z]{2,24}$/.test(word)) throw Error('Clue must be one ordinary word (no spaces or hyphens)');
+  if (!Number.isInteger(n) || n < 0 || n > 9) throw Error('Number must be 0–9');
+  const illegal = typeof cbLegalClue === 'function'
+    ? !cbLegalClue(word, new Set(g.words))
+    : g.words.some((w) => w === word || w === word + 'S' || w + 'S' === word);
+  if (illegal) throw Error('Clue cannot match or contain a visible board word');
+  g.clue = {
+    word,
+    n,
+    provider: provider || 'human',
+    bonus: g.carryEnabled ? Math.min(8, g.carry?.[g.turn] || 0) : 0,
+  };
+  g.guesses = 0;
+  g.correctThisTurn = 0;
+  g.aiPlan = null;
+  g.phase = 'guess';
+  log(g, `${g.turn.toUpperCase()} clue: ${word} ${n}`);
+  if (mode === 'solo') {
+    let recent = [];
+    try { recent = JSON.parse(localStorage.getItem('cb_recent_clues') || '[]'); } catch {}
+    recent = [word, ...recent.filter((x) => x !== word)].slice(0, 45);
+    localStorage.setItem('cb_recent_clues', JSON.stringify(recent));
+  }
+}
+function endTurn(g){if(g.winner)return;if(g.clue&&g.carryEnabled){const old=g.carry[g.turn]||0;g.carry[g.turn]=Math.max(0,Math.min(8,old+g.clue.n-g.correctThisTurn));if(g.clue.n>g.correctThisTurn){const prior=g.priorClues||(g.priorClues={red:[],blue:[]});prior[g.turn]=[{word:g.clue.word,missed:g.clue.n-g.correctThisTurn},...prior[g.turn]].slice(0,4)}}g.turn=g.turn==='red'?'blue':'red';g.phase='clue';g.clue=null;g.aiPlan=null;g.guesses=0;g.correctThisTurn=0;g.round++;log(g,`Now ${g.turn.toUpperCase()}'s turn`)}
 function guess(g,i){if(g.phase!=='guess'||g.revealed[i]||g.winner)throw Error('This card cannot be guessed');g.revealed[i]=true;g.guesses++;let kind=g.keys[i];if(kind===g.turn)g.correctThisTurn++;log(g,`${g.turn.toUpperCase()} guessed ${g.words[i]} — ${kind.toUpperCase()}`);if(kind==='assassin'){g.winner=g.turn==='red'?'blue':'red';log(g,`${g.turn.toUpperCase()} hit the assassin!`)}else if(!remaining(g,'red'))g.winner='red';else if(!remaining(g,'blue'))g.winner='blue';if(g.winner){g.phase='over';log(g,`${g.winner.toUpperCase()} wins!`)}else if(kind!==g.turn||g.guesses>=guessLimit(g))endTurn(g)}
 const CLUE_THEMES={...CATEGORIES,
   wildlife:['animals','insects','ocean'].flatMap(k=>CATEGORIES[k]),
@@ -173,6 +200,12 @@ function render(){if(!game)return;let g=game, solo=mode==='solo', me=online?.pla
     clueDetail.textContent=g.clue.n===0?'Unlimited guesses':`${Math.max(0,left)} guesses remaining${g.clue.bonus?` (includes ${g.clue.bonus} carried-over guesses)`:''}`;
     if(g.carryEnabled){const previous=g.priorClues?.[g.turn]||[];if(previous.length){const hint=document.createElement('p');hint.className='small muted';hint.textContent='Earlier missed clues: '+previous.map(x=>`${x.word} (${x.missed})`).join(' · ');clueDetail.after(hint)}}
   }
+  if (clueDisplay && g.clue && solo && g.clue.provider && g.clue.provider !== 'human') {
+    const badge = document.createElement('p');
+    badge.className = 'small muted';
+    badge.textContent = g.clue.provider === 'gemini' ? 'Source: Gemini' : 'Source: Local backup bot';
+    clueDisplay.after(badge);
+  }
   document.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{let i=+b.dataset.i;if(solo){try{guess(game,i);render();scheduleAI()}catch(e){toast(e.message)}}else action('guess',{index:i})});
   if($('#submitClue'))$('#submitClue').onclick=()=>{let word=$('#clueWord').value,n=+$('#clueNum').value;if(solo){try{giveClue(game,word,n);render();scheduleAI()}catch(e){toast(e.message)}}else action('clue',{word,n})};
   if($('#endTurn'))$('#endTurn').onclick=()=>solo?(endTurn(game),render(),scheduleAI()):action('pass',{});
@@ -189,19 +222,15 @@ async function scheduleAI(){
       if(humanTurn)break;
       await pause(g.phase==='clue'?850:1000);
       if(mode!=='solo'||game!==g||g.winner)break;
-      if(g.phase==='clue'){
-        const c=typeof cbLiveClue==='function'?await cbLiveClue(g,team,level):aiClue(g,team,level);
-        if(mode!=='solo'||game!==g||g.winner)break;
-        const opponent=team==='red'?'blue':'red';
-        if(remaining(g,opponent)===1&&remaining(g,team)>1){
-          // Final enforcement at the point of issuing the actual clue.
-          // No strategy module or fallback path may concede a 2–1 / 3–1 game
-          // by announcing only one intended target.
-          c.n=Math.min(9,remaining(g,team));
-        }
-        if(typeof cbRecordAIClue==='function')cbRecordAIClue(g,team,c);
-        giveClue(g,c.word,c.n);render();
-      }else{
+      if (g.phase === 'clue') {
+        const c = typeof cbLiveClue === 'function'
+          ? await cbLiveClue(g, team, level)
+          : { ...aiClue(g, team, level), provider: 'local' };
+        if (mode !== 'solo' || game !== g || g.winner) break;
+        if (typeof cbRecordAIClue === 'function') cbRecordAIClue(g, team, c);
+        giveClue(g, c.word, c.n, c.provider || 'local');
+        render();
+      } else {
         const decision=typeof cbLiveGuess==='function'?await cbLiveGuess(g,team,level):{choice:aiGuess(g,team,level),fallback:true};
         if(mode!=='solo'||game!==g||g.winner)break;
         const choice=decision.choice;
