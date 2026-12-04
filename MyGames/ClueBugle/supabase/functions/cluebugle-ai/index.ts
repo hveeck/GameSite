@@ -614,6 +614,40 @@ Return 3 NEW legal one-word clues (preferring 2-word links) as JSON ONLY:
         }
       }
 
+      if (!best && assessments.length > 0) {
+        const assassinList = typeof assassin === 'string'
+          ? [assassin]
+          : Array.isArray(assassin) ? assassin : [];
+        const soft = assessments
+          .filter((a) => !a.predicted.slice(0, Math.min(3, a.predicted.length)).some((w) => assassinList.includes(w)))
+          .map((a) => {
+            const top3 = a.predicted.slice(0, Math.min(3, a.predicted.length));
+            const hits = top3.filter((w) => own.includes(w)).length;
+            return { ...a, softScore: hits * 45 + a.safePrefix * 30 + (a.score || 0) };
+          })
+          .sort((a, b) => b.softScore - a.softScore)[0];
+        if (soft) {
+          const n = Math.max(1, Math.min(own.length, soft.advertisedN || Math.min(soft.n || 1, 2)));
+          return json({
+            word: soft.word,
+            n,
+            targets: soft.targets.length >= n ? soft.targets.slice(0, n) : soft.targets,
+            reason: soft.reason || 'Best non-assassin Gemini clue',
+            provider: 'gemini',
+            verification: {
+              predicted: soft.predicted,
+              risks: soft.risks,
+              score: soft.softScore,
+              note: 'Relaxed safety fallback (verifier disagreed on #1)',
+              alternatives: assessments
+                .filter((x) => x.word !== soft.word)
+                .slice(0, 3)
+                .map((x) => ({ word: x.word, n: x.advertisedN || x.n, score: x.score })),
+            },
+          });
+        }
+      }
+
       if (!best) {
         return json({ error: 'No clue passed the independent safety check', code: 'NO_SAFE_CLUE' }, 422);
       }
