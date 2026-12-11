@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prove It!</title>
+<style>
+:root{color-scheme:dark;--bg:#141521;--card:#202230;--line:#383b50;--dim:#b7bad3;--lime:#e0fa72;--purple:#c9b4ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#292242,var(--bg) 55%);color:#faf8ff;font:16px system-ui,sans-serif;min-height:100vh}main{max-width:1000px;margin:auto;padding:30px 20px 52px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}.logo{font-weight:1000;letter-spacing:-.09em;font-size:32px;font-style:italic}.logo span,.accent{color:var(--lime)}button,input,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:inherit;background:#171824}button{cursor:pointer;font-weight:750}button:hover{border-color:var(--purple)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--purple);outline-offset:3px}button:disabled{opacity:.45;cursor:default}.primary{background:var(--lime);color:#202418;border-color:transparent}.setup,.game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}.panel{padding:clamp(18px,4vw,32px);background:var(--card);border:1px solid var(--line);border-radius:20px}.hero{background:linear-gradient(145deg,#353055,#232538 75%)}h1,h2,h3,p{margin:0 0 13px}h1{font-size:clamp(55px,10vw,100px);line-height:.87;font-style:italic;font-weight:1000;letter-spacing:-.095em;margin:15px 0 22px}h2{font-size:clamp(28px,5vw,45px);line-height:1.05;letter-spacing:-.055em}h3{font-size:19px}.eyebrow{color:var(--purple);font-weight:850;font-size:12px;text-transform:uppercase;letter-spacing:.15em}.muted{color:var(--dim)}.settings,.actions,.answer-form,.seat{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.settings{margin:20px 0 12px}.settings label{display:grid;gap:5px}.seat{margin:7px 0}.seat label{width:2rem;color:var(--dim)}.seat input,.answer-form input{flex:1;min-width:90px}.seat select{width:124px}#start{margin-top:15px;width:100%}.rules li{margin:12px 0;color:var(--dim)}ol{padding-left:19px}.score{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.active{color:var(--lime)}.score small{display:block;color:var(--dim)}.number{font-size:clamp(48px,9vw,78px);font-weight:900;letter-spacing:-.08em;color:var(--lime);line-height:1;margin:10px 0}.pills{list-style:none;display:flex;flex-wrap:wrap;gap:7px;padding:0}.pills li{max-width:100%;overflow-wrap:anywhere;background:#171824;border-radius:8px;padding:6px 10px}.answer-form{margin-top:14px}.actions{margin-top:15px}.error{color:#ffb7ac;min-height:1.15em;margin-top:6px}.history{padding-left:18px;color:var(--dim);font-size:14px}.history li{margin-bottom:6px}.bad{color:#ffb7ac}.good{color:var(--lime)}details{margin-top:18px}summary{cursor:pointer}b{overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:690px){.setup,.game{grid-template-columns:1fr}.panel{border-radius:15px}.seat select{width:112px}main{padding:18px 12px 36px}}
+</style>
+<main>
+<header><div class="logo">PROVE<span> IT!</span></div><button id="reset" hidden>New game</button></header>
+<div id="setup" class="setup">
+<section class="panel hero">
+<p class="eyebrow">A trivia bidding game</p><h1>PROVE<span class="accent"> IT!</span></h1>
+<p class="muted">Race to 50 across 41 categories with 20 or more answers each. Play with friends or fill seats with AI.</p>
+<div class="settings">
+<label>Players <select id="count"></select></label>
+<label>Categories <select id="pack"><option value="">Mixed</option><option>Geography</option><option>History &amp; Books</option><option>Sports</option><option>Science &amp; Nature</option><option>Pop Culture</option><option>Everyday</option></select></label>
+</div>
+<div id="seats"></div><button class="primary" id="start">Start game →</button>
+</section>
+<aside class="panel rules">
+<h3>How to play</h3>
+<ol>
+<li>Take turns clockwise. Raise the bid or fold. When only two players remain, folding calls <b>Prove It!</b></li>
+<li>The high bidder has 30 seconds to type their answers, one per entry. Hit Enter to submit each one. Clear typos count as the same answer.</li>
+<li>Reach your bid and survive challenges to win that many points. Fall short and lose your bid while the runner-up earns theirs. Scores stop at zero.</li>
+<li>When the bidder reaches their target, opponents can challenge an answer. Catch a bluff to win the high bid and make the bidder lose it. A wrong challenge has no effect on scoring.</li>
+<li>The highest score wins when someone reaches 50 points at the end of a round.</li>
+</ol>
+</aside>
+</div>
+<div id="game" class="game" hidden><section id="stage" class="panel hero"></section><aside class="panel"><h3>Scoreboard</h3><div id="scores"></div><h3 style="margin-top:20px">This round</h3><ol id="history" class="history"></ol></aside></div>
+</main>
+<script>
+const deck = [
+ ["U.S. presidents", "History & Books", "George Washington|John Adams|Thomas Jefferson|James Madison|James Monroe|John Quincy Adams|Andrew Jackson|Martin Van Buren|William Henry Harrison/William Harrison|John Tyler|James K. Polk/James Polk|Zachary Taylor|Millard Fillmore|Franklin Pierce|James Buchanan|Abraham Lincoln/Abe Lincoln|Andrew Johnson|Ulysses S. Grant/Ulysses Grant|Rutherford B. Hayes/Rutherford Hayes|James A. Garfield/James Garfield|Chester A. Arthur/Chester Arthur|Grover Cleveland|Benjamin Harrison|William McKinley|Theodore Roosevelt/Teddy Roosevelt|William Howard Taft/William Taft|Woodrow Wilson|Warren G. Harding/Warren Harding|Calvin Coolidge|Herbert Hoover|Franklin D. Roosevelt/FDR/Franklin Roosevelt|Harry S. Truman/Harry Truman|Dwight D. Eisenhower/Dwight Eisenhower|John F. Kennedy/JFK/John Kennedy|Lyndon B. Johnson/LBJ/Lyndon Johnson|Richard Nixon|Gerald Ford|Jimmy Carter/James Carter|Ronald Reagan|George H. W. Bush/George Bush Sr./George Bush Senior|Bill Clinton/William Clinton|George W. Bush/George Bush Jr./George Bush Junior|Barack Obama|Donald Trump|Joe Biden/Joseph Biden", "Benjamin Franklin|Alexander Hamilton|Al Gore|Henry Clay|Robert Kennedy"],
+ ["Countries in Africa", "Geography", "Egypt|Kenya|Nigeria|South Africa|Morocco|Ghana|Ethiopia|Algeria|Tunisia|Uganda|Tanzania|Rwanda|Somalia|Sudan|South Sudan|Zimbabwe|Zambia|Botswana|Namibia|Angola|Mozambique|Madagascar|Senegal|Mali|Niger|Chad|Libya|Mauritania|Burkina Faso|Benin|Togo|Cameroon|Gabon|Equatorial Guinea|Guinea|Guinea-Bissau|Sierra Leone|Liberia|Côte d’Ivoire/Ivory Coast|Gambia/The Gambia|Cape Verde/Cabo Verde|Seychelles|Mauritius|Comoros|Lesotho|Eswatini/Swaziland|Malawi|Burundi|Eritrea|Djibouti|Central African Republic/CAR|Democratic Republic of the Congo/DR Congo/DRC/Congo-Kinshasa|Republic of the Congo/Congo-Brazzaville|São Tomé and Príncipe", "Jamaica|Suriname|Oman|Yemen|Belize"],
+ ["NFL teams", "Sports", "Steelers/Pittsburgh Steelers|Bills/Buffalo Bills|Dolphins/Miami Dolphins|Patriots/New England Patriots|Jets/New York Jets|Ravens/Baltimore Ravens|Bengals/Cincinnati Bengals|Browns/Cleveland Browns|Texans/Houston Texans|Colts/Indianapolis Colts|Jaguars/Jacksonville Jaguars/Jags|Titans/Tennessee Titans|Broncos/Denver Broncos|Chiefs/Kansas City Chiefs|Raiders/Las Vegas Raiders|Chargers/Los Angeles Chargers/LA Chargers|Cowboys/Dallas Cowboys|Giants/New York Giants|Eagles/Philadelphia Eagles|Commanders/Washington Commanders|Bears/Chicago Bears|Lions/Detroit Lions|Packers/Green Bay Packers|Vikings/Minnesota Vikings|Falcons/Atlanta Falcons|Panthers/Carolina Panthers|Saints/New Orleans Saints|Buccaneers/Tampa Bay Buccaneers/Bucs|Cardinals/Arizona Cardinals|Rams/Los Angeles Rams/LA Rams|49ers/San Francisco 49ers/Niners|Seahawks/Seattle Seahawks", "Portland Pioneers|Houston Oilers|Seattle SuperSonics|St. Louis Hawks|Baltimore Stallions"],
+ ["Periodic table elements", "Science & Nature", "Hydrogen/H|Helium/He|Carbon/C|Oxygen/O|Nitrogen/N|Gold/Au|Silver/Ag|Iron/Fe|Copper/Cu|Sodium/Na|Chlorine/Cl|Calcium/Ca|Potassium/K|Lithium/Li|Uranium/U|Neon/Ne|Fluorine/F|Beryllium/Be|Boron/B|Magnesium/Mg|Aluminium/Aluminum/Al|Silicon/Si|Phosphorus/P|Sulfur/Sulphur/S|Argon/Ar|Scandium/Sc|Titanium/Ti|Vanadium/V|Chromium/Cr|Manganese/Mn|Cobalt/Co|Nickel/Ni|Zinc/Zn|Gallium/Ga|Germanium/Ge|Arsenic/As|Selenium/Se|Bromine/Br|Krypton/Kr|Rubidium/Rb|Strontium/Sr|Yttrium/Y|Zirconium/Zr|Niobium/Nb|Molybdenum/Mo|Technetium/Tc|Ruthenium/Ru|Rhodium/Rh|Palladium/Pd|Cadmium/Cd|Indium/In|Tin/Sn|Antimony/Sb|Tellurium/Te|Iodine/I|Xenon/Xe|Cesium/Caesium/Cs|Barium/Ba|Lanthanum/La|Cerium/Ce|Praseodymium/Pr|Neodymium/Nd|Promethium/Pm|Samarium/Sm|Europium/Eu|Gadolinium/Gd|Terbium/Tb|Dysprosium/Dy|Holmium/Ho|Erbium/Er|Thulium/Tm|Ytterbium/Yb|Lutetium/Lu|Hafnium/Hf|Tantalum/Ta|Tungsten/Wolfram/W|Rhenium/Re|Osmium/Os|Iridium/Ir|Platinum/Pt|Mercury/Hg|Thallium/Tl|Lead/Pb|Bismuth/Bi|Polonium/Po|Astatine/At|Radon/Rn|Francium/Fr|Radium/Ra|Actinium/Ac|Thorium/Th|Protactinium/Pa|Neptunium/Np|Plutonium/Pu|Americium/Am|Curium/Cm|Berkelium/Bk|Californium/Cf|Einsteinium/Es|Fermium/Fm|Mendelevium/Md|Nobelium/No|Lawrencium/Lr|Rutherfordium/Rf|Dubnium/Db|Seaborgium/Sg|Bohrium/Bh|Hassium/Hs|Meitnerium/Mt|Darmstadtium/Ds|Roentgenium/Rg|Copernicium/Cn|Nihonium/Nh|Flerovium/Fl|Moscovium/Mc|Livermorium/Lv|Tennessine/Ts|Oganesson/Og", "Quartz|Brass|Ammonium|Steel|Bronze"],
+ ["Authors from England", "History & Books", "William Shakespeare/Shakespeare|Jane Austen/Austen|Charles Dickens/Dickens|J. R. R. Tolkien/Tolkien|J. K. Rowling/Rowling|George Orwell/Orwell/Eric Blair|Agatha Christie/Christie|Virginia Woolf/Woolf|Mary Shelley|Lewis Carroll/Charles Dodgson|Arthur C. Clarke/Arthur Clarke|Geoffrey Chaucer/Chaucer|John Milton/Milton|Charlotte Brontë|Emily Brontë|Anne Brontë|George Eliot/Mary Ann Evans|Thomas Hardy|E. M. Forster|Elizabeth Gaskell|Wilkie Collins|Daniel Defoe|Samuel Richardson|Henry Fielding|William Wordsworth/Wordsworth|John Keats/Keats|Percy Bysshe Shelley/Percy Shelley|Lord Byron/George Gordon Byron|Beatrix Potter|A. A. Milne|P. G. Wodehouse|Daphne du Maurier|G. K. Chesterton/Chesterton|Graham Greene|Evelyn Waugh|Terry Pratchett/Pratchett|Douglas Adams|Kazuo Ishiguro/Ishiguro|Zadie Smith|Ian McEwan|Hilary Mantel|Julian Barnes|Anthony Burgess|Philip Pullman|Enid Blyton|David Mitchell|Alan Moore|John le Carré/David Cornwell|Ian Fleming", "Mark Twain|Oscar Wilde|James Joyce|Robert Louis Stevenson|Herman Melville"],
+ ["U.S. states", "Geography", "Pennsylvania/PA|California/CA|Texas/TX|New York/NY|Florida/FL|Ohio/OH|Alabama/AL|Alaska/AK|Arizona/AZ|Arkansas/AR|Colorado/CO|Connecticut/CT|Delaware/DE|Georgia/GA|Hawaii/HI|Idaho/ID|Illinois/IL|Indiana/IN|Iowa/IA|Kansas/KS|Kentucky/KY|Louisiana/LA|Maine/ME|Maryland/MD|Massachusetts/MA|Michigan/MI|Minnesota/MN|Mississippi/MS|Missouri/MO|Montana/MT|Nebraska/NE|Nevada/NV|New Hampshire/NH|New Jersey/NJ|New Mexico/NM|North Carolina/NC|North Dakota/ND|Oklahoma/OK|Oregon/OR|Rhode Island/RI|South Carolina/SC|South Dakota/SD|Tennessee/TN|Utah/UT|Vermont/VT|Virginia/VA|Washington/WA|West Virginia/WV|Wisconsin/WI|Wyoming/WY", "Puerto Rico|Washington DC|Guam|Ontario|New England"],
+ ["MLB teams", "Sports", "Pirates/Pittsburgh Pirates|Yankees/New York Yankees|Red Sox/Boston Red Sox|Blue Jays/Toronto Blue Jays|Orioles/Baltimore Orioles|Rays/Tampa Bay Rays|Guardians/Cleveland Guardians|Tigers/Detroit Tigers|Royals/Kansas City Royals|Twins/Minnesota Twins|White Sox/Chicago White Sox|Astros/Houston Astros|Angels/Los Angeles Angels|Athletics/As/A’s|Mariners/Seattle Mariners|Rangers/Texas Rangers|Braves/Atlanta Braves|Marlins/Miami Marlins|Mets/New York Mets|Phillies/Philadelphia Phillies|Nationals/Washington Nationals|Cubs/Chicago Cubs|Reds/Cincinnati Reds|Brewers/Milwaukee Brewers|Cardinals/St. Louis Cardinals|Diamondbacks/Arizona Diamondbacks|Rockies/Colorado Rockies|Dodgers/Los Angeles Dodgers|Padres/San Diego Padres|Giants/San Francisco Giants", "Montreal Expos|Seattle Pilots|Brooklyn Cyclones|Toledo Mud Hens|Durham Bulls"],
+ ["NBA teams", "Sports", "Celtics/Boston Celtics|Nets/Brooklyn Nets|Knicks/New York Knicks|76ers/Philadelphia 76ers/Sixers|Raptors/Toronto Raptors|Bulls/Chicago Bulls|Cavaliers/Cleveland Cavaliers/Cavs|Pistons/Detroit Pistons|Pacers/Indiana Pacers|Bucks/Milwaukee Bucks|Hawks/Atlanta Hawks|Hornets/Charlotte Hornets|Heat/Miami Heat|Magic/Orlando Magic|Wizards/Washington Wizards|Nuggets/Denver Nuggets|Timberwolves/Minnesota Timberwolves/Wolves|Thunder/Oklahoma City Thunder/OKC Thunder|Trail Blazers/Portland Trail Blazers/Blazers|Jazz/Utah Jazz|Warriors/Golden State Warriors|Clippers/Los Angeles Clippers/LA Clippers|Lakers/Los Angeles Lakers/LA Lakers|Suns/Phoenix Suns|Kings/Sacramento Kings|Mavericks/Dallas Mavericks/Mavs|Rockets/Houston Rockets|Grizzlies/Memphis Grizzlies|Pelicans/New Orleans Pelicans|Spurs/San Antonio Spurs", "Seattle SuperSonics|Vancouver Grizzlies|New Jersey Americans|Anaheim Ducks|Pittsburgh Pipers"],
+ ["Shakespeare plays", "History & Books", "Hamlet|Macbeth|Othello|King Lear|Romeo and Juliet|Julius Caesar|The Tempest|Twelfth Night|A Midsummer Night’s Dream|Much Ado About Nothing|The Merchant of Venice|As You Like It|The Taming of the Shrew|The Comedy of Errors|Love’s Labour’s Lost|The Two Gentlemen of Verona|The Merry Wives of Windsor|Measure for Measure|All’s Well That Ends Well|Troilus and Cressida|Timon of Athens|Antony and Cleopatra|Coriolanus|Titus Andronicus|Cymbeline|Pericles/Pericles Prince of Tyre|The Winter’s Tale|King John|Richard II/Richard 2|Richard III/Richard 3|Henry IV Part 1/1 Henry IV|Henry IV Part 2/2 Henry IV|Henry V/Henry 5|Henry VI Part 1/1 Henry VI|Henry VI Part 2/2 Henry VI|Henry VI Part 3/3 Henry VI|Henry VIII/Henry 8|The Two Noble Kinsmen", "Doctor Faustus|The Spanish Tragedy|The Duchess of Malfi|Volpone|Dido Queen of Carthage"],
+ ["US state postal codes", "Geography", "AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY", "DC|PR|AB|ON|QU"],
+ ["European Union member countries", "Geography", "France|Germany|Spain|Portugal|Italy|Belgium|Netherlands/The Netherlands|Luxembourg|Austria|Poland|Czechia/Czech Republic|Slovakia|Hungary|Romania|Bulgaria|Greece|Croatia|Slovenia|Ireland|Sweden|Finland|Denmark|Estonia|Latvia|Lithuania|Malta|Cyprus", "Canada|Brazil|Mexico|Japan|Kenya"],
+ ["New Testament books", "History & Books", "Matthew/Matt|Mark/Mk|Luke/Lk|John/Jn|Acts|Romans/Rom|1 Corinthians/1 Cor|2 Corinthians/2 Cor|Galatians/Gal|Ephesians/Eph|Philippians/Phil|Colossians/Col|1 Thessalonians/1 Thess|2 Thessalonians/2 Thess|1 Timothy/1 Tim|2 Timothy/2 Tim|Titus|Philemon/Phlm|Hebrews/Heb|James/Jas|1 Peter/1 Pet|2 Peter/2 Pet|1 John/1 Jn|2 John/2 Jn|3 John/3 Jn|Jude|Revelation/Rev", "Tobit|Isaiah|Jonah|Exodus|Proverbs"],
+ ["Greek alphabet letters", "History & Books", "Alpha/α|Beta/β|Gamma/γ|Delta/δ|Epsilon/ε|Zeta/ζ|Eta/η|Theta/θ|Iota/ι|Kappa/κ|Lambda/λ|Mu/μ|Nu/ν|Xi/ξ|Omicron/ο|Pi/π|Rho/ρ|Sigma/σ|Tau/τ|Upsilon/υ|Phi/φ|Chi/χ|Psi/ψ|Omega/ω", "Aleph|Digamma|Koppa|Sampi|Yod"],
+ ["NHL teams (2025–26)", "Sports", "Penguins/Pittsburgh Penguins/Pens|Bruins/Boston Bruins|Sabres/Buffalo Sabres|Red Wings/Detroit Red Wings|Panthers/Florida Panthers|Canadiens/Montreal Canadiens/Habs|Senators/Ottawa Senators/Sens|Lightning/Tampa Bay Lightning/Bolts|Maple Leafs/Toronto Maple Leafs/Leafs|Hurricanes/Carolina Hurricanes/Canes|Blue Jackets/Columbus Blue Jackets|Devils/New Jersey Devils|Islanders/New York Islanders/Isles|Rangers/New York Rangers|Flyers/Philadelphia Flyers|Capitals/Washington Capitals/Caps|Blackhawks/Chicago Blackhawks|Avalanche/Colorado Avalanche/Avs|Stars/Dallas Stars|Wild/Minnesota Wild|Predators/Nashville Predators/Preds|Blues/St. Louis Blues|Mammoth/Utah Mammoth|Jets/Winnipeg Jets|Ducks/Anaheim Ducks|Flames/Calgary Flames|Oilers/Edmonton Oilers|Kings/Los Angeles Kings|Sharks/San Jose Sharks|Kraken/Seattle Kraken|Canucks/Vancouver Canucks|Golden Knights/Vegas Golden Knights/Knights", "Coyotes|Whalers|Nordiques|Thrashers|North Stars"],
+ ["Countries in Asia (UN regions)", "Geography", "China|Japan|India|Pakistan|Bangladesh|Indonesia|Malaysia|Singapore|Thailand|Vietnam/Viet Nam|Laos|Cambodia|Myanmar/Burma|Philippines|Brunei|Timor-Leste/East Timor|South Korea/ROK|North Korea/DPRK|Mongolia|Nepal|Bhutan|Sri Lanka|Maldives|Afghanistan|Iran|Iraq|Israel|Palestine|Jordan|Lebanon|Syria|Saudi Arabia/KSA|Yemen|Oman|United Arab Emirates/UAE|Qatar|Bahrain|Kuwait|Türkiye/Turkey|Cyprus|Armenia|Azerbaijan|Georgia|Kazakhstan|Kyrgyzstan|Tajikistan|Turkmenistan|Uzbekistan", "Russia|Egypt|Australia|Sudan|Greece"],
+ ["Countries in Europe (UN regions)", "Geography", "France|Germany|Italy|Spain|Portugal|United Kingdom/UK/Great Britain/Britain|Ireland|Iceland|Belgium|Netherlands/The Netherlands|Luxembourg|Switzerland|Austria|Denmark|Sweden|Norway|Finland|Estonia|Latvia|Lithuania|Poland|Czechia/Czech Republic|Slovakia|Hungary|Romania|Bulgaria|Greece|Albania|Croatia|Slovenia|Bosnia and Herzegovina/Bosnia|Serbia|Montenegro|North Macedonia|Moldova|Ukraine|Belarus|Russia|Malta|Andorra|Monaco|San Marino|Vatican City/Vatican/Holy See|Liechtenstein", "Cyprus|Turkey|Armenia|Greenland|Kazakhstan"],
+ ["Countries in the Americas", "Geography", "Brazil|Argentina|Chile|Peru|Colombia|Ecuador|Bolivia|Uruguay|Paraguay|Venezuela|Guyana|Suriname|Canada|United States/USA/US|Mexico|Belize|Guatemala|Honduras|El Salvador|Nicaragua|Costa Rica|Panama|Cuba|Haiti|Dominican Republic/DR|Jamaica|Bahamas/The Bahamas|Barbados|Trinidad and Tobago/Trinidad|Antigua and Barbuda|Dominica|Grenada|Saint Kitts and Nevis/St Kitts|Saint Lucia/St Lucia|Saint Vincent and the Grenadines/St Vincent", "Puerto Rico|Bermuda|Greenland|French Guiana|Guam"],
+ ["U.S. state capitals", "Geography", "Boston|Albany|Harrisburg|Columbus|Austin|Sacramento|Denver|Phoenix|Atlanta|Tallahassee|Montgomery|Juneau|Little Rock|Hartford|Dover|Honolulu|Boise|Springfield|Indianapolis/Indy|Des Moines|Topeka|Frankfort|Baton Rouge|Augusta|Annapolis|Lansing|Saint Paul/St Paul|Jackson|Jefferson City|Helena|Lincoln|Carson City|Concord|Trenton|Santa Fe|Raleigh|Bismarck|Oklahoma City/OKC|Salem|Providence|Columbia|Pierre|Nashville|Salt Lake City/SLC|Montpelier|Richmond|Olympia|Charleston|Madison|Cheyenne", "Pittsburgh|Miami|Chicago|New Orleans|Las Vegas"],
+ ["World capital cities", "Geography", "Washington DC/DC|Ottawa|Mexico City/CDMX|Havana|Kingston|Nassau|Belmopan|Guatemala City|Tegucigalpa|San Salvador|Managua|San José|Panama City|Port-au-Prince|Santo Domingo|Bridgetown|Port of Spain|Roseau|Castries|Kingstown|Basseterre|St George’s|St John’s|Brasília|Buenos Aires|Santiago|Lima|Quito|Bogotá|Caracas|Georgetown|Paramaribo|Montevideo|Asunción|Sucre|La Paz|London|Dublin|Paris|Berlin|Rome|Madrid|Lisbon|Bern/Berne|Vienna|Brussels|Amsterdam|Luxembourg City/Luxembourg|Copenhagen|Oslo|Stockholm|Helsinki|Reykjavik|Tallinn|Riga|Vilnius|Warsaw|Prague|Bratislava|Budapest|Athens|Sofia|Bucharest|Zagreb|Ljubljana|Sarajevo|Belgrade|Podgorica|Skopje|Tirana|Kyiv/Kiev|Minsk|Chișinău|Moscow|Valletta|Andorra la Vella|Monaco|San Marino|Vatican City|Vaduz|Ankara|Nicosia|Tbilisi|Yerevan|Baku|Astana|Bishkek|Tashkent|Dushanbe|Ashgabat|Beijing|Tokyo|Seoul|Pyongyang|Ulaanbaatar|New Delhi|Islamabad|Dhaka|Kathmandu|Thimphu|Sri Jayawardenepura Kotte/Kotte|Malé|Kabul|Tehran|Baghdad|Amman|Beirut|Damascus|Riyadh|Muscat|Doha|Manama|Kuwait City|Abu Dhabi|Sana’a|Bangkok|Hanoi|Vientiane|Phnom Penh|Naypyidaw|Kuala Lumpur/KL|Singapore|Bandar Seri Begawan|Manila|Jakarta|Dili|Canberra|Wellington|Suva|Port Moresby|Apia|Nukuʻalofa|Port Vila|Honiara|Tarawa|Majuro|Palikir|Ngerulmud|Funafuti|Cairo|Rabat|Algiers|Tunis|Tripoli|Khartoum|Juba|Addis Ababa|Nairobi|Kampala|Kigali|Gitega|Dodoma|Djibouti|Asmara|Mogadishu|Dakar|Banjul|Bissau|Conakry|Freetown|Monrovia|Yamoussoukro|Accra|Lomé|Porto-Novo|Abuja|Yaoundé|Libreville|Ciudad de la Paz|Bangui|N’Djamena|Niamey|Bamako|Ouagadougou|Nouakchott|Praia|Brazzaville|Kinshasa|Luanda|Lusaka|Harare|Lilongwe|Maputo|Antananarivo|Moroni|Victoria|Port Louis|São Tomé|Windhoek|Gaborone|Pretoria|Cape Town|Bloemfontein|Maseru|Mbabane|Lobamba|Jerusalem|Ramallah|Taipei|Pristina", "Sydney|Istanbul|Toronto|Rio de Janeiro|Barcelona"],
+ ["Greek gods, goddesses, and Titans", "History & Books", "Zeus|Hera|Poseidon|Hades|Athena|Apollo|Artemis|Ares|Aphrodite|Hermes|Hephaestus|Demeter|Dionysus|Hestia|Persephone|Cronus/Kronos|Rhea|Gaia/Gaea|Uranus/Ouranos|Oceanus/Okeanos|Tethys|Hyperion|Theia|Coeus|Phoebe|Crius|Iapetus|Themis|Mnemosyne|Atlas|Prometheus|Epimetheus|Helios|Selene|Eos|Hecate|Nike|Iris|Eros|Pan|Eris|Hebe|Asclepius|Nemesis|Tyche|Hypnos|Thanatos|Nyx|Erebus|Harmonia|Amphitrite|Triton|Proteus|Boreas|Zephyrus|Notus|Eurus|Clotho|Lachesis|Atropos", "Odin|Loki|Anubis|Thor|Vishnu"],
+ ["Languages (spoken or signed)", "Everyday", "English|Spanish|French|Arabic|Mandarin|Cantonese|Hindi|Urdu|Bengali/Bangla|Portuguese|Russian|Japanese|Korean|German|Italian|Dutch|Greek|Turkish|Polish|Ukrainian|Czech|Slovak|Swedish|Norwegian|Danish|Finnish|Icelandic|Irish/Irish Gaelic|Scottish Gaelic|Welsh|Basque|Catalan|Romanian|Hungarian|Serbian|Croatian|Bulgarian|Albanian|Belarusian|Estonian|Latvian|Lithuanian|Hebrew|Yiddish|Persian/Farsi|Pashto|Kurdish|Armenian|Georgian|Kazakh|Uzbek|Mongolian|Tibetan|Nepali|Punjabi|Gujarati|Marathi|Tamil|Telugu|Kannada|Malayalam|Odia|Assamese|Sinhala|Thai|Lao|Khmer|Vietnamese|Burmese|Malay|Indonesian|Tagalog|Filipino|Javanese|Sundanese|Swahili|Amharic|Somali|Oromo|Hausa|Yoruba|Igbo|Zulu|Xhosa|Afrikaans|Fula/Fulani|Wolof|Lingala|Shona|Kinyarwanda|Malagasy|Māori|Samoan|Tongan|Fijian|Hawaiian|Quechua|Aymara|Guarani|Navajo|Cherokee|Inuktitut|Latin|Sanskrit|Esperanto|American Sign Language/ASL|British Sign Language/BSL|Auslan", "Martian|Braille|Morse code|Semaphore|Pig Latin"],
+ ["Marvel and DC superheroes", "Pop Culture", "Superman/Clark Kent|Batman/Bruce Wayne|Wonder Woman/Diana Prince|Aquaman/Arthur Curry|Cyborg/Victor Stone|Flash/The Flash/Barry Allen|Green Lantern/Hal Jordan|Green Arrow/Oliver Queen|Black Canary/Dinah Lance|Martian Manhunter/Jonn Jonzz|Shazam/Billy Batson|Supergirl/Kara Zor-El|Batgirl/Barbara Gordon|Robin|Nightwing/Dick Grayson|Zatanna|Raven|Starfire|Beast Boy|Blue Beetle|Booster Gold|Plastic Man|Doctor Fate/Dr Fate|Hawkman|Hawkgirl|Spider-Man/Spiderman/Peter Parker|Miles Morales|Iron Man/Tony Stark|Captain America/Steve Rogers|Thor|Hulk/Bruce Banner|Black Widow/Natasha Romanoff|Hawkeye/Clint Barton|Black Panther/TChalla|Doctor Strange/Dr Strange|Captain Marvel/Carol Danvers|Ms Marvel/Kamala Khan|Ant-Man/Antman/Scott Lang|Wasp/The Wasp|Falcon/Sam Wilson|War Machine/James Rhodes|Scarlet Witch/Wanda|Vision|She-Hulk/Jennifer Walters|Daredevil/Matt Murdock|Luke Cage|Iron Fist|Jessica Jones|Moon Knight|Blade|Silver Surfer|Cyclops|Wolverine/Logan|Storm|Jean Grey/Phoenix|Rogue|Gambit|Nightcrawler|Colossus|Iceman|Beast|Professor X/Charles Xavier|Kitty Pryde/Shadowcat|Mister Fantastic/Mr Fantastic/Reed Richards|Invisible Woman/Sue Storm|Human Torch/Johnny Storm|Thing/The Thing/Ben Grimm|Squirrel Girl|Shang-Chi|Groot|Rocket/Rocket Raccoon|Gamora|Drax|Star-Lord/Starlord/Peter Quill|Mantis", "Joker|Thanos|Lex Luthor|Darkseid|Doctor Doom"],
+ ["Chemical elements by symbol", "Science & Nature", "H|He|C|O|N|Au|Ag|Fe|Cu|Na|Cl|Ca|K|Li|U|Ne|F|Be|B|Mg|Al|Si|P|S|Ar|Sc|Ti|V|Cr|Mn|Co|Ni|Zn|Ga|Ge|As|Se|Br|Kr|Rb|Sr|Y|Zr|Nb|Mo|Tc|Ru|Rh|Pd|Cd|In|Sn|Sb|Te|I|Xe|Cs|Ba|La|Ce|Pr|Nd|Pm|Sm|Eu|Gd|Tb|Dy|Ho|Er|Tm|Yb|Lu|Hf|Ta|W|Re|Os|Ir|Pt|Hg|Tl|Pb|Bi|Po|At|Rn|Fr|Ra|Ac|Th|Pa|Np|Pu|Am|Cm|Bk|Cf|Es|Fm|Md|No|Lr|Rf|Db|Sg|Bh|Hs|Mt|Ds|Rg|Cn|Nh|Fl|Mc|Lv|Ts|Og", "Xx|Aa|J|Q|Zz"],
+ ["Fruits commonly eaten raw", "Everyday", "Apple|Pear|Peach|Plum|Cherry|Grape|Banana|Orange|Mandarin|Tangerine|Clementine|Grapefruit|Pomelo|Kiwi/Kiwifruit|Mango|Pineapple|Papaya|Guava|Lychee|Rambutan|Longan|Mangosteen|Dragon fruit/Pitaya|Passion fruit|Star fruit/Carambola|Fig|Date|Persimmon|Pomegranate|Apricot|Nectarine|Watermelon|Cantaloupe|Honeydew|Strawberry|Blueberry|Raspberry|Blackberry|Gooseberry|Boysenberry|Mulberry|Currant|Huckleberry|Durian|Jackfruit|Salak|Cherimoya|Loquat|Jujube|Quince", "Potato|Celery|Lettuce|Radish|Broccoli"],
+ ["Herbs and spices used in cooking", "Everyday", "Basil|Oregano|Thyme|Rosemary|Sage|Parsley|Cilantro/Coriander leaves|Dill|Mint|Tarragon|Chives|Marjoram|Bay leaf|Cumin|Paprika|Cayenne|Turmeric|Ginger|Cinnamon|Nutmeg|Clove/Cloves|Allspice|Cardamom|Saffron|Anise|Star anise|Fennel|Fenugreek|Sumac|Coriander seed/Coriander|Mustard seed|Poppy seed|Celery seed|Caraway|Nigella|Black pepper/Pepper|White pepper|Sichuan pepper|Vanilla|Lemongrass|Chervil|Lovage|Savory|Za’atar|Wasabi|Horseradish", "Ketchup|Vinegar|Sugar|Baking soda|Flour"],
+ ["Musical instruments", "Everyday", "Piano|Guitar|Bass guitar/Bass|Violin|Viola|Cello|Double bass/Upright bass|Harp|Flute|Piccolo|Clarinet|Oboe|Bassoon|Saxophone/Sax|Trumpet|Trombone|Tuba|French horn/Horn|Cornet|Euphonium|Harmonica|Accordion|Banjo|Mandolin|Ukulele/Uke|Sitar|Tabla|Oud|Lute|Dulcimer|Xylophone|Marimba|Vibraphone|Glockenspiel|Timpani|Snare drum/Snare|Bass drum|Cymbals|Triangle|Tambourine|Maracas|Bongo drums/Bongos|Congas|Djembe|Didgeridoo|Bagpipes|Recorder|Ocarina|Organ|Harpsichord|Clavichord|Kazoo|Kalimba|Steelpan|Gong|Synthesizer/Synth", "Metronome|Capo|Reed|Rosin|Music stand"],
+ ["Breeds of domestic dog", "Science & Nature", "Poodle|Beagle|Pug|Boxer|Bulldog/English Bulldog|French Bulldog/Frenchie|Labrador Retriever/Labrador/Lab|Golden Retriever/Golden|German Shepherd|Dachshund|Chihuahua|Shih Tzu|Siberian Husky/Husky|Malamute/Alaskan Malamute|Pomeranian/Pom|Yorkshire Terrier/Yorkie|Maltese|Bichon Frise/Bichon|Border Collie|Collie|Australian Shepherd/Aussie|Great Dane|Saint Bernard/St Bernard|Rottweiler|Doberman/Doberman Pinscher|Dalmatian|Cocker Spaniel|Basset Hound|Bloodhound|Greyhound|Whippet|Afghan Hound|Samoyed|Akita|Shiba Inu/Shiba|Chow Chow/Chow|Shar-Pei|Basenji|Newfoundland/Newfie|Bernese Mountain Dog|Great Pyrenees|Pembroke Welsh Corgi/Pembroke Corgi|Cardigan Welsh Corgi/Cardigan Corgi|Miniature Schnauzer|Standard Schnauzer|Giant Schnauzer|Airedale Terrier/Airedale|Scottish Terrier/Scottie|Boston Terrier|Bull Terrier|Pekingese|Havanese|Cane Corso|Papillon|Weimaraner|Vizsla|Borzoi|Irish Setter|English Setter|Pointer|Portuguese Water Dog", "Maine Coon|Siamese|Persian|Bengal|Ragdoll"],
+ ["Common types of trees", "Science & Nature", "Oak|Maple|Pine|Spruce|Fir|Cedar|Birch|Beech|Ash|Elm|Willow|Poplar|Aspen|Alder|Sycamore|Hickory|Walnut|Chestnut|Redwood|Sequoia|Cypress|Juniper|Yew|Hemlock|Larch|Magnolia|Dogwood|Redbud|Ginkgo|Eucalyptus|Acacia|Baobab|Teak|Mahogany|Balsa|Banyan|Fig|Olive|Apple|Pear|Peach|Plum|Cherry|Apricot|Orange|Lemon|Mango|Avocado|Coconut palm/Coconut|Date palm|Jacaranda|Sumac|Mulberry|Persimmon|Sassafras|Tulip tree", "Moss|Fern|Lichen|Kelp|Seaweed"],
+ ["Types of birds", "Science & Nature", "Eagle|Hawk|Falcon|Kestrel|Owl|Vulture|Condor|Crow|Raven|Magpie|Jay|Robin|Sparrow|Finch|Canary|Cardinal|Warbler|Wren|Swallow|Swift|Hummingbird|Woodpecker|Kingfisher|Heron|Egret|Crane|Stork|Ibis|Flamingo|Pelican|Cormorant|Gull/Seagull|Tern|Puffin|Penguin|Albatross|Duck|Goose|Swan|Loon|Grebe|Turkey|Chicken|Quail|Pheasant|Grouse|Partridge|Peafowl/Peacock|Ostrich|Emu|Cassowary|Kiwi|Rhea|Parrot|Macaw|Cockatoo|Toucan|Dove|Pigeon|Cuckoo|Chickadee|Starling|Oriole|Blackbird|Thrush", "Bat|Flying squirrel|Pterodactyl|Dragonfly|Butterfly"],
+ ["Dinosaurs other than birds", "Science & Nature", "Tyrannosaurus/T Rex|Triceratops|Stegosaurus|Velociraptor|Brachiosaurus|Diplodocus|Apatosaurus|Brontosaurus|Allosaurus|Spinosaurus|Ankylosaurus|Iguanodon|Parasaurolophus|Pachycephalosaurus|Carnotaurus|Giganotosaurus|Deinonychus|Utahraptor|Oviraptor|Gallimimus|Compsognathus|Dilophosaurus|Ceratosaurus|Coelophysis|Megalosaurus|Plateosaurus|Argentinosaurus|Dreadnoughtus|Patagotitan|Camarasaurus|Supersaurus|Sauroposeidon|Amargasaurus|Nigersaurus|Therizinosaurus|Edmontosaurus|Maiasaura|Corythosaurus|Lambeosaurus|Hadrosaurus|Protoceratops|Styracosaurus|Centrosaurus|Psittacosaurus|Euoplocephalus|Nodosaurus|Kentrosaurus|Troodon|Albertosaurus|Daspletosaurus|Tarbosaurus|Acrocanthosaurus|Carcharodontosaurus", "Pterodactyl|Pteranodon|Mosasaurus|Dimetrodon|Plesiosaurus"],
+ ["Original 151 Pokémon", "Pop Culture", "Bulbasaur|Ivysaur|Venusaur|Charmander|Charmeleon|Charizard|Squirtle|Wartortle|Blastoise|Caterpie|Metapod|Butterfree|Weedle|Kakuna|Beedrill|Pidgey|Pidgeotto|Pidgeot|Rattata|Raticate|Spearow|Fearow|Ekans|Arbok|Pikachu|Raichu|Sandshrew|Sandslash|Nidoran female/Nidoran F|Nidorina|Nidoqueen|Nidoran male/Nidoran M|Nidorino|Nidoking|Clefairy|Clefable|Vulpix|Ninetales|Jigglypuff|Wigglytuff|Zubat|Golbat|Oddish|Gloom|Vileplume|Paras|Parasect|Venonat|Venomoth|Diglett|Dugtrio|Meowth|Persian|Psyduck|Golduck|Mankey|Primeape|Growlithe|Arcanine|Poliwag|Poliwhirl|Poliwrath|Abra|Kadabra|Alakazam|Machop|Machoke|Machamp|Bellsprout|Weepinbell|Victreebel|Tentacool|Tentacruel|Geodude|Graveler|Golem|Ponyta|Rapidash|Slowpoke|Slowbro|Magnemite|Magneton|Farfetch’d|Doduo|Dodrio|Seel|Dewgong|Grimer|Muk|Shellder|Cloyster|Gastly|Haunter|Gengar|Onix|Drowzee|Hypno|Krabby|Kingler|Voltorb|Electrode|Exeggcute|Exeggutor|Cubone|Marowak|Hitmonlee|Hitmonchan|Lickitung|Koffing|Weezing|Rhyhorn|Rhydon|Chansey|Tangela|Kangaskhan|Horsea|Seadra|Goldeen|Seaking|Staryu|Starmie|Mr. Mime|Scyther|Jynx|Electabuzz|Magmar|Pinsir|Tauros|Magikarp|Gyarados|Lapras|Ditto|Eevee|Vaporeon|Jolteon|Flareon|Porygon|Omanyte|Omastar|Kabuto|Kabutops|Aerodactyl|Snorlax|Articuno|Zapdos|Moltres|Dratini|Dragonair|Dragonite|Mewtwo|Mew", "Togepi|Marill|Umbreon|Chikorita|Pichu"],
+ ["Playable fighters in Super Smash Bros. Melee", "Pop Culture", "Mario|Donkey Kong/DK|Link|Samus|Yoshi|Kirby|Fox|Pikachu|Ness|Captain Falcon/Falcon|Bowser|Peach|Ice Climbers/ICs|Zelda|Sheik|Luigi|Jigglypuff/Puff|Mewtwo|Marth|Mr. Game & Watch/Game and Watch|Dr. Mario|Ganondorf/Ganon|Falco|Young Link|Pichu|Roy", "Sonic|Snake|Wario|Meta Knight|Lucario"],
+ ["Pixar feature films through 2023", "Pop Culture", "Toy Story|A Bug’s Life/Bugs Life|Toy Story 2|Monsters Inc|Finding Nemo/Nemo|The Incredibles/Incredibles|Cars|Ratatouille|WALL-E/WALL E|Up|Toy Story 3|Cars 2|Brave|Monsters University|Inside Out|The Good Dinosaur/Good Dinosaur|Finding Dory/Dory|Cars 3|Coco|Incredibles 2|Toy Story 4|Onward|Soul|Luca|Turning Red|Lightyear|Elemental", "Shrek|Frozen|Moana|Tangled|Minions"],
+ ["Books of the Protestant Old Testament", "History & Books", "Genesis/Gen|Exodus/Exod|Leviticus/Lev|Numbers/Num|Deuteronomy/Deut|Joshua|Judges|Ruth|1 Samuel/1 Sam|2 Samuel/2 Sam|1 Kings|2 Kings|1 Chronicles/1 Chr|2 Chronicles/2 Chr|Ezra|Nehemiah|Esther|Job|Psalms|Proverbs|Ecclesiastes|Song of Songs/Song of Solomon/Canticles|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Joel|Amos|Obadiah|Jonah|Micah|Nahum|Habakkuk|Zephaniah|Haggai|Zechariah|Malachi", "Tobit|Judith|Romans|Acts|Jude"],
+ ["Shakespeare characters", "History & Books", "Hamlet|Ophelia|Claudius|Gertrude|Polonius|Laertes|Horatio|Rosencrantz|Guildenstern|Romeo|Juliet|Tybalt|Mercutio|Benvolio|Macbeth|Lady Macbeth|Banquo|Macduff|Duncan|Malcolm|Othello|Desdemona|Iago|Cassio|Emilia|Roderigo|Lear/King Lear|Cordelia|Goneril|Regan|Gloucester|Edmund|Edgar|Prospero|Miranda|Ariel|Caliban|Shylock|Portia|Bassanio|Oberon|Titania|Puck|Bottom|Viola|Sebastian|Orsino|Olivia|Malvolio|Falstaff|Beatrice|Benedick|Rosalind|Celia|Brutus|Cassius|Julius Caesar/Caesar|Mark Antony/Antony|Cleopatra", "Don Quixote|Scrooge|Gandalf|Achilles|Heathcliff"],
+ ["Roman emperors from Augustus through 235 CE", "History & Books", "Augustus|Tiberius|Caligula/Gaius|Claudius|Nero|Galba|Otho|Vitellius|Vespasian|Titus|Domitian|Nerva|Trajan|Hadrian|Antoninus Pius|Marcus Aurelius|Lucius Verus|Commodus|Pertinax|Didius Julianus|Septimius Severus|Caracalla|Geta|Macrinus|Diadumenian|Elagabalus|Severus Alexander/Alexander Severus", "Julius Caesar|Cicero|Pompey|Constantine|Diocletian"],
+ ["Shapes, solids, and figures in geometry", "Everyday", "Circle|Oval|Ellipse|Parabola|Hyperbola|Triangle|Square|Rectangle|Rhombus|Trapezoid/Trapezium|Kite|Parallelogram|Pentagon|Hexagon|Heptagon|Octagon|Nonagon|Decagon|Dodecagon|Star|Pentagram|Hexagram|Crescent|Semicircle|Sphere|Hemisphere|Cube|Cuboid/Rectangular prism|Cone|Cylinder|Torus|Pyramid|Tetrahedron|Octahedron|Dodecahedron|Icosahedron|Prism|Ellipsoid|Annulus|Sector", "Radius|Diameter|Perimeter|Area|Volume"],
+ ["Common pasta shapes", "Everyday", "Spaghetti|Linguine|Fettuccine|Tagliatelle|Pappardelle|Bucatini|Capellini/Angel hair|Vermicelli|Penne|Rigatoni|Ziti|Macaroni/Elbows|Fusilli|Rotini|Rotelle|Farfalle/Bow ties|Orecchiette|Conchiglie/Shells|Cavatappi|Cavatelli|Gemelli|Orzo|Ditalini|Tubetti|Cannelloni|Manicotti|Lasagne/Lasagna|Tortellini|Ravioli|Agnolotti|Cappelletti|Mafaldine|Paccheri|Casarecce|Strozzapreti|Trofie|Radiatori", "Risotto|Polenta|Focaccia|Bruschetta|Granola"],
+ ["Summer Olympic sports at Paris 2024", "Sports", "Archery|Artistic swimming|Athletics/Track and field/Track|Badminton|Basketball|Boxing|Breaking/Breakdancing|Canoeing/Canoe|Cycling|Diving|Equestrian|Fencing|Field hockey/Hockey|Football/Soccer|Golf|Gymnastics|Handball|Judo|Modern pentathlon/Pentathlon|Rowing|Rugby sevens/Rugby|Sailing|Shooting|Skateboarding|Sport climbing/Climbing|Surfing|Swimming|Table tennis/Ping pong|Taekwondo|Tennis|Triathlon|Volleyball|Water polo|Weightlifting|Wrestling", "Cricket|Baseball|Squash|Karate|Lacrosse"],
+ ["Countries with land on the Mediterranean Sea", "Geography", "Spain|France|Monaco|Italy|Malta|Slovenia|Croatia|Bosnia and Herzegovina/Bosnia|Montenegro|Albania|Greece|Türkiye/Turkey|Cyprus|Syria|Lebanon|Israel|Palestine|Egypt|Libya|Tunisia|Algeria|Morocco", "Portugal|Jordan|Iraq|Bulgaria|Romania"],
+ ["Minerals by name", "Science & Nature", "Quartz|Diamond|Corundum|Beryl|Topaz|Tourmaline|Olivine|Jadeite|Nephrite|Spinel|Zircon|Labradorite|Lazurite|Turquoise|Malachite|Azurite|Pyrite/Fools gold|Hematite|Magnetite|Fluorite|Calcite|Dolomite|Gypsum|Halite|Talc|Muscovite|Biotite|Orthoclase|Galena|Sulfur|Graphite|Apatite|Barite|Chromite|Chalcopyrite|Ilmenite|Stibnite|Cinnabar|Copper|Gold|Silver|Kaolinite|Kyanite|Rutile|Sodalite|Aragonite", "Granite|Basalt|Limestone|Shale|Concrete"]
+].map(([title,pack,answers,bluffs]) => ({title,pack,answers:answers.split('|').map(item=>item.split('/')),bluffs:bluffs.split('|')}));
+const openCategories = new Set([
+  'Authors from England', 'Greek gods, goddesses, and Titans',
+  'Languages (spoken or signed)', 'Marvel and DC superheroes',
+  'Fruits commonly eaten raw', 'Herbs and spices used in cooking',
+  'Musical instruments', 'Breeds of domestic dog', 'Common types of trees',
+  'Types of birds', 'Dinosaurs other than birds', 'Shakespeare characters',
+  'Shapes, solids, and figures in geometry', 'Common pasta shapes', 'Minerals by name'
+]);
+const $ = id => document.getElementById(id);
+const node = (tag, text, className) => {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (className) element.className = className;
+  return element;
+};
+const add = (parent, tag, text, className) => parent.appendChild(node(tag,text,className));
+function button(parent,label,action,primary=false) {
+  const control = add(parent,'button',label,primary?'primary':'');
+  control.type = 'button';
+  control.addEventListener('click',action);
+  return control;
+}
+const shuffle = items => {
+  const array = [...items];
+  for (let i=array.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [array[i],array[j]] = [array[j],array[i]];
+  }
+  return array;
+};
+const norm = text => text.replace(/\+\s*$/, ' positive').replace(/-\s*$/, ' negative').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').replace(/&/g,'and').replace(/[^\p{L}0-9]/gu,'');
+const signed = value => value>0?'+'+value:String(value);
+const difficulty = {
+  Easy: {low:4,high:8,bluff:.12,catch:.28,mistake:.12,think:650,keyDelay:126,chance:.45},
+  Medium: {low:5,high:10,bluff:.18,catch:.43,mistake:.10,think:520,keyDelay:105,chance:.55},
+  Hard: {low:13,high:25,bluff:.48,catch:.90,mistake:.025,think:265,keyDelay:76,chance:.9}
+};
+const defaultNames = ['Player 1','Riley','Morgan','Casey','Jordan','Avery','Sam','Quinn'];
+const seats = defaultNames.map((name,i)=>({name,type:i?'Medium':'Human'}));
+const targetScore = 50;
+let game, pending, clock;
+for (let count=2;count<=8;count++) $('count').add(new Option(count,count));
+$('count').value=3;
+function seatControls() {
+  $('seats').replaceChildren();
+  seats.slice(0,+$('count').value).forEach((seat,i)=>{
+    const row = add($('seats'),'div',undefined,'seat');
+    const label = add(row,'label',String(i+1));
+    const input = add(row,'input');
+    input.id='seat-'+i;
+    label.htmlFor=input.id;
+    input.setAttribute('aria-label','Player '+(i+1)+' name');
+    input.maxLength=20;
+    input.value=seat.name;
+    input.addEventListener('input',()=>seat.name=input.value);
+    const select = add(row,'select');
+    select.setAttribute('aria-label','Player '+(i+1)+' control');
+    for(const choice of ['Human','Easy','Medium','Hard']) select.add(new Option(choice==='Human'?choice:choice+' AI',choice));
+    select.value=seat.type;
+    select.addEventListener('change',()=>seat.type=select.value);
+  });
+}
+$('count').onchange=seatControls;
+seatControls();
+function stopTimers() {
+  clearTimeout(pending);
+  clearInterval(clock);
+}
+$('reset').onclick=()=>{
+  if(game.phase!=='end'&&!confirm('End this game and return to setup?')) return;
+  stopTimers();
+  game=null;
+  $('setup').hidden=false;
+  $('game').hidden=$('reset').hidden=true;
+};
+$('start').onclick=()=>{
+  const selected = $('pack').value;
+  game={
+    humanCount:seats.slice(0,+$('count').value).filter(player=>player.type==='Human').length,
+    players:seats.slice(0,+$('count').value).map((p,i)=>({...p,name:p.name.trim()||'Player '+(i+1),score:0})),
+    pool:deck.filter(card=>!selected||card.pack===selected), bag:[], round:0
+  };
+  $('setup').hidden=true;
+  $('game').hidden=$('reset').hidden=false;
+  nextRound();
+};
+function nextRound() {
+  stopTimers();
+  if (game.players.some(player=>player.score>=targetScore)) {
+    game.phase='end';
+    render();
+    return;
+  }
+  if (!game.bag.length) {
+    game.bag=shuffle(game.pool);
+    if(game.bag.at(-1)===game.card) game.bag.unshift(game.bag.pop());
+  }
+  game.card=game.bag.pop();
+  game.round++;
+  game.turn=(game.round-1)%game.players.length;
+  game.phase='bid';
+  game.active=game.players.map(()=>true);
+  game.bids=game.players.map(()=>0);
+  game.high=0;
+  game.leader=null;
+  game.log=[];
+  game.entries=[];
+  game.challenges=[];
+  game.knowledge=game.players.map(p=>{
+    if(p.type==='Human') return null;
+    const ai=difficulty[p.type];
+    const upper=Math.min(game.card.answers.length,ai.high);
+    const lower=Math.min(upper,ai.low);
+    const count=lower+Math.floor(Math.random()*(upper-lower+1));
+    const common=game.card.answers.slice(0,Math.min(game.card.answers.length,Math.max(8,count*2)));
+    const source=p.type==='Hard'?game.card.answers:common;
+    return shuffle(source).slice(0,count).map(group=>p.type==='Hard'
+      ? group.reduce((shortest,alias)=>alias.length<shortest.length?alias:shortest)
+      : group[0]);
+  });
+  game.aliases=new Map();
+  game.bluffKeys=new Set(game.card.bluffs.map(norm));
+  const lastNames=new Map();
+  game.card.answers.forEach((group,i)=>{
+    group.forEach(text=>game.aliases.set(norm(text),i));
+    if (['U.S. presidents','Authors from England'].includes(game.card.title)) {
+      const last=norm(group[0].split(' ').at(-1));
+      lastNames.set(last,lastNames.has(last)?null:i);
+    }
+  });
+  for (const [name,index] of lastNames) if(index!==null) game.aliases.set(name,index);
+  render();
+}
+function label(i) {return game.players[i].name;}
+const note = text => game.log.push(text);
+function nextSeat(i) {return (i+1)%game.players.length;}
+function bid(amount) {
+  if(game.phase!=='bid') return;
+  const who=game.turn;
+  if(amount) {
+    if(!Number.isInteger(amount)||amount<=game.high||amount>game.card.answers.length) return;
+    game.high=game.bids[who]=amount;
+    game.leader=who;
+    note(label(who)+' bid '+amount+'.');
+  } else {
+    if(!game.high||who===game.leader) return;
+    const calling=game.active.filter(Boolean).length===2;
+    game.active[who]=false;
+    note(label(who)+(calling?' called “Prove it!”':' folded.'));
+    if(calling) {
+      game.phase='ready';
+      game.turn=game.leader;
+      render();
+      return;
+    }
+  }
+  do {game.turn=nextSeat(game.turn);} while(!game.active[game.turn]);
+  render();
+}
+function aiBid() {
+  const ai=difficulty[game.players[game.turn].type];
+  const known=game.knowledge[game.turn].length;
+  if(!game.high) {
+    bid(Math.max(1,known-1-Math.floor(Math.random()*3)));
+    return;
+  }
+  const raise=game.high+1;
+  const limit=known+(Math.random()<ai.bluff?1:0);
+  bid(raise<=Math.min(limit,game.card.answers.length)&&(raise<known||Math.random()<ai.chance)?raise:0);
+}
+function startTimer() {
+  if(game.phase!=='ready') return;
+  game.phase='answer';
+  game.deadline=Date.now()+30000;
+  if(game.players[game.leader].type!=='Human') {
+    const p=game.players[game.leader];
+    const known=game.knowledge[game.leader];
+    const queue=known.slice(0,game.high);
+    if(queue.length<game.high&&Math.random()<.88) queue.push(...shuffle(game.card.bluffs).slice(0,game.high-queue.length));
+    else if(queue.length&&Math.random()<(p.type==='Easy'?.16:.06)) queue[queue.length-1]=shuffle(game.card.bluffs)[0];
+    game.queue=shuffle(queue);
+  }
+  render();
+  clock=setInterval(()=>{
+    const remaining=game.deadline-Date.now();
+    if(remaining<=0) finishAnswers();
+    else updateClock();
+  },100);
+}
+function updateClock() {
+  const readout=$('clock');
+  if(readout) readout.textContent='0:'+String(Math.max(0,Math.ceil((game.deadline-Date.now())/1000))).padStart(2,'0');
+}
+// Count insertions, deletions, substitutions, and adjacent letter swaps.
+function spellingDistance(answer, alias) {
+  let previous = Array.from({length:alias.length+1}, (_,i)=>i);
+  let twoBack;
+  for(let i=1;i<=answer.length;i++) {
+    const current=[i];
+    for(let j=1;j<=alias.length;j++) {
+      current[j]=Math.min(
+        previous[j]+1, current[j-1]+1,
+        previous[j-1]+Number(answer[i-1]!==alias[j-1])
+      );
+      if(i>1&&j>1&&answer[i-1]===alias[j-2]&&answer[i-2]===alias[j-1]) {
+        current[j]=Math.min(current[j],twoBack[j-2]+1);
+      }
+    }
+    twoBack=previous;
+    previous=current;
+  }
+  return previous[alias.length];
+}
+function answerIndex(key) {
+  const exact=game.aliases.get(key);
+  if(exact!==undefined||key.length<5||game.bluffKeys.has(key)) return exact;
+
+  // Keep close spellings from changing numbered answers, such as Toy Story 2.
+  const digits=text=>text.replace(/[^0-9]/g,'');
+  const answerDigits=digits(key);
+  let bestDistance=Infinity;
+  let bestIndex;
+  for(const [alias,index] of game.aliases) {
+    const length=Math.min(key.length,alias.length);
+    const allowance=length>=10?2:1;
+    if(length<5||Math.abs(key.length-alias.length)>allowance||digits(alias)!==answerDigits) continue;
+    const distance=spellingDistance(key,alias);
+    if(distance>allowance||distance>bestDistance) continue;
+    if(distance<bestDistance) {
+      bestDistance=distance;
+      bestIndex=index;
+    } else if(bestIndex!==index) {
+      bestIndex=undefined;
+    }
+  }
+  return bestIndex;
+}
+function enterAnswer(text) {
+  if(game.phase!=='answer') return 'The answer phase has ended.';
+  if(Date.now()>=game.deadline) {
+    finishAnswers();
+    return '';
+  }
+  const key=norm(text);
+  if(!key) return 'Enter an answer first.';
+  const index=answerIndex(key);
+  if(game.entries.some(entry=>entry.key===key||(index!==undefined&&entry.index===index))) return 'You already used that answer.';
+  game.entries.push({text:text.trim(),key,index});
+  if(game.entries.length===game.high) finishAnswers();
+  else updateEntries();
+  return '';
+}
+function updateEntries() {
+  $('entries').replaceChildren();
+  for(const entry of game.entries) add($('entries'),'li',entry.text);
+  $('progress').textContent=game.entries.length+' / '+game.high+' answers';
+}
+function finishAnswers() {
+  if(game.phase!=='answer') return;
+  stopTimers();
+  if(game.entries.length<game.high) {
+    settle('short');
+    return;
+  }
+  game.phase='challenge';
+  game.turn=nextSeat(game.leader);
+  render();
+}
+function challenge(index) {
+  if(game.phase!=='challenge') return;
+  if(index!==null && (!game.entries[index]||game.challenges.some(item=>item.index===index))) return;
+  if(index===null) {
+    note(label(game.turn)+' passed on challenging.');
+    advanceChallenge();
+    return;
+  }
+  const entry=game.entries[index];
+  game.challengedIndex=index;
+  if(entry.index===undefined&&openCategories.has(game.card.title)&&game.humanCount>=2&&!game.bluffKeys.has(entry.key)) {
+    game.phase='judge';
+    render();
+    return;
+  }
+  resolveChallenge(entry.index!==undefined);
+}
+function resolveChallenge(valid) {
+  const index=game.challengedIndex;
+  const entry=game.entries[index];
+  const challenger=game.turn;
+  game.challenges.push({index,valid});
+  note(label(challenger)+' challenged “'+entry.text+'” and '+(valid?'was wrong.':'caught an invalid answer.'));
+  if(!valid) settle('bluff',challenger);
+  else {
+    game.phase='challenge';
+    advanceChallenge();
+  }
+}
+function advanceChallenge() {
+  game.turn=nextSeat(game.turn);
+  if(game.turn===game.leader||game.challenges.length===game.entries.length) settle('win');
+  else render();
+}
+function aiChallenge() {
+  const ai=difficulty[game.players[game.turn].type];
+  const available=game.entries.map((entry,index)=>({entry,index})).filter(({index})=>!game.challenges.some(item=>item.index===index));
+  const invalid=shuffle(available.filter(({entry})=>entry.index===undefined));
+  const valid=shuffle(available.filter(({entry})=>entry.index!==undefined));
+  if(invalid.length&&Math.random()<ai.catch) challenge(invalid[0].index);
+  else if(valid.length&&Math.random()<ai.mistake) challenge(valid[0].index);
+  else challenge(null);
+}
+function settle(outcome,challenger) {
+  stopTimers();
+  const delta=game.players.map(()=>0);
+  const leader=game.leader;
+  delta[leader]=outcome==='win'?game.high:-game.high;
+  const runner=game.bids.reduce((best,amount,i)=>i!==leader&&amount>(best===null?0:game.bids[best])?i:best,null);
+  if(outcome==='short'&&runner!==null) delta[runner]+=game.bids[runner];
+  if(outcome==='bluff') delta[challenger]+=game.high;
+  game.players.forEach((player,i)=>{
+    const previous = player.score;
+    player.score = Math.max(0, previous + delta[i]);
+    delta[i] = player.score - previous;
+  });
+  game.result={outcome,delta,challenger};
+  game.phase='result';
+  render();
+}
+function bidControls(stage,p) {
+  add(stage,'p',game.high?'High bid · '+label(game.leader):'Opening bid','muted');
+  add(stage,'div',String(game.high),'number');
+  add(stage,'h3',p.name+'’s turn');
+  if(p.type!=='Human') {
+    add(stage,'p','Considering the bid…','muted');
+    pending=setTimeout(aiBid,780);
+    return;
+  }
+  const form=add(stage,'form',undefined,'actions');
+  const input=add(form,'input');
+  input.type='number';
+  input.inputMode='numeric';
+  input.min=game.high+1;
+  input.max=game.card.answers.length;
+  input.value=game.high+1;
+  input.required=true;
+  input.setAttribute('aria-label','Your bid');
+  const commit=add(form,'button',game.high?'Raise bid':'Place bid','primary');
+  const canRaise=game.high<game.card.answers.length;
+  input.disabled=commit.disabled=!canRaise;
+  form.onsubmit=event=>{event.preventDefault();bid(Number(input.value));};
+  if(game.high) {
+    const finalTwo=game.active.filter(Boolean).length===2;
+    button(form,finalTwo?'Prove it!':'Fold',()=>bid(0),!canRaise);
+  }
+}
+function answerControls(stage,p) {
+  const timer=add(stage,'div',undefined,'number');
+  timer.id='clock';
+  timer.setAttribute('role','timer');
+  updateClock();
+  add(stage,'h3',p.name+' must name '+game.high);
+  add(stage,'p',undefined,'muted').id='progress';
+  add(stage,'ul',undefined,'pills').id='entries';
+  updateEntries();
+  if(p.type!=='Human') {
+    const area=add(stage,'div',undefined,'answer-form');
+    const draft=add(area,'input');
+    draft.readOnly=true;
+    draft.tabIndex=-1;
+    draft.placeholder='Thinking…';
+    draft.setAttribute('aria-label',p.name+'’s current answer');
+    const ai=difficulty[p.type];
+    const typeNextAnswer=()=>{
+      if(game.phase!=='answer') return;
+      const answer=game.queue.shift();
+      if(answer===undefined) {
+        draft.placeholder='Trying to think of another answer…';
+        return;
+      }
+      const letters=Array.from(answer);
+      let typed=0;
+      const typeNextLetter=()=>{
+        if(game.phase!=='answer') return;
+        if(Date.now()>=game.deadline) {
+          finishAnswers();
+          return;
+        }
+        if(typed<letters.length) {
+          draft.value+=letters[typed++];
+          pending=setTimeout(typeNextLetter,ai.keyDelay*(.8+Math.random()*.4));
+          return;
+        }
+        draft.value='';
+        enterAnswer(answer);
+        if(game.phase==='answer') scheduleNextAnswer();
+      };
+      typeNextLetter();
+    };
+    const scheduleNextAnswer=()=>{
+      pending=setTimeout(typeNextAnswer,ai.think*(.8+Math.random()*.4));
+    };
+    scheduleNextAnswer();
+    return;
+  }
+  const form=add(stage,'form',undefined,'answer-form');
+  const input=add(form,'input');
+  input.placeholder='Type an answer';
+  input.setAttribute('aria-label','Answer');
+  input.autocomplete='off';
+  input.autocapitalize='off';
+  input.spellcheck=false;
+  input.maxLength=100;
+  add(form,'button','Add answer','primary');
+  const error=add(stage,'p','','error');
+  error.setAttribute('aria-live','polite');
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const message=enterAnswer(input.value);
+    if(game.phase!=='answer') return;
+    error.textContent=message;
+    if(!message) input.value='';
+    input.focus();
+  };
+  button(stage,'Stop answering',finishAnswers);
+  input.focus();
+}
+function reviewControls(stage,p) {
+  add(stage,'h3',p.name+' can challenge');
+  add(stage,'p','Pick one answer to challenge, or pass. A wrong challenge has no effect on scoring.','muted');
+  const human=p.type==='Human';
+  const actions=add(stage,'div',undefined,'actions');
+  game.entries.forEach((entry,index)=>{
+    const checked=game.challenges.some(call=>call.index===index);
+    const control=button(actions,entry.text+(checked?' ✓':''),()=>challenge(index));
+    control.disabled=!human||checked;
+  });
+  if(human) button(add(stage,'div',undefined,'actions'),'Pass',()=>challenge(null),true);
+  else pending=setTimeout(aiChallenge,920);
+}
+function resultControls(stage) {
+  const {outcome,delta,challenger}=game.result;
+  const leader=label(game.leader);
+  add(stage,'h3',outcome==='win'?leader+' proved it!':outcome==='bluff'?label(challenger)+' caught the bluff!':leader+' fell short.');
+  if(outcome==='short') add(stage,'p',game.entries.length+' of '+game.high+' answers submitted.','muted');
+  const changes=add(stage,'ul',undefined,'pills');
+  delta.forEach((value,i)=>{if(value) add(changes,'li',label(i)+' '+signed(value),value>0?'good':'bad');});
+  const entries=add(stage,'ul',undefined,'pills');
+  game.entries.forEach((entry,index)=>{
+    const call=game.challenges.find(call=>call.index===index);
+    add(entries,'li',entry.text+(call?(call.valid?' ✓':' ✗'):''),call?(call.valid?'good':'bad'):'');
+  });
+  const details=add(stage,'details');
+  add(details,'summary',openCategories.has(game.card.title)&&game.humanCount>=2?'Sample answers':'Answer key');
+  add(details,'p',game.card.answers.map(group=>group[0]).join(' · '),'muted');
+  button(add(stage,'div',undefined,'actions'),game.players.some(player=>player.score>=targetScore)?'Final scores':'Next round →',nextRound,true);
+}
+function render() {
+  stopTimers();
+  const stage=$('stage');
+  stage.replaceChildren();
+  let p=game.players[game.turn];
+  if(game.phase==='end') {
+    const best=Math.max(...game.players.map(player=>player.score));
+    const winners=game.players.filter(player=>player.score===best);
+    add(stage,'p','Final scores','eyebrow');
+    add(stage,'h2',winners.map(player=>player.name).join(' & ')+(winners.length===1?' wins!':' tie!'));
+    add(stage,'div',signed(best),'number');
+    button(stage,'Play again',()=>$('reset').click(),true);
+  } else {
+    add(stage,'p','Round '+game.round+' · '+game.card.pack,'eyebrow');
+    add(stage,'h2',game.card.title);
+    if(game.phase==='bid'&&openCategories.has(game.card.title)) {
+      add(stage,'p',game.humanCount>=2
+        ? 'The table can rule on challenged answers outside the answer bank.'
+        : 'AI challenges use the built-in answer bank for this category.','muted');
+    }
+    if(game.phase==='bid') bidControls(stage,p);
+    if(game.phase==='ready') {
+      add(stage,'div','PROVE IT!','number');
+      add(stage,'p',p.name+' must give '+game.high+' '+(game.high===1?'answer':'answers')+' in 30 seconds.');
+      if(p.type==='Human') button(stage,'Start 30-second timer',startTimer,true);
+      else pending=setTimeout(startTimer,950);
+    }
+    if(game.phase==='answer') answerControls(stage,p);
+    if(game.phase==='challenge') reviewControls(stage,p);
+    if(game.phase==='judge') {
+      add(stage,'h3','Table ruling');
+      add(stage,'p','Does “'+game.entries[game.challengedIndex].text+'” fit the category? Agree on a ruling together.','muted');
+      const actions=add(stage,'div',undefined,'actions');
+      button(actions,'Valid answer',()=>resolveChallenge(true));
+      button(actions,'Invalid answer',()=>resolveChallenge(false));
+    }
+    if(game.phase==='result') resultControls(stage);
+  }
+  $('scores').replaceChildren();
+  game.players.forEach((player,i)=>{
+    const acting=i===game.turn&&!['result','end'].includes(game.phase);
+    const row=add($('scores'),'div',undefined,'score'+(acting?' active':''));
+    const name=add(row,'div',player.name);
+    let status=player.type==='Human'?'Human':player.type+' AI';
+    if(!game.active[i]) status+=' · Folded';
+    if(game.bids[i]) status+=' · Bid '+game.bids[i];
+    add(name,'small',status);
+    add(row,'b',player.score+' / '+targetScore);
+  });
+  $('history').replaceChildren();
+  for(const event of [...game.log].reverse()) add($('history'),'li',event);
+}
+</script>
+</html>
