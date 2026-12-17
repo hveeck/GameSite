@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Sneaky Stalin 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
@@ -135,6 +136,35 @@
 
   .voice-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #666; margin-right: 4px; vertical-align: middle; }
   .voice-dot.live { background: #5ce695; box-shadow: 0 0 8px #5ce695; }
+
+  #turn-timer-hud {
+    position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+    z-index: 21; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    min-width: 220px; padding: 8px 16px 9px;
+    background: rgba(18, 13, 10, 0.9); border: 1.5px solid var(--gold);
+    border-radius: 12px; backdrop-filter: blur(10px);
+    box-shadow: 0 8px 26px rgba(0,0,0,0.58);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #turn-timer-hud.warn {
+    border-color: #ff6b4a;
+    box-shadow: 0 0 22px rgba(224, 75, 59, 0.45), 0 8px 26px rgba(0,0,0,0.62);
+    animation: timerPulse 0.9s ease-in-out infinite;
+  }
+  @keyframes timerPulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.03); }
+  }
+  .timer-hud-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; width: 100%; }
+  .timer-hud-label { font-size: 11px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--cream); white-space: nowrap; }
+  .timer-hud-clock { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; font-weight: 900; color: var(--gold-bright); line-height: 1; letter-spacing: 0.5px; }
+  #turn-timer-hud.warn .timer-hud-clock { color: #ff8c7d; }
+  .timer-hud-afk { font-size: 10px; font-weight: 800; color: #ffb3a7; background: rgba(201,59,43,0.35); border: 1px solid #ff6b4a; padding: 1px 6px; border-radius: 99px; letter-spacing: 0.4px; }
+  .timer-hud-track { width: 100%; height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .timer-hud-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #59b378, #d9b46c); transition: width 0.25s linear, background 0.25s; }
+  .timer-hud-fill.mid { background: #e09c3b; }
+  .timer-hud-fill.low { background: #e04b3b; }
 
   #action-dock {
     position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
@@ -314,6 +344,16 @@
     <button id="btn-drawer" class="active">Dossiers</button>
     <button id="btn-new" title="Leave & Return to Title Screen">Menu</button>
   </div>
+</div>
+
+<!-- Floating On-Screen Turn Timer -->
+<div id="turn-timer-hud" class="hidden" aria-live="polite">
+  <div class="timer-hud-row">
+    <span class="timer-hud-label" id="timer-hud-label">YOUR TURN</span>
+    <span class="timer-hud-clock" id="timer-hud-clock">0:40</span>
+  </div>
+  <div class="timer-hud-track"><div class="timer-hud-fill" id="timer-hud-fill"></div></div>
+  <div class="timer-hud-afk hidden" id="timer-hud-afk">⚠ 1/2 TIMEOUT — NEXT HANDS SEAT TO AI</div>
 </div>
 
 <!-- Secret Role Dossier -->
@@ -760,23 +800,26 @@
 
     playSeatVoice(seatIdx, pitchSeed = 0) {
       if (!this.enabled) return;
-      this.init();
-      if (!this.ctx) return;
-      if (!this.panners.length && SCENE.seatPositions.length) this.setupTableVoices(SCENE.seatPositions);
-      const dest = this.panners[seatIdx] || this.ctx.destination;
-      const now = this.ctx.currentTime;
-      const baseFreq = 118 + ((pitchSeed * 37) % 120);
-      [0, 0.11].forEach((offset, k) => {
-        const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(baseFreq * (k === 0 ? 1 : 1.09), now + offset);
-        osc.frequency.linearRampToValueAtTime(baseFreq * (k === 0 ? 1.06 : 0.94), now + offset + 0.09);
-        flt.type = 'bandpass'; flt.frequency.setValueAtTime(520 + (pitchSeed % 5) * 110, now + offset); flt.Q.value = 3.0;
-        g.gain.setValueAtTime(0.001, now + offset); g.gain.linearRampToValueAtTime(0.075, now + offset + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.095);
-        osc.connect(flt); flt.connect(g); g.connect(dest);
-        osc.start(now + offset); osc.stop(now + offset + 0.1);
-      });
+      try {
+        this.init();
+        const ctx = this.ctx;
+        if (!ctx) return;
+        if (!this.panners.length && SCENE.seatPositions.length) this.setupTableVoices(SCENE.seatPositions);
+        const dest = this.panners[seatIdx] || ctx.destination;
+        const now = ctx.currentTime;
+        const baseFreq = 118 + ((pitchSeed * 37) % 120);
+        [0, 0.11].forEach((offset, k) => {
+          const osc = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(baseFreq * (k === 0 ? 1 : 1.09), now + offset);
+          osc.frequency.linearRampToValueAtTime(baseFreq * (k === 0 ? 1.06 : 0.94), now + offset + 0.09);
+          flt.type = 'bandpass'; flt.frequency.setValueAtTime(520 + (pitchSeed % 5) * 110, now + offset); flt.Q.value = 3.0;
+          g.gain.setValueAtTime(0.001, now + offset); g.gain.linearRampToValueAtTime(0.075, now + offset + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.095);
+          osc.connect(flt); flt.connect(g); g.connect(dest);
+          osc.start(now + offset); osc.stop(now + offset + 0.1);
+        });
+      } catch (e) {}
     },
 
     async toggleMic() {
@@ -841,8 +884,8 @@
       const name = document.getElementById('inp-online-name').value.trim() || 'Comrade You';
       savePref('name', name);
       this.myName = name;
-      this.roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (this.roomCode.length < 4) {
+      const cleanCode = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (cleanCode.length < 4) {
         statusEl.textContent = 'Enter a valid room code (4–6 letters/numbers).';
         statusEl.classList.add('err');
         return;
@@ -853,6 +896,7 @@
       try {
         const sb = this.ensureClient();
         await this.disconnect();
+        this.roomCode = cleanCode;
         this.isHost = isHost;
         this.active = true;
         this.peers = [];
@@ -875,6 +919,9 @@
           if (list.length && !list.some(p => p.isHost) && list[0].id === this.myId) {
             this.isHost = true;
             ch.track({ id: this.myId, name: this.myName, isHost: true, joinedAt: list[0].joinedAt });
+          }
+          if (this.isHost) {
+            this.send('lobby_cfg', { count: this.lobbyCount, timer: this.lobbyTimer });
           }
           this.renderLobby();
         });
@@ -1570,7 +1617,7 @@
     pendingPeek: null, pendingInvTarget: null, pendingInvTrueParty: null,
     speakingSeat: -1, speeches: {}, marks: {}, logs: [],
     winner: null, winReason: '', timers: [],
-    turnSeconds: 40, turnRemaining: 0, turnInterval: null, onTimeoutCallback: null,
+    turnSeconds: 40, turnRemaining: 0, turnSeats: [], turnInterval: null, clientTimerInterval: null, onTimeoutCallback: null,
     highlightedDossier: -1,
 
     isAuthoritative() { return !NET.active || NET.isHost; },
@@ -1582,9 +1629,34 @@
 
     stopTurnTimer() {
       if (this.turnInterval) clearInterval(this.turnInterval);
-      this.turnInterval = null; this.onTimeoutCallback = null;
+      if (this.clientTimerInterval) clearInterval(this.clientTimerInterval);
+      this.turnInterval = null; this.clientTimerInterval = null;
+      this.onTimeoutCallback = null; this.turnSeats = []; this.turnRemaining = 0;
       document.getElementById('timer-bar-wrap').classList.add('hidden');
       document.getElementById('hud-timer').classList.add('hidden');
+      document.getElementById('turn-timer-hud').classList.add('hidden');
+    },
+
+    getTurnTimerLabel() {
+      const me = this.mySeatIdx;
+      const myOnClock = this.turnSeats.includes(me);
+      if (this.phase === 'voting') {
+        return myOnClock ? 'YOUR VOTE · BALLOT' : 'WAITING ON VOTES';
+      }
+      const actor = this.turnSeats.length ? this.players[this.turnSeats[0]] : null;
+      const phaseNames = {
+        nomination: 'NOMINATE', legislative_sec: 'DISCARD', legislative_prem: 'ENACT',
+        veto_confirm: 'VETO', claims_sec: 'CLAIM', claims_prem: 'CLAIM',
+        power: 'POWER', power_inv_declare: 'INVESTIGATE'
+      };
+      const tag = phaseNames[this.phase] || 'TURN';
+      if (myOnClock) return `YOUR TURN · ${tag}`;
+      if (actor) return `${actor.name.toUpperCase()} · ${tag}`;
+      return `TURN · ${tag}`;
+    },
+
+    hasAfkWarning() {
+      return this.turnSeats.some(s => this.players[s] && this.players[s].consecutiveTimeouts >= 1);
     },
 
     startTurnTimer(seatIndices, autoActionFn) {
@@ -1593,6 +1665,7 @@
       const anyHuman = seats.some(s => this.players[s] && this.players[s].isHuman);
       if (!anyHuman || this.turnSeconds <= 0) return;
 
+      this.turnSeats = seats;
       this.turnRemaining = this.turnSeconds;
       this.onTimeoutCallback = () => {
         seats.forEach(s => {
@@ -1613,6 +1686,7 @@
       };
 
       this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
+      this.broadcastState();
       this.turnInterval = setInterval(() => {
         if (this.paused || this.winner) return;
         this.turnRemaining--;
@@ -1625,28 +1699,70 @@
       }, 1000);
     },
 
+    syncClientTimerTick(rem, total, seats) {
+      if (this.clientTimerInterval) { clearInterval(this.clientTimerInterval); this.clientTimerInterval = null; }
+      this.turnSeats = seats || [];
+      this.turnRemaining = rem || 0;
+      this.turnSeconds = total || 0;
+      this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
+      if (this.turnSeconds > 0 && this.turnRemaining > 0 && !this.winner) {
+        this.clientTimerInterval = setInterval(() => {
+          if (this.winner) { clearInterval(this.clientTimerInterval); this.clientTimerInterval = null; return; }
+          this.turnRemaining = Math.max(0, this.turnRemaining - 1);
+          this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
+          if (this.turnRemaining <= 0) { clearInterval(this.clientTimerInterval); this.clientTimerInterval = null; }
+        }, 1000);
+      }
+    },
+
     renderTimerVisual(rem, total) {
-      if (!total || rem <= 0) {
+      const box = document.getElementById('turn-timer-hud');
+      if (!total || rem <= 0 || this.winner) {
         document.getElementById('timer-bar-wrap').classList.add('hidden');
         document.getElementById('hud-timer').classList.add('hidden');
+        box.classList.add('hidden');
         return;
       }
+      const pct = Math.max(0, Math.min(100, (rem / total) * 100));
+      const isLow = rem <= 10;
+      const isMid = !isLow && rem <= Math.max(15, Math.floor(total * 0.38));
+      const mins = Math.floor(rem / 60);
+      const secs = String(rem % 60).padStart(2, '0');
+      const formatted = `${mins}:${secs}`;
+
       document.getElementById('timer-bar-wrap').classList.remove('hidden');
       document.getElementById('hud-timer').classList.remove('hidden');
+      box.classList.remove('hidden');
+      box.classList.toggle('warn', isLow);
+
+      document.getElementById('timer-hud-label').textContent = this.getTurnTimerLabel();
+      document.getElementById('timer-hud-clock').textContent = formatted;
+      const hudFill = document.getElementById('timer-hud-fill');
+      hudFill.style.width = pct + '%';
+      hudFill.classList.toggle('low', isLow);
+      hudFill.classList.toggle('mid', isMid);
+      document.getElementById('timer-hud-afk').classList.toggle('hidden', !this.hasAfkWarning());
+
       const fill = document.getElementById('timer-bar-fill');
-      fill.style.width = Math.max(0, (rem / total) * 100) + '%';
-      fill.classList.toggle('low', rem <= 8);
+      fill.style.width = pct + '%';
+      fill.classList.toggle('low', isLow);
       const hud = document.getElementById('hud-timer');
       hud.textContent = `⏱ ${rem}s`;
-      hud.classList.toggle('warn', rem <= 8);
+      hud.classList.toggle('warn', isLow);
     },
 
     recordHumanActed(seatIdx) {
       if (this.players[seatIdx]) this.players[seatIdx].consecutiveTimeouts = 0;
     },
 
+    instant(fn) {
+      // Instantaneous bot decisions in play modes; brief readable tick only in Spectate Bots
+      const delay = this.mode === 'watch' ? (this.fast ? 120 : 360) : 16;
+      this.timers.push(setTimeout(() => { if (this.paused) { this.pendingStep = fn; return; } fn(); }, delay));
+    },
+
     later(fn, ms) {
-      const delay = this.fast ? Math.max(150, Math.floor(ms * 0.46)) : ms;
+      const delay = this.fast ? Math.max(100, Math.floor(ms * 0.45)) : ms;
       this.timers.push(setTimeout(() => { if (this.paused) { this.pendingStep = fn; return; } fn(); }, delay));
     },
 
@@ -1798,12 +1914,12 @@
         votes: this.phase === 'vote_reveal' ? this.votes : [],
         votedSeats: Object.keys(this.pendingHumanVotes).map(Number),
         activePower: this.activePower, pendingInvTarget: this.pendingInvTarget,
-        turnSeconds: this.turnSeconds, turnRemaining: this.turnRemaining,
+        turnSeconds: this.turnSeconds, turnRemaining: this.turnRemaining, turnSeats: this.turnSeats,
         cns: Array.from(BRAIN.cns), feuds: BRAIN.feuds, invDeclared: BRAIN.invDeclared,
         logs: this.logs.slice(0, 45),
         winner: this.winner, winReason: this.winReason,
         players: this.players.map(p => ({
-          idx: p.idx, name: p.name, peerId: p.peerId, isHuman: p.isHuman, aiReplaced: p.aiReplaced,
+          idx: p.idx, name: p.name, peerId: p.peerId, isHuman: p.isHuman, aiReplaced: p.aiReplaced, consecutiveTimeouts: p.consecutiveTimeouts || 0,
           alive: p.alive, investigated: p.investigated, dossier: p.dossier,
           role: this.winner ? p.role : null // Reveal all roles only at game over
         })),
@@ -1830,11 +1946,14 @@
       BRAIN.feuds = snap.feuds || [];
       BRAIN.invDeclared = snap.invDeclared || {};
 
-      this.players = snap.players.map(p => ({
-        ...p,
-        role: p.role || (mySec && p.idx === mySec.seat ? mySec.role : null),
-        party: p.role ? (p.role === 'W' ? 'W' : 'C') : null
-      }));
+      this.players = snap.players.map(p => {
+        const resolvedRole = p.role || (mySec && p.idx === mySec.seat ? mySec.role : null);
+        return {
+          ...p,
+          role: resolvedRole,
+          party: resolvedRole ? (resolvedRole === 'W' ? 'W' : 'C') : null
+        };
+      });
       if (mySec) {
         this.mySeatIdx = mySec.seat;
         this.drawn = mySec.drawn || [];
@@ -1851,7 +1970,7 @@
       if (this.phase === 'vote_reveal') SCENE.showBallots(this.votes, true);
       else SCENE.hideBallots();
 
-      this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
+      this.syncClientTimerTick(snap.turnRemaining, snap.turnSeconds, snap.turnSeats || []);
       UI.updateHUD();
       UI.renderRolePopover();
 
@@ -1975,7 +2094,7 @@
       } else if (this.phase === 'claims_sec') {
         if (amHumanAlive && this.mySeatIdx === this.sec && this.drawn.length) {
           const trueW = this.drawn.filter(c => c === 'W').length;
-          const trueLabel = `${3 - trueW}C${trueW ? trueW + 'W' : ''}`;
+          const trueLabel = trueW === 3 ? '3W' : `${3 - trueW}C${trueW ? trueW + 'W' : ''}`;
           const opts = ['3C', '2C1W', '1C2W', '3W'].filter(cl => !(this.enacted === 'W' && cl === '3C') && !(this.enacted === 'C' && cl === '3W'));
           UI.showAction('Secretary Debrief — Declare Your Draw', `Your true draw was ${trueLabel}. Choose what to announce:`,
             opts.map(cl => ({ label: cl + (cl === trueLabel ? ' (Truth)' : ' (Bluff)'), cls: cl === trueLabel ? 'primary' : '', onClick: () => this.submitMyAction('sec_claim', cl) }))
@@ -2079,41 +2198,35 @@
       if (secP.isHuman) {
         this.startTurnTimer(this.sec, () => this.selectPremier(this.botChoosePremier(this.sec)));
       } else {
-        this.later(() => {
+        this.instant(() => {
           const pick = this.botChoosePremier(this.sec);
           this.speak(this.sec, `I nominate ${this.players[pick].name} for Premier.`);
           this.selectPremier(pick);
-        }, 850);
+        });
       }
     },
 
     selectPremier(premIdx) {
       if (this.phase !== 'nomination' || this.phaseLocked) return;
-      this.phaseLocked = true; this.stopTurnTimer();
-      this.prem = premIdx; this.phase = 'voting'; this.pendingHumanVotes = {};
+      this.stopTurnTimer();
+      this.prem = premIdx; this.phase = 'voting'; this.phaseLocked = false; this.pendingHumanVotes = {};
       SCENE.syncTableState(); UI.updateHUD();
       this.log(`Secretary ${this.players[this.sec].name} nominated ${this.players[premIdx].name} as Premier.`, 'sys');
 
       const commenters = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec && p.idx !== this.prem)).slice(0, 2);
-      commenters.forEach((b, k) => {
-        this.later(() => {
-          if (this.phase !== 'voting') return;
-          const willYes = this.botChooseVote(b.idx, this.sec, this.prem);
-          this.speak(b.idx, this.botVoteReason(b.idx, this.sec, this.prem, willYes));
-        }, 260 + k * 480);
+      commenters.forEach((b) => {
+        const willYes = this.botChooseVote(b.idx, this.sec, this.prem);
+        this.speak(b.idx, this.botVoteReason(b.idx, this.sec, this.prem, willYes));
       });
 
-      this.later(() => {
-        this.phaseLocked = false;
-        const aliveHumans = this.players.filter(p => p.isHuman && p.alive).map(p => p.idx);
-        this.renderClientActionDock([]);
-        this.broadcastState();
-        if (aliveHumans.length > 0) {
-          this.startTurnTimer(aliveHumans, () => this.resolveVotes());
-        } else {
-          this.later(() => this.resolveVotes(), 850);
-        }
-      }, 420);
+      const aliveHumans = this.players.filter(p => p.isHuman && p.alive).map(p => p.idx);
+      this.renderClientActionDock([]);
+      this.broadcastState();
+      if (aliveHumans.length > 0) {
+        this.startTurnTimer(aliveHumans, () => this.resolveVotes());
+      } else {
+        this.instant(() => this.resolveVotes());
+      }
     },
 
     applyPersuasion(seatIdx, dir) {
@@ -2182,8 +2295,8 @@
             if (this.tracker >= 3) this.triggerChaos();
             else { this.advanceSecretary(); this.startNomination(); }
           }
-        }, 1250);
-      }, 420);
+        }, 720);
+      }, 160);
     },
 
     triggerChaos() {
@@ -2203,7 +2316,7 @@
       if (this.players[this.sec].isHuman) {
         this.startTurnTimer(this.sec, () => this.secretaryDiscard(this.botSecretaryDiscard(this.sec, this.drawn)));
       } else {
-        this.later(() => this.secretaryDiscard(this.botSecretaryDiscard(this.sec, this.drawn)), 850);
+        this.instant(() => this.secretaryDiscard(this.botSecretaryDiscard(this.sec, this.drawn)));
       }
     },
 
@@ -2221,10 +2334,10 @@
       if (this.players[this.prem].isHuman) {
         this.startTurnTimer(this.prem, () => this.premierEnact(this.botPremierPlay(this.prem, this.passed)));
       } else {
-        this.later(() => {
+        this.instant(() => {
           if (canVeto && this.botWantsVeto(this.prem, this.passed)) this.handleVetoRequest();
           else this.premierEnact(this.botPremierPlay(this.prem, this.passed));
-        }, 850);
+        });
       }
     },
 
@@ -2235,7 +2348,7 @@
       if (this.players[this.sec].isHuman) {
         this.startTurnTimer(this.sec, () => this.completeVeto(true));
       } else {
-        this.later(() => this.completeVeto(this.players[this.sec].role === 'W'), 750);
+        this.instant(() => this.completeVeto(this.players[this.sec].role === 'W'));
       }
     },
 
@@ -2249,14 +2362,14 @@
         this.log(`VETO ACCEPTED by ${this.players[this.sec].name} & ${this.players[this.prem].name}.`, 'W');
         SCENE.syncTableState(); UI.updateHUD(); this.broadcastState();
         if (this.tracker >= 3) return this.triggerChaos();
-        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
+        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 500);
       } else {
         this.phase = 'legislative_prem';
         this.speak(this.sec, 'Veto rejected! Enact a policy.');
         this.log(`Veto rejected by ${this.players[this.sec].name}. Premier must enact.`, 'C');
         this.renderClientActionDock(); this.broadcastState();
         if (this.players[this.prem].isHuman) this.startTurnTimer(this.prem, () => this.premierEnact(0));
-        else this.later(() => this.premierEnact(this.botPremierPlay(this.prem, this.passed)), 600);
+        else this.instant(() => this.premierEnact(this.botPremierPlay(this.prem, this.passed)));
       }
     },
 
@@ -2275,10 +2388,10 @@
       else { SCENE.syncEnactedCards(this.white, this.comm + 1); this.comm++; }
       SCENE.syncTableState(); UI.updateHUD(); this.broadcastState();
 
-      if (this.white >= 5) return this.later(() => this.endGame('W', 'Five White policies were enacted!'), 900);
-      if (this.comm >= 6) return this.later(() => this.endGame('C', 'Six Communist policies were enacted!'), 900);
-      if (isChaos) return this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1100);
-      this.later(() => this.runClaimsPhase(), 900);
+      if (this.white >= 5) return this.later(() => this.endGame('W', 'Five White policies were enacted!'), 650);
+      if (this.comm >= 6) return this.later(() => this.endGame('C', 'Six Communist policies were enacted!'), 650);
+      if (isChaos) return this.later(() => { this.advanceSecretary(); this.startNomination(); }, 650);
+      this.later(() => this.runClaimsPhase(), 420);
     },
 
     runClaimsPhase() {
@@ -2286,7 +2399,7 @@
       this.renderClientActionDock(); this.broadcastState();
       if (this.players[this.sec].isHuman) {
         const w = this.drawn.filter(c => c === 'W').length;
-        const truth = `${3 - w}C${w ? w + 'W' : ''}`;
+        const truth = w === 3 ? '3W' : `${3 - w}C${w ? w + 'W' : ''}`;
         this.startTurnTimer(this.sec, () => this.afterSecClaim(truth));
       } else {
         this.afterSecClaim(this.botMakeSecClaim(this.sec, this.drawn, this.enacted));
@@ -2303,7 +2416,7 @@
         const truth = w === 2 ? '2W' : w === 1 ? '1W1C' : '2C';
         this.startTurnTimer(this.prem, () => this.finishAllClaims(sClaim, truth));
       } else {
-        this.later(() => this.finishAllClaims(sClaim, this.botMakePremClaim(this.prem, this.enacted, this.passed)), 680);
+        this.instant(() => this.finishAllClaims(sClaim, this.botMakePremClaim(this.prem, this.enacted, this.passed)));
       }
     },
 
@@ -2319,7 +2432,7 @@
       this.log(`Enacted ${this.enacted === 'W' ? '★ WHITE' : '☭ COMMUNIST'} — ${secP.name} claimed ${sClaim}, ${premP.name} claimed ${pClaim}${conflict ? ' [CARD FEUD!]' : ''}.`, this.enacted);
       BRAIN.observeGovernment(this.sec, this.prem, this.enacted, sClaim, pClaim, conflict);
       UI.updateHUD(); this.broadcastState();
-      this.later(() => this.checkExecutivePower(), 950);
+      this.later(() => this.checkExecutivePower(), 380);
     },
 
     checkExecutivePower() {
@@ -2341,7 +2454,7 @@
           const claimW = secP.role === 'W' ? wCount : Math.max(0, wCount - 1);
           this.speak(this.sec, `Peeked top 3: ${claimW} White, ${3 - claimW} Communist.`);
           this.log(`${secP.name} used Policy Peek and reported ${claimW}W/${3 - claimW}C.`, 'sys');
-          this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1000);
+          this.instant(() => { this.advanceSecretary(); this.startNomination(); });
         }
         return;
       }
@@ -2351,7 +2464,7 @@
       UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
 
       if (secP.isHuman) this.startTurnTimer(this.sec, () => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)));
-      else this.later(() => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)), 950);
+      else this.instant(() => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)));
     },
 
     resolvePower(pw, targetIdx) {
@@ -2380,17 +2493,17 @@
         this.speak(secP.idx, `Special Election! ${tgt.name} takes the Secretary plaque.`);
         this.log(`${secP.name} passed the Special Election to ${tgt.name}.`, 'sys');
         this.broadcastState();
-        this.later(() => this.startNomination(), 950);
+        this.later(() => this.startNomination(), 480);
         return;
       } else if (pw === 'execution') {
         tgt.alive = false; AUDIO.playFoley('execute'); SCENE.shakeTime = 0.35; SCENE.syncTableState();
         this.speak(this.sec, `Order executed: ${tgt.name} is eliminated!`);
         this.log(`${secP.name} EXECUTED ${tgt.name}!`, 'C');
-        if (tgt.role === 'S') return this.later(() => this.endGame('W', `Stalin (${tgt.name}) was executed by ${secP.name}!`), 950);
+        if (tgt.role === 'S') return this.later(() => this.endGame('W', `Stalin (${tgt.name}) was executed by ${secP.name}!`), 600);
         BRAIN.observeExecution(targetIdx, false);
         this.broadcastState();
       }
-      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
+      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 480);
     },
 
     finishInvestigation(declared) {
@@ -2402,7 +2515,7 @@
       this.speak(this.sec, `${tgt.name}'s file says: ${declared === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'}!`);
       this.log(`${secP.name} investigated ${tgt.name} and declared: ${declared === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'}.`, declared);
       UI.updateHUD(); this.broadcastState();
-      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
+      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 480);
     },
 
     endGame(winner, reason) {
@@ -2794,17 +2907,32 @@
     AUDIO.init();
     NET.connectRoom(document.getElementById('inp-room-code').value, false);
   });
-  document.getElementById('btn-copy-code').addEventListener('click', () => {
-    if (navigator.clipboard && NET.roomCode) {
-      navigator.clipboard.writeText(NET.roomCode).then(() => {
-        document.getElementById('btn-copy-code').textContent = 'Copied!';
-        setTimeout(() => { document.getElementById('btn-copy-code').textContent = 'Copy Code'; }, 1500);
-      }).catch(() => {});
+  function copyRoomCode(feedbackEl) {
+    if (!NET.roomCode) return;
+    const done = () => {
+      if (!feedbackEl) return;
+      const orig = feedbackEl.textContent;
+      feedbackEl.textContent = 'Copied!';
+      setTimeout(() => { feedbackEl.textContent = orig; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(NET.roomCode).then(done).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = NET.roomCode; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta); done();
+        } catch (e) {}
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = NET.roomCode; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); done();
+      } catch (e) {}
     }
-  });
-  document.getElementById('hud-room-code').addEventListener('click', () => {
-    if (navigator.clipboard && NET.roomCode) navigator.clipboard.writeText(NET.roomCode).catch(() => {});
-  });
+  }
+  document.getElementById('btn-copy-code').addEventListener('click', () => copyRoomCode(document.getElementById('btn-copy-code')));
+  document.getElementById('hud-room-code').addEventListener('click', () => copyRoomCode(document.getElementById('hud-room-code')));
   document.getElementById('btn-leave-lobby').addEventListener('click', async () => {
     await NET.disconnect();
     document.getElementById('view-lobby').classList.add('hidden');
@@ -2828,6 +2956,8 @@
     G.clearTimers();
     await NET.disconnect();
     document.getElementById('gameover-modal').classList.add('hidden');
+    document.getElementById('role-popover').classList.add('hidden');
+    document.getElementById('turn-timer-hud').classList.add('hidden');
     document.getElementById('view-lobby').classList.add('hidden');
     document.getElementById('view-entry').classList.remove('hidden');
     document.getElementById('setup-modal').classList.remove('hidden');
