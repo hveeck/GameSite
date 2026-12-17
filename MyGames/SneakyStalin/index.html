@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>Sneaky Stalin 3D</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   :root {
     --bg: #110d0a;
-    --panel: rgba(22, 16, 12, 0.91);
-    --panel-solid: #19120e;
+    --panel: rgba(22, 16, 12, 0.92);
     --border: rgba(212, 175, 106, 0.28);
     --gold: #d9b46c;
     --gold-bright: #f2d593;
@@ -19,7 +19,6 @@
     --white-bg: rgba(79, 163, 199, 0.16);
     --comm-faction: #c93b2b;
     --comm-bg: rgba(201, 59, 43, 0.18);
-    --ok: #59b378;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -28,42 +27,25 @@
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     user-select: none;
   }
-  #canvas-wrap {
-    position: fixed; inset: 0; width: 100%; height: 100%;
-    cursor: grab;
-  }
+  #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
   #canvas-wrap:active { cursor: grabbing; }
   canvas { display: block; width: 100%; height: 100%; }
 
-  /* Floating Seat Labels projected from 3D */
-  #seat-labels {
-    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5;
-  }
+  #seat-labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
   .seat-tag {
     position: absolute; transform: translate(-50%, -100%);
-    background: rgba(20, 15, 11, 0.92);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 5px 9px;
-    min-width: 108px;
-    text-align: center;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
-    transition: border-color 0.2s, opacity 0.25s;
-    pointer-events: auto;
-    cursor: pointer;
+    background: rgba(20, 15, 11, 0.92); border: 1px solid var(--border);
+    border-radius: 10px; padding: 5px 9px; min-width: 108px; text-align: center;
+    backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    transition: border-color 0.2s, opacity 0.25s; pointer-events: auto; cursor: pointer;
   }
   .seat-tag:hover { border-color: var(--gold-bright); }
   .seat-tag.selectable {
-    border-color: var(--gold-bright);
-    box-shadow: 0 0 18px rgba(242, 213, 147, 0.5);
+    border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(242, 213, 147, 0.5);
     animation: pulseGold 1.4s infinite;
   }
   .seat-tag.dead { opacity: 0.45; filter: grayscale(0.8); }
-  .seat-tag.speaking {
-    border-color: #6ce59c;
-    box-shadow: 0 0 18px rgba(108, 229, 156, 0.58);
-  }
+  .seat-tag.speaking { border-color: #6ce59c; box-shadow: 0 0 18px rgba(108, 229, 156, 0.58); }
   .seat-tag.feud { border-color: #ff7a66; }
   @keyframes pulseGold {
     0%, 100% { box-shadow: 0 0 10px rgba(242,213,147,0.35); }
@@ -71,8 +53,7 @@
   }
   .seat-name {
     font-size: 12px; font-weight: 700; letter-spacing: 0.3px;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    white-space: nowrap;
+    display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap;
   }
   .seat-meta {
     font-size: 10px; color: var(--muted); margin-top: 2px;
@@ -95,16 +76,13 @@
   .pill.invW { background: rgba(79,163,199,0.25); color: #9ce0ff; }
   .pill.invC { background: rgba(201,59,43,0.3); color: #ff9c8e; }
   .pill.ai-sub { background: rgba(217,180,108,0.28); color: var(--gold-bright); border: 1px solid var(--gold); }
+  .pill.you { background: rgba(79,163,199,0.35); color: #d6f4ff; }
 
   .speech-bubble {
     position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
-    background: #f5ebd6; color: #1c1510;
-    font-size: 11px; font-weight: 600; line-height: 1.28;
-    padding: 5px 9px; border-radius: 8px;
-    max-width: 215px; width: max-content;
-    box-shadow: 0 5px 16px rgba(0,0,0,0.58);
-    border: 1px solid #c6a564;
-    pointer-events: none;
+    background: #f5ebd6; color: #1c1510; font-size: 11px; font-weight: 600; line-height: 1.28;
+    padding: 5px 9px; border-radius: 8px; max-width: 215px; width: max-content;
+    box-shadow: 0 5px 16px rgba(0,0,0,0.58); border: 1px solid #c6a564; pointer-events: none;
     animation: popIn 0.2s ease-out;
   }
   .speech-bubble::after {
@@ -116,7 +94,6 @@
     to { opacity: 1; transform: translate(-50%, 0) scale(1); }
   }
 
-  /* Top HUD Bar */
   #top-bar {
     position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -125,19 +102,13 @@
   .hud-group {
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 6px 10px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-    pointer-events: auto;
+    border-radius: 12px; padding: 6px 10px; backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45); pointer-events: auto;
   }
-  .brand {
-    font-weight: 800; letter-spacing: 1px; font-size: 13px; color: var(--gold-bright);
-    text-transform: uppercase; display: flex; align-items: center; gap: 6px;
-  }
+  .brand { font-weight: 800; letter-spacing: 1px; font-size: 13px; color: var(--gold-bright); text-transform: uppercase; }
   .stat-chip {
     font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
-    white-space: nowrap;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); white-space: nowrap;
   }
   .stat-chip.white { color: #8ad6f5; border-color: rgba(79,163,199,0.4); background: var(--white-bg); }
   .stat-chip.comm { color: #ff9c8e; border-color: rgba(201,59,43,0.45); background: var(--comm-bg); }
@@ -145,6 +116,7 @@
   .stat-chip.sz { background: rgba(201,59,43,0.38); color: #ffd4cc; border-color: #ff6b4a; }
   .stat-chip.timer { background: rgba(217,180,108,0.18); color: var(--gold-bright); border-color: var(--gold); }
   .stat-chip.timer.warn { background: rgba(201,59,43,0.35); color: #ffb3a7; border-color: #ff6b4a; }
+  .stat-chip.code { background: rgba(89,179,120,0.18); color: #9df2ba; border-color: rgba(89,179,120,0.45); cursor: pointer; }
 
   button {
     font-family: inherit; cursor: pointer; border: 1px solid var(--border);
@@ -156,73 +128,36 @@
   button:active:not(:disabled) { transform: scale(0.97); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   button.active { background: rgba(217,180,108,0.28); border-color: var(--gold-bright); color: var(--gold-bright); }
-  button.primary {
-    background: linear-gradient(135deg, #c99944, #9c6f22);
-    border-color: #f2d593; color: #16100a; font-weight: 800;
-  }
+  button.primary { background: linear-gradient(135deg, #c99944, #9c6f22); border-color: #f2d593; color: #16100a; font-weight: 800; }
   button.primary:hover:not(:disabled) { background: linear-gradient(135deg, #dfb15b, #b3802a); }
-  button.danger {
-    background: linear-gradient(135deg, #b83224, #7d1e15);
-    border-color: #ff8c7d; color: #fff; font-weight: 800;
-  }
-  button.yes {
-    background: linear-gradient(135deg, #2f8554, #1e5c39);
-    border-color: #7ee3aa; color: #fff; font-weight: 800;
-  }
+  button.danger { background: linear-gradient(135deg, #b83224, #7d1e15); border-color: #ff8c7d; color: #fff; font-weight: 800; }
+  button.yes { background: linear-gradient(135deg, #2f8554, #1e5c39); border-color: #7ee3aa; color: #fff; font-weight: 800; }
 
-  .voice-dot {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-    background: #666; margin-right: 4px; vertical-align: middle;
-  }
+  .voice-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #666; margin-right: 4px; vertical-align: middle; }
   .voice-dot.live { background: #5ce695; box-shadow: 0 0 8px #5ce695; }
 
-  /* Bottom Center Action Dock */
   #action-dock {
     position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
     z-index: 22; width: min(580px, calc(100vw - 24px));
     background: var(--panel); border: 1px solid var(--gold);
-    border-radius: 14px; padding: 12px 14px;
-    backdrop-filter: blur(10px);
+    border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(10px);
     box-shadow: 0 12px 34px rgba(0,0,0,0.68);
   }
-  #timer-bar-wrap {
-    width: 100%; height: 4px; background: rgba(255,255,255,0.08);
-    border-radius: 99px; overflow: hidden; margin-bottom: 8px;
-  }
-  #timer-bar-fill {
-    height: 100%; width: 100%;
-    background: linear-gradient(90deg, #59b378, #d9b46c);
-    transition: width 0.25s linear, background 0.25s;
-  }
+  #timer-bar-wrap { width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  #timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #59b378, #d9b46c); transition: width 0.25s linear, background 0.25s; }
   #timer-bar-fill.low { background: #e04b3b; }
-  #action-title {
-    font-size: 13px; font-weight: 800; color: var(--gold-bright);
-    letter-spacing: 0.4px; margin-bottom: 4px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
-  #action-desc {
-    font-size: 12px; color: #dfd3be; line-height: 1.4; margin-bottom: 9px;
-  }
-  #action-controls {
-    display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center;
-  }
-  #action-tip {
-    margin-top: 7px; font-size: 10.5px; color: var(--muted); text-align: center;
-  }
+  #action-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.4px; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #action-desc { font-size: 12px; color: #dfd3be; line-height: 1.4; margin-bottom: 9px; }
+  #action-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center; }
+  #action-tip { margin-top: 7px; font-size: 10.5px; color: var(--muted); text-align: center; }
+
   .policy-card-btn {
     width: 116px; height: 78px; border-radius: 10px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    font-weight: 800; letter-spacing: 0.5px; font-size: 12px;
-    border-width: 2px;
+    font-weight: 800; letter-spacing: 0.5px; font-size: 12px; border-width: 2px;
   }
-  .policy-card-btn.W {
-    background: linear-gradient(160deg, #e9dec4, #c5b493);
-    color: #1c3d52; border-color: #4fa3c7;
-  }
-  .policy-card-btn.C {
-    background: linear-gradient(160deg, #a6261b, #69140d);
-    color: #f6e6cf; border-color: #f08a7a;
-  }
+  .policy-card-btn.W { background: linear-gradient(160deg, #e9dec4, #c5b493); color: #1c3d52; border-color: #4fa3c7; }
+  .policy-card-btn.C { background: linear-gradient(160deg, #a6261b, #69140d); color: #f6e6cf; border-color: #f08a7a; }
   .policy-card-btn .icon { font-size: 22px; line-height: 1; }
 
   .peek-strip { display: flex; gap: 8px; justify-content: center; margin: 6px 0 10px; }
@@ -230,7 +165,6 @@
   .peek-card.W { background: #e9dec4; color: #1c3d52; border-color: #4fa3c7; }
   .peek-card.C { background: #8f1f17; color: #f6e6cf; border-color: #f08a7a; }
 
-  /* Right Collapsible Drawer: Log, Dossiers, and (Spectate-only) AI Brain */
   #side-drawer {
     position: fixed; top: 62px; right: 10px; bottom: 14px; width: 312px; z-index: 19;
     background: var(--panel); border: 1px solid var(--border);
@@ -239,45 +173,31 @@
     transition: transform 0.25s ease;
   }
   #side-drawer.collapsed { transform: translateX(calc(100% + 18px)); }
-  .drawer-tabs {
-    display: flex; border-bottom: 1px solid var(--border); padding: 6px; gap: 5px;
-  }
+  .drawer-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 6px; gap: 5px; }
   .drawer-tabs button { flex: 1; font-size: 11px; padding: 5px 4px; }
-  .drawer-body {
-    flex: 1; overflow-y: auto; padding: 9px 10px; font-size: 11.5px; line-height: 1.4;
-  }
-  .log-entry {
-    padding: 5px 7px; border-radius: 7px; margin-bottom: 6px;
-    background: rgba(255,255,255,0.04); border-left: 3px solid var(--gold);
-  }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 9px 10px; font-size: 11.5px; line-height: 1.4; }
+  .log-entry { padding: 5px 7px; border-radius: 7px; margin-bottom: 6px; background: rgba(255,255,255,0.04); border-left: 3px solid var(--gold); }
   .log-entry.W { border-left-color: var(--white-faction); }
   .log-entry.C { border-left-color: var(--comm-faction); }
   .log-entry.sys { border-left-color: #8b7b65; color: #bfb19c; }
 
-  /* Dossier Cards */
   .dossier-card {
     background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,106,0.2);
-    border-radius: 9px; padding: 8px 9px; margin-bottom: 8px;
-    transition: border-color 0.2s, background 0.2s;
+    border-radius: 9px; padding: 8px 9px; margin-bottom: 8px; transition: border-color 0.2s, background 0.2s;
   }
   .dossier-card.highlight { border-color: var(--gold-bright); background: rgba(217,180,108,0.12); }
-  .dossier-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px;
-  }
+  .dossier-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
   .dossier-name { font-weight: 800; font-size: 12.5px; color: var(--cream); }
   .dossier-actions { display: flex; gap: 4px; }
   .dossier-actions button { padding: 2px 6px; font-size: 10px; border-radius: 5px; }
   .dossier-line { font-size: 11px; color: #cfc1aa; margin-top: 3px; }
   .dossier-line strong { color: var(--gold-bright); }
 
-  .brain-row {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px;
-  }
+  .brain-row { display: flex; align-items: center; justify-content: space-between; padding: 5px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); gap: 6px; }
   .bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
   .bar-fill { height: 100%; background: linear-gradient(90deg, #d9934c, #c93b2b); }
 
-  /* Clean Soviet-Themed Start Screen (inspired by original index.html) */
+  /* Start Screen & Online Lobby Modal */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 50;
     background: radial-gradient(circle at center, rgba(24, 15, 11, 0.72), rgba(9, 6, 4, 0.88));
@@ -287,43 +207,22 @@
   .start-card {
     width: min(560px, 100%); max-height: 94vh; overflow-y: auto;
     background: linear-gradient(180deg, #211712 0%, #150f0c 100%);
-    border: 1px solid var(--gold);
-    border-radius: 18px; padding: 22px 24px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.85);
-    text-align: center;
+    border: 1px solid var(--gold); border-radius: 18px; padding: 22px 24px;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.85); text-align: center;
   }
-  .emblem {
-    font-size: 38px; color: #d94130; line-height: 1;
-    text-shadow: 0 0 20px rgba(217, 65, 48, 0.45);
-    margin-bottom: 4px;
-  }
-  .start-title {
-    margin: 0; font-size: 30px; font-weight: 900; letter-spacing: 2px;
-    color: var(--gold-bright); text-transform: uppercase; font-family: Georgia, serif;
-  }
-  .start-sub {
-    font-size: 12.5px; color: var(--muted); letter-spacing: 0.6px;
-    margin: 4px 0 18px;
-  }
-  .mode-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px;
-  }
+  .emblem { font-size: 38px; color: #d94130; line-height: 1; text-shadow: 0 0 20px rgba(217, 65, 48, 0.45); margin-bottom: 4px; }
+  .start-title { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: 2px; color: var(--gold-bright); text-transform: uppercase; font-family: Georgia, serif; }
+  .start-sub { font-size: 12.5px; color: var(--muted); letter-spacing: 0.6px; margin: 4px 0 18px; }
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px; }
   .mode-card {
     background: rgba(255,255,255,0.04); border: 1px solid var(--border);
     border-radius: 12px; padding: 12px 10px; cursor: pointer; text-align: left;
-    transition: border-color 0.15s, background 0.15s, transform 0.12s;
+    transition: border-color 0.15s, background 0.15s;
   }
   .mode-card:hover { border-color: var(--gold); background: rgba(217,180,108,0.1); }
-  .mode-card.selected {
-    border-color: var(--gold-bright); background: rgba(217,180,108,0.18);
-    box-shadow: 0 0 18px rgba(217,180,108,0.22);
-  }
-  .mode-card h3 {
-    margin: 0 0 4px; font-size: 13px; color: var(--gold-bright); font-weight: 800;
-  }
-  .mode-card p {
-    margin: 0; font-size: 11px; color: #bfb19a; line-height: 1.35;
-  }
+  .mode-card.selected { border-color: var(--gold-bright); background: rgba(217,180,108,0.18); box-shadow: 0 0 18px rgba(217,180,108,0.22); }
+  .mode-card h3 { margin: 0 0 4px; font-size: 13px; color: var(--gold-bright); font-weight: 800; }
+  .mode-card p { margin: 0; font-size: 11px; color: #bfb19a; line-height: 1.35; }
 
   .setup-section {
     text-align: left; background: rgba(0,0,0,0.24);
@@ -332,27 +231,41 @@
   }
   .setting-row { margin-bottom: 11px; }
   .setting-row:last-child { margin-bottom: 0; }
-  .setting-label {
-    display: block; font-size: 10.5px; font-weight: 800; color: var(--gold);
-    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px;
-  }
+  .setting-label { display: block; font-size: 10.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 5px; }
   .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .pill-btn {
-    flex: 1; min-width: 44px; padding: 6px 8px; font-size: 11.5px;
-    border-radius: 8px; text-align: center;
-  }
-  .pill-btn.selected {
-    background: rgba(217,180,108,0.28); border-color: var(--gold-bright); color: var(--gold-bright);
-  }
+  .pill-btn { flex: 1; min-width: 44px; padding: 6px 8px; font-size: 11.5px; border-radius: 8px; text-align: center; }
+  .pill-btn.selected { background: rgba(217,180,108,0.28); border-color: var(--gold-bright); color: var(--gold-bright); }
   .text-input {
     width: 100%; padding: 8px 10px; border-radius: 8px;
     background: #120d0a; border: 1px solid var(--border); color: var(--cream);
     font-size: 13px; font-family: inherit;
   }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .hidden { display: none !important; }
 
-  /* Role Dossier Popover */
+  /* Online Room Code & Seat List */
+  .code-row { display: flex; gap: 8px; align-items: center; }
+  .code-input {
+    flex: 1; padding: 9px 12px; border-radius: 8px; background: #120d0a;
+    border: 1px solid var(--gold); color: var(--gold-bright); font-size: 15px;
+    font-weight: 800; letter-spacing: 3px; text-transform: uppercase; text-align: center;
+  }
+  .room-code-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(217,180,108,0.12); border: 1px solid var(--gold);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 12px;
+  }
+  .room-code-big { font-size: 24px; font-weight: 900; letter-spacing: 4px; color: var(--gold-bright); font-family: monospace; }
+  .lobby-seat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 12px; }
+  .lobby-seat {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 9px; border-radius: 7px; font-size: 11.5px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  }
+  .lobby-seat.human { border-color: rgba(89,179,120,0.45); background: rgba(89,179,120,0.1); }
+  .lobby-status { font-size: 11.5px; color: #d6c7ad; margin-bottom: 10px; min-height: 16px; }
+  .lobby-status.err { color: #ff8e80; }
+
+  .hidden { display: none !important; }
   #role-popover {
     position: fixed; top: 60px; left: 10px; z-index: 30;
     width: 270px; background: #1d1510; border: 1px solid var(--gold);
@@ -362,6 +275,7 @@
 
   @media (max-width: 640px) {
     .mode-grid { grid-template-columns: 1fr; }
+    .lobby-seat-grid { grid-template-columns: 1fr; }
     #top-bar { top: 6px; left: 6px; right: 6px; }
     .hud-group { padding: 4px 7px; gap: 4px; }
     #action-dock { bottom: 8px; padding: 10px; }
@@ -374,18 +288,20 @@
 
 <div id="canvas-wrap"></div>
 <div id="seat-labels"></div>
+<div id="remote-audio-sink" class="hidden"></div>
 
 <!-- Top HUD -->
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand">☭ Sneaky Stalin</span>
+    <span class="stat-chip code hidden" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
     <span class="stat-chip comm" id="hud-comm">☭ 0/6</span>
     <span class="stat-chip" id="hud-deck">Deck 17</span>
     <span class="stat-chip" id="hud-tracker">Tracker 0/3</span>
     <span class="stat-chip sz hidden" id="hud-sz">STALIN ZONE</span>
-    <span class="stat-chip timer hidden" id="hud-timer">⏱ 30s</span>
+    <span class="stat-chip timer hidden" id="hud-timer">⏱ 40s</span>
   </div>
   <div class="hud-group">
     <button id="btn-role" title="Peek at your secret dossier">Secret Role</button>
@@ -393,10 +309,10 @@
     <button id="btn-cam-seat" class="active">Seat View</button>
     <button id="btn-cam-board">Board Close-Up</button>
     <button id="btn-cam-room">Room Orbit</button>
-    <button id="btn-mic" title="Toggle table voice mic"><span class="voice-dot" id="voice-dot"></span>Voice</button>
-    <button id="btn-sfx" class="active" title="Toggle foley SFX & table voices">Audio: ON</button>
+    <button id="btn-mic" title="Toggle table voice chat"><span class="voice-dot" id="voice-dot"></span>Voice</button>
+    <button id="btn-sfx" class="active" title="Toggle SFX & table voices">Audio: ON</button>
     <button id="btn-drawer" class="active">Dossiers</button>
-    <button id="btn-new" title="Return to Title Screen">Menu</button>
+    <button id="btn-new" title="Leave & Return to Title Screen">Menu</button>
   </div>
 </div>
 
@@ -427,82 +343,148 @@
   <div class="drawer-body hidden" id="drawer-brain"></div>
 </div>
 
-<!-- Clean Start Screen (Singleplayer / Multiplayer / Spectate Bots) -->
+<!-- Clean Soviet Start Screen + Real Online Lobby (Host / Join with Room Code) -->
 <div class="modal-backdrop" id="setup-modal">
   <div class="start-card">
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 3D Tabletop</div>
 
-    <div class="mode-grid">
-      <div class="mode-card selected" data-mode="single">
-        <h3>☭ Singleplayer</h3>
-        <p>Play at the 3D council table against Bayesian AI with live player dossiers.</p>
-      </div>
-      <div class="mode-card" data-mode="multi">
-        <h3>🌐 Multiplayer</h3>
-        <p>Timed council table with table voice &amp; 2-strike AI takeover on AFK.</p>
-      </div>
-      <div class="mode-card" data-mode="watch">
-        <h3>👁 Spectate Bots</h3>
-        <p>Watch a full AI table play with live Bayesian odds &amp; dossiers.</p>
-      </div>
-    </div>
-
-    <div class="setup-section">
-      <div class="grid-2 setting-row" id="row-name-timer">
-        <div id="wrap-name">
-          <label class="setting-label">Your Name</label>
-          <input type="text" class="text-input" id="inp-name" value="Comrade You" maxlength="16" />
+    <!-- Main Entry View -->
+    <div id="view-entry">
+      <div class="mode-grid">
+        <div class="mode-card selected" data-mode="single">
+          <h3>☭ Singleplayer</h3>
+          <p>Play at the 3D council table against Bayesian AI with live player dossiers.</p>
         </div>
-        <div id="wrap-timer">
-          <label class="setting-label">Turn Timer (2 Timeouts = AI)</label>
-          <div class="pill-row" id="timer-pills">
-            <button class="pill-btn" data-timer="25">25s</button>
-            <button class="pill-btn selected" data-timer="40">40s</button>
-            <button class="pill-btn" data-timer="60">60s</button>
-            <button class="pill-btn" data-timer="0" id="btn-timer-off">Off</button>
+        <div class="mode-card" data-mode="multi">
+          <h3>🌐 Multiplayer</h3>
+          <p>Host a room or join friends with a room code. Live voice &amp; bot fill.</p>
+        </div>
+        <div class="mode-card" data-mode="watch">
+          <h3>👁 Spectate Bots</h3>
+          <p>Watch a full AI table play with live Bayesian odds &amp; dossiers.</p>
+        </div>
+      </div>
+
+      <!-- Singleplayer / Spectate Settings -->
+      <div class="setup-section" id="panel-local-settings">
+        <div class="grid-2 setting-row" id="row-name-timer">
+          <div>
+            <label class="setting-label">Your Name</label>
+            <input type="text" class="text-input" id="inp-name" value="Comrade You" maxlength="16" />
+          </div>
+          <div>
+            <label class="setting-label">Turn Timer (2 Timeouts = AI)</label>
+            <div class="pill-row" id="timer-pills">
+              <button class="pill-btn" data-timer="25">25s</button>
+              <button class="pill-btn selected" data-timer="40">40s</button>
+              <button class="pill-btn" data-timer="60">60s</button>
+              <button class="pill-btn" data-timer="0">Off</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label">Players at Table</label>
+          <div class="pill-row" id="count-pills">
+            <button class="pill-btn" data-count="5">5</button>
+            <button class="pill-btn" data-count="6">6</button>
+            <button class="pill-btn selected" data-count="7">7</button>
+            <button class="pill-btn" data-count="8">8</button>
+            <button class="pill-btn" data-count="9">9</button>
+            <button class="pill-btn" data-count="10">10</button>
+          </div>
+        </div>
+
+        <div class="setting-row" id="row-role-pref">
+          <label class="setting-label">Preferred Allegiance</label>
+          <div class="pill-row" id="role-pills">
+            <button class="pill-btn selected" data-role="random">🎲 Random</button>
+            <button class="pill-btn" data-role="W">★ White</button>
+            <button class="pill-btn" data-role="C">☭ Communist</button>
+            <button class="pill-btn" data-role="S">👤 Stalin</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label class="setting-label">Table Pacing</label>
+          <div class="pill-row" id="speed-pills">
+            <button class="pill-btn selected" data-speed="normal">Normal (Readable Talk)</button>
+            <button class="pill-btn" data-speed="fast">Fast Rounds</button>
           </div>
         </div>
       </div>
 
-      <div class="setting-row">
-        <label class="setting-label">Players at Table</label>
-        <div class="pill-row" id="count-pills">
-          <button class="pill-btn" data-count="5">5</button>
-          <button class="pill-btn" data-count="6">6</button>
-          <button class="pill-btn selected" data-count="7">7</button>
-          <button class="pill-btn" data-count="8">8</button>
-          <button class="pill-btn" data-count="9">9</button>
-          <button class="pill-btn" data-count="10">10</button>
+      <!-- Online Multiplayer Create / Join by Code Panel -->
+      <div class="setup-section hidden" id="panel-multi-entry">
+        <div class="setting-row">
+          <label class="setting-label">Your Display Name</label>
+          <input type="text" class="text-input" id="inp-online-name" value="Comrade You" maxlength="16" />
+        </div>
+        <div class="setting-row">
+          <label class="setting-label">Join an Existing Room</label>
+          <div class="code-row">
+            <input type="text" class="code-input" id="inp-room-code" placeholder="ENTER CODE" maxlength="8" />
+            <button class="primary" id="btn-join-room" style="padding:10px 16px;">Join Room</button>
+          </div>
+        </div>
+        <div class="setting-row" style="text-align:center;margin-top:12px;">
+          <button class="primary" id="btn-create-room" style="width:100%;padding:11px;font-size:13.5px;">+ Create New Room &amp; Get Invite Code</button>
+        </div>
+        <div class="lobby-status" id="entry-online-status" style="margin-top:8px;margin-bottom:0;text-align:center;">
+          Connects live over Supabase Realtime · Empty seats fill with your singleplayer Bayesian AI.
         </div>
       </div>
 
-      <div class="setting-row" id="row-role-pref">
-        <label class="setting-label">Preferred Allegiance</label>
-        <div class="pill-row" id="role-pills">
-          <button class="pill-btn selected" data-role="random">🎲 Random</button>
-          <button class="pill-btn" data-role="W">★ White</button>
-          <button class="pill-btn" data-role="C">☭ Communist</button>
-          <button class="pill-btn" data-role="S">👤 Stalin</button>
-        </div>
-      </div>
-
-      <div class="setting-row">
-        <label class="setting-label">Table Pacing</label>
-        <div class="pill-row" id="speed-pills">
-          <button class="pill-btn selected" data-speed="normal">Normal (Readable Talk)</button>
-          <button class="pill-btn" data-speed="fast">Fast Rounds</button>
-        </div>
-      </div>
-
-      <div id="multi-note" class="hidden" style="font-size:11px;color:#d6c6ac;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(217,180,108,0.1);border:1px solid rgba(217,180,108,0.25);">
-        <strong>Multiplayer Mode:</strong> Turn timer is enforced for human seats—missing <strong>2 turns in a row</strong> automatically hands that seat to the Bayesian AI so the table never stalls.
+      <div id="row-local-start">
+        <button class="primary" id="btn-start-match" style="width:100%;padding:12px;font-size:14px;">Enter Council Chamber</button>
       </div>
     </div>
 
-    <div style="display:flex;gap:8px;">
-      <button class="primary" id="btn-start-match" style="flex:1;padding:12px;font-size:14px;">Enter Council Chamber</button>
+    <!-- Online Waiting Room View (after Creating or Joining a Room Code) -->
+    <div id="view-lobby" class="hidden" style="text-align:left;">
+      <div class="room-code-banner">
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code</div>
+          <div class="room-code-big" id="lobby-code-display">-----</div>
+        </div>
+        <button id="btn-copy-code">Copy Code</button>
+      </div>
+
+      <div class="lobby-status" id="lobby-status">Waiting for players to join…</div>
+
+      <div class="setup-section" id="lobby-host-opts">
+        <div class="grid-2">
+          <div>
+            <label class="setting-label">Total Seats (Bots Fill Rest)</label>
+            <div class="pill-row" id="lobby-count-pills">
+              <button class="pill-btn" data-lcount="5">5</button>
+              <button class="pill-btn" data-lcount="6">6</button>
+              <button class="pill-btn selected" data-lcount="7">7</button>
+              <button class="pill-btn" data-lcount="8">8</button>
+              <button class="pill-btn" data-lcount="9">9</button>
+              <button class="pill-btn" data-lcount="10">10</button>
+            </div>
+          </div>
+          <div>
+            <label class="setting-label">Turn Timer (2 AFK = AI)</label>
+            <div class="pill-row" id="lobby-timer-pills">
+              <button class="pill-btn" data-ltimer="25">25s</button>
+              <button class="pill-btn selected" data-ltimer="40">40s</button>
+              <button class="pill-btn" data-ltimer="60">60s</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-label" id="lobby-seat-header">Seated Players</div>
+      <div class="lobby-seat-grid" id="lobby-seats"></div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button id="btn-leave-lobby">Leave Room</button>
+        <button class="primary" id="btn-lobby-start" style="flex:1;padding:11px;">Start Match</button>
+      </div>
     </div>
   </div>
 </div>
@@ -526,8 +508,11 @@
   'use strict';
 
   /* =========================================================================
-     0. SAFE STORAGE & SETUP STATE
+     0. SUPABASE CONFIG & SAFE STORAGE
      ========================================================================= */
+  const SUPABASE_URL = 'https://joqypdrkojtinlflbvur.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_bomqkQiWeVOWiz7yYMhelA_v_n5YPBG';
+
   function loadPref(key, fallback) {
     try { return localStorage.getItem('ss3d_' + key) || fallback; } catch (e) { return fallback; }
   }
@@ -536,7 +521,7 @@
   }
 
   const SETUP = {
-    mode: 'single',   // 'single' | 'multi' | 'watch'
+    mode: 'single',
     count: parseInt(loadPref('count', '7'), 10) || 7,
     role: 'random',
     timer: 40,
@@ -554,16 +539,13 @@
     ctx.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 180; i++) {
       const y = (i / 180) * 512;
-      ctx.strokeStyle = bump
-        ? `rgba(${i % 2 ? 155 : 95},${i % 2 ? 155 : 95},${i % 2 ? 155 : 95},0.18)`
-        : grainHex;
+      ctx.strokeStyle = bump ? `rgba(${i % 2 ? 155 : 95},${i % 2 ? 155 : 95},${i % 2 ? 155 : 95},0.18)` : grainHex;
       ctx.lineWidth = 1 + (i % 3);
       ctx.globalAlpha = bump ? 0.25 : (0.12 + (i % 5) * 0.03);
       ctx.beginPath();
       ctx.moveTo(0, y);
       for (let x = 0; x <= 512; x += 32) {
-        const dy = Math.sin(x * 0.015 + i * 0.4) * 4 + Math.cos(x * 0.04 - i * 0.2) * 2;
-        ctx.lineTo(x, y + dy);
+        ctx.lineTo(x, y + Math.sin(x * 0.015 + i * 0.4) * 4 + Math.cos(x * 0.04 - i * 0.2) * 2);
       }
       ctx.stroke();
     }
@@ -578,20 +560,14 @@
     c.width = 512; c.height = 512;
     const ctx = c.getContext('2d');
     const grad = ctx.createRadialGradient(256, 256, 40, 256, 256, 290);
-    grad.addColorStop(0, '#234a39');
-    grad.addColorStop(1, '#142d22');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 6500; i++) {
-      const x = Math.random() * 512, y = Math.random() * 512;
+    grad.addColorStop(0, '#234a39'); grad.addColorStop(1, '#142d22');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 6000; i++) {
       ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
-      ctx.fillRect(x, y, 2, 2);
+      ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
     }
-    ctx.strokeStyle = 'rgba(217,180,108,0.22)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(256, 256, 228, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.strokeStyle = 'rgba(217,180,108,0.22)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(256, 256, 228, 0, Math.PI * 2); ctx.stroke();
     return new THREE.CanvasTexture(c);
   }
 
@@ -603,8 +579,7 @@
     const grad = ctx.createLinearGradient(0, 0, 1024, 384);
     if (isW) { grad.addColorStop(0, '#2a5a73'); grad.addColorStop(1, '#1a3b4d'); }
     else { grad.addColorStop(0, '#7c1e16'); grad.addColorStop(1, '#4d100b'); }
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1024, 384);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 384);
 
     for (let i = 0; i < 2400; i++) {
       ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,245,220,0.03)' : 'rgba(0,0,0,0.05)';
@@ -615,26 +590,20 @@
     ctx.lineWidth = 10; ctx.strokeRect(14, 14, 996, 356);
     ctx.lineWidth = 2; ctx.strokeRect(26, 26, 972, 332);
 
-    ctx.fillStyle = '#f2d593';
-    ctx.font = 'bold 34px Georgia, serif';
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f2d593'; ctx.font = 'bold 34px Georgia, serif'; ctx.textAlign = 'center';
     ctx.fillText(isW ? '★  WHITE COUNCIL POLICIES  ★' : '☭  COMMUNIST POLICIES  ☭', 512, 72);
 
     const slots = isW ? 5 : 6;
     const powers = getPowerTrack(playerCount);
-    const slotW = isW ? 148 : 134;
-    const slotH = 196;
-    const gap = isW ? 26 : 18;
-    const totalW = slots * slotW + (slots - 1) * gap;
-    const startX = (1024 - totalW) / 2;
+    const slotW = isW ? 148 : 134, slotH = 196, gap = isW ? 26 : 18;
+    const startX = (1024 - (slots * slotW + (slots - 1) * gap)) / 2;
     const y = 100;
 
     if (!isW) {
       const szX = startX + 3 * (slotW + gap) - 8;
       ctx.fillStyle = 'rgba(255, 85, 50, 0.16)';
       ctx.fillRect(szX, y - 10, 3 * slotW + 2 * gap + 16, slotH + 54);
-      ctx.fillStyle = '#ff9c8a';
-      ctx.font = 'bold 16px sans-serif';
+      ctx.fillStyle = '#ff9c8a'; ctx.font = 'bold 16px sans-serif';
       ctx.fillText('▲ STALIN ZONE — PREMIER = COMMUNIST WIN ▲', szX + (3 * slotW + 2 * gap + 16) / 2, y + slotH + 30);
     }
 
@@ -642,23 +611,18 @@
       const x = startX + i * (slotW + gap);
       ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x, y, slotW, slotH);
       ctx.strokeStyle = 'rgba(242,213,147,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(x, y, slotW, slotH);
-
-      ctx.fillStyle = 'rgba(242,213,147,0.75)';
-      ctx.font = 'bold 20px Georgia, serif';
+      ctx.fillStyle = 'rgba(242,213,147,0.75)'; ctx.font = 'bold 20px Georgia, serif';
       ctx.fillText(`${i + 1}`, x + slotW / 2, y + 34);
 
       if (isW && i === 4) {
         ctx.font = 'bold 22px Georgia, serif'; ctx.fillStyle = '#9ce0ff';
-        ctx.fillText('WHITES', x + slotW / 2, y + 108);
-        ctx.fillText('WIN', x + slotW / 2, y + 136);
+        ctx.fillText('WHITES', x + slotW / 2, y + 108); ctx.fillText('WIN', x + slotW / 2, y + 136);
       } else if (!isW) {
         const pw = powers[i];
         ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#f2d593';
         const labelMap = {
-          peek: ['EYE', 'PEEK 3'],
-          investigate: ['FILE', 'INVESTIGATE'],
-          special: ['STAR', 'SPECIAL', 'ELECTION'],
-          execution: ['BULLET', 'EXECUTE'],
+          peek: ['EYE', 'PEEK 3'], investigate: ['FILE', 'INVESTIGATE'],
+          special: ['STAR', 'SPECIAL', 'ELECTION'], execution: ['BULLET', 'EXECUTE'],
           win: ['☭', 'COMMUNISTS', 'WIN']
         };
         (labelMap[pw] || ['']).forEach((ln, idx) => ctx.fillText(ln, x + slotW / 2, y + 94 + idx * 22));
@@ -668,88 +632,71 @@
         }
       }
     }
-
     if (isW) {
-      ctx.fillStyle = 'rgba(242,213,147,0.85)';
-      ctx.font = 'bold 16px sans-serif';
+      ctx.fillStyle = 'rgba(242,213,147,0.85)'; ctx.font = 'bold 16px sans-serif';
       ctx.fillText('ELECTION TRACKER:   0      ·      1      ·      2      ·      CHAOS', 512, 344);
     }
     return new THREE.CanvasTexture(c);
   }
 
   function makeCardTexture(kind) {
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 360;
+    const c = document.createElement('canvas'); c.width = 256; c.height = 360;
     const ctx = c.getContext('2d');
     if (kind === 'W') {
       ctx.fillStyle = '#ebe0c8'; ctx.fillRect(0, 0, 256, 360);
       ctx.strokeStyle = '#2c6c8c'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#235975';
-      ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('★', 128, 195);
+      ctx.fillStyle = '#235975'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('★', 128, 195);
       ctx.font = 'bold 28px Georgia, serif'; ctx.fillText('WHITE', 128, 265);
       ctx.font = 'bold 18px sans-serif'; ctx.fillText('POLICY', 128, 294);
     } else if (kind === 'C') {
       ctx.fillStyle = '#8f1f17'; ctx.fillRect(0, 0, 256, 360);
       ctx.strokeStyle = '#e5be70'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#f3d48c';
-      ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('☭', 128, 195);
+      ctx.fillStyle = '#f3d48c'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('☭', 128, 195);
       ctx.font = 'bold 24px Georgia, serif'; ctx.fillText('COMMUNIST', 128, 265);
       ctx.font = 'bold 18px sans-serif'; ctx.fillText('POLICY', 128, 294);
     } else if (kind === 'BACK') {
       ctx.fillStyle = '#2b2119'; ctx.fillRect(0, 0, 256, 360);
       ctx.strokeStyle = '#c49b52'; ctx.lineWidth = 12; ctx.strokeRect(14, 14, 228, 332);
-      ctx.fillStyle = '#d9b46c';
-      ctx.font = 'bold 24px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#d9b46c'; ctx.font = 'bold 24px Georgia, serif'; ctx.textAlign = 'center';
       ctx.fillText('SECRET', 128, 165); ctx.fillText('POLICY', 128, 200);
     } else if (kind === 'JA') {
       ctx.fillStyle = '#f2e8cf'; ctx.fillRect(0, 0, 256, 360);
       ctx.strokeStyle = '#2e7d50'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#1f5c39';
-      ctx.font = 'bold 88px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('ДА', 128, 200);
+      ctx.fillStyle = '#1f5c39'; ctx.font = 'bold 88px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('ДА', 128, 200);
       ctx.font = 'bold 24px sans-serif'; ctx.fillText('YES', 128, 260);
     } else if (kind === 'NEIN') {
       ctx.fillStyle = '#241b17'; ctx.fillRect(0, 0, 256, 360);
       ctx.strokeStyle = '#c93b2b'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#f28274';
-      ctx.font = 'bold 74px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('НЕТ', 128, 200);
+      ctx.fillStyle = '#f28274'; ctx.font = 'bold 74px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('НЕТ', 128, 200);
       ctx.font = 'bold 24px sans-serif'; ctx.fillText('NO', 128, 260);
     }
     return new THREE.CanvasTexture(c);
   }
 
   function makePlaqueTexture(text, bg, fg) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 128;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
     const ctx = c.getContext('2d');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
     ctx.strokeStyle = '#d9b46c'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, 500, 116);
     ctx.fillStyle = fg; ctx.font = 'bold 48px Georgia, serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 66);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
     return new THREE.CanvasTexture(c);
   }
 
   /* =========================================================================
-     2. WEB AUDIO FOLEY + FULL-TABLE STEREO VOICE ENGINE (NO RADIUS/LEAN)
+     2. WEB AUDIO FOLEY + WEBRTC FULL-TABLE VOICE CHAT
      ========================================================================= */
   const AUDIO = {
-    ctx: null,
-    enabled: true,
-    panners: [],
-    micActive: false,
-    micStream: null,
+    ctx: null, enabled: true, panners: [],
+    micActive: false, micStream: null,
 
     init() {
-      if (this.ctx) {
-        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        return;
-      }
+      if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
     },
 
-    // Every player around the table is fully audible with natural left/right stereo panning
     setupTableVoices(positions) {
       this.panners = positions.map(() => null);
       if (!this.ctx || !this.ctx.createStereoPanner) return;
@@ -765,9 +712,7 @@
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
-      const ctx = this.ctx;
-      const now = ctx.currentTime;
-
+      const ctx = this.ctx, now = ctx.currentTime;
       if (type === 'cardSlide') {
         const buf = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);
         const d = buf.getChannelData(0);
@@ -775,43 +720,30 @@
         const src = ctx.createBufferSource(); src.buffer = buf;
         const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(1400, now);
         const g = ctx.createGain(); g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        src.connect(flt); flt.connect(g); g.connect(ctx.destination);
-        src.start(now);
+        src.connect(flt); flt.connect(g); g.connect(ctx.destination); src.start(now);
       } else if (type === 'voteFlip' || type === 'click') {
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(type === 'click' ? 520 : 340, now);
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(type === 'click' ? 520 : 340, now);
         osc.frequency.exponentialRampToValueAtTime(110, now + 0.06);
         g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-        osc.connect(g); g.connect(ctx.destination);
-        osc.start(now); osc.stop(now + 0.07);
+        osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.07);
       } else if (type === 'policyW' || type === 'policyC') {
-        const thud = ctx.createOscillator();
-        const tg = ctx.createGain();
-        thud.type = 'sine'; thud.frequency.setValueAtTime(130, now);
-        thud.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+        const thud = ctx.createOscillator(), tg = ctx.createGain();
+        thud.type = 'sine'; thud.frequency.setValueAtTime(130, now); thud.frequency.exponentialRampToValueAtTime(38, now + 0.18);
         tg.gain.setValueAtTime(0.30, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         thud.connect(tg); tg.connect(ctx.destination); thud.start(now); thud.stop(now + 0.24);
-
         const freqs = type === 'policyW' ? [330, 415.3, 493.8] : [146.8, 174.6, 207.6];
         freqs.forEach((f, idx) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = type === 'policyW' ? 'triangle' : 'sawtooth';
-          o.frequency.setValueAtTime(f, now + 0.03);
-          const flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 950;
-          g.gain.setValueAtTime(0.065 / (idx + 1), now + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-          o.connect(flt); flt.connect(g); g.connect(ctx.destination);
-          o.start(now + 0.03); o.stop(now + 0.7);
+          const o = ctx.createOscillator(), g = ctx.createGain(), flt = ctx.createBiquadFilter();
+          o.type = type === 'policyW' ? 'triangle' : 'sawtooth'; o.frequency.setValueAtTime(f, now + 0.03);
+          flt.type = 'lowpass'; flt.frequency.value = 950;
+          g.gain.setValueAtTime(0.065 / (idx + 1), now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+          o.connect(flt); flt.connect(g); g.connect(ctx.destination); o.start(now + 0.03); o.stop(now + 0.7);
         });
       } else if (type === 'gavel') {
         [0, 0.14].forEach(delay => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.type = 'triangle'; o.frequency.setValueAtTime(210, now + delay);
-          o.frequency.exponentialRampToValueAtTime(65, now + delay + 0.1);
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(210, now + delay); o.frequency.exponentialRampToValueAtTime(65, now + delay + 0.1);
           g.gain.setValueAtTime(0.22, now + delay); g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.12);
           o.connect(g); g.connect(ctx.destination); o.start(now + delay); o.stop(now + delay + 0.13);
         });
@@ -830,24 +762,17 @@
       if (!this.enabled) return;
       this.init();
       if (!this.ctx) return;
-      if (!this.panners.length && SCENE.seatPositions.length) {
-        this.setupTableVoices(SCENE.seatPositions);
-      }
+      if (!this.panners.length && SCENE.seatPositions.length) this.setupTableVoices(SCENE.seatPositions);
       const dest = this.panners[seatIdx] || this.ctx.destination;
       const now = this.ctx.currentTime;
       const baseFreq = 118 + ((pitchSeed * 37) % 120);
       [0, 0.11].forEach((offset, k) => {
-        const osc = this.ctx.createOscillator();
-        const flt = this.ctx.createBiquadFilter();
-        const g = this.ctx.createGain();
+        const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = ctx.createGain();
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(baseFreq * (k === 0 ? 1 : 1.09), now + offset);
         osc.frequency.linearRampToValueAtTime(baseFreq * (k === 0 ? 1.06 : 0.94), now + offset + 0.09);
-        flt.type = 'bandpass';
-        flt.frequency.setValueAtTime(520 + (pitchSeed % 5) * 110, now + offset);
-        flt.Q.value = 3.0;
-        g.gain.setValueAtTime(0.001, now + offset);
-        g.gain.linearRampToValueAtTime(0.075, now + offset + 0.02);
+        flt.type = 'bandpass'; flt.frequency.setValueAtTime(520 + (pitchSeed % 5) * 110, now + offset); flt.Q.value = 3.0;
+        g.gain.setValueAtTime(0.001, now + offset); g.gain.linearRampToValueAtTime(0.075, now + offset + 0.02);
         g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.095);
         osc.connect(flt); flt.connect(g); g.connect(dest);
         osc.start(now + offset); osc.stop(now + offset + 0.1);
@@ -862,47 +787,267 @@
         this.micActive = false;
         if (this.micStream) this.micStream.getTracks().forEach(t => t.stop());
         this.micStream = null;
-        btn.classList.remove('active');
-        dot.classList.remove('live');
+        NET.stopVoicePeers();
+        btn.classList.remove('active'); dot.classList.remove('live');
         return;
       }
       try {
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
-      } catch (e) {
-        // Fallback to active voice indicator if sandboxed
-      }
+      } catch (e) { /* graceful fallback */ }
       this.micActive = true;
-      btn.classList.add('active');
-      dot.classList.add('live');
+      btn.classList.add('active'); dot.classList.add('live');
+      if (NET.active && this.micStream) NET.startVoiceMesh(this.micStream);
     }
   };
 
   /* =========================================================================
-     3. THREE.JS 3D SOVIET COUNCIL TABLETOP SCENE (3 DISTINCT CAMERA PRESETS)
+     3. SUPABASE REALTIME MULTIPLAYER + WEBRTC TABLE VOICE (HOST / JOIN CODE)
+     ========================================================================= */
+  const NET = {
+    sb: null,
+    channel: null,
+    active: false,
+    isHost: false,
+    roomCode: '',
+    myId: 'p_' + Math.random().toString(36).slice(2, 10),
+    myName: 'Comrade You',
+    peers: [], // [{ id, name, isHost, joinedAt }]
+    lobbyCount: 7,
+    lobbyTimer: 40,
+    rtcPeers: {}, // peerId -> RTCPeerConnection
+
+    ensureClient() {
+      if (this.sb) return this.sb;
+      if (!window.supabase || !window.supabase.createClient) {
+        throw new Error('Supabase library failed to load (check internet connection).');
+      }
+      this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: true, autoRefreshToken: true }
+      });
+      return this.sb;
+    },
+
+    genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    },
+
+    async connectRoom(code, isHost) {
+      const statusEl = document.getElementById('entry-online-status');
+      const name = document.getElementById('inp-online-name').value.trim() || 'Comrade You';
+      savePref('name', name);
+      this.myName = name;
+      this.roomCode = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (this.roomCode.length < 4) {
+        statusEl.textContent = 'Enter a valid room code (4–6 letters/numbers).';
+        statusEl.classList.add('err');
+        return;
+      }
+      statusEl.classList.remove('err');
+      statusEl.textContent = 'Connecting to Supabase Realtime…';
+
+      try {
+        const sb = this.ensureClient();
+        await this.disconnect();
+        this.isHost = isHost;
+        this.active = true;
+        this.peers = [];
+
+        const ch = sb.channel('ss3d-room-' + this.roomCode, {
+          config: { broadcast: { self: false }, presence: { key: this.myId } }
+        });
+        this.channel = ch;
+
+        ch.on('presence', { event: 'sync' }, () => {
+          const st = ch.presenceState();
+          const list = [];
+          Object.keys(st).forEach(k => {
+            const arr = st[k];
+            if (arr && arr.length) list.push(arr[0]);
+          });
+          list.sort((a, b) => a.joinedAt - b.joinedAt);
+          this.peers = list;
+          // If original host left before match starts, earliest peer becomes host
+          if (list.length && !list.some(p => p.isHost) && list[0].id === this.myId) {
+            this.isHost = true;
+            ch.track({ id: this.myId, name: this.myName, isHost: true, joinedAt: list[0].joinedAt });
+          }
+          this.renderLobby();
+        });
+
+        ch.on('broadcast', { event: 'lobby_cfg' }, ({ payload }) => {
+          if (!this.isHost && payload) {
+            this.lobbyCount = payload.count;
+            this.lobbyTimer = payload.timer;
+            this.renderLobby();
+          }
+        });
+
+        ch.on('broadcast', { event: 'state' }, ({ payload }) => {
+          if (!this.isHost && payload) G.applyRemoteSnapshot(payload);
+        });
+
+        ch.on('broadcast', { event: 'action' }, ({ payload }) => {
+          if (this.isHost && payload) G.handleRemoteAction(payload);
+        });
+
+        ch.on('broadcast', { event: 'speech' }, ({ payload }) => {
+          if (payload) G.showRemoteSpeech(payload.seat, payload.text);
+        });
+
+        // WebRTC Voice Signaling
+        ch.on('broadcast', { event: 'rtc_signal' }, ({ payload }) => {
+          if (payload && payload.to === this.myId) this.handleRtcSignal(payload);
+        });
+
+        ch.subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await ch.track({ id: this.myId, name: this.myName, isHost: this.isHost, joinedAt: Date.now() });
+            document.getElementById('view-entry').classList.add('hidden');
+            document.getElementById('view-lobby').classList.remove('hidden');
+            document.getElementById('lobby-code-display').textContent = this.roomCode;
+            this.renderLobby();
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            statusEl.textContent = 'Could not reach Supabase Realtime. Check your connection.';
+            statusEl.classList.add('err');
+          }
+        });
+      } catch (e) {
+        statusEl.textContent = e.message || 'Connection failed.';
+        statusEl.classList.add('err');
+      }
+    },
+
+    async disconnect() {
+      this.stopVoicePeers();
+      if (this.channel) {
+        try { await this.channel.unsubscribe(); } catch (e) {}
+        this.channel = null;
+      }
+      this.active = false;
+      this.isHost = false;
+      this.roomCode = '';
+      this.peers = [];
+    },
+
+    send(event, payload) {
+      if (!this.channel || !this.active) return;
+      this.channel.send({ type: 'broadcast', event, payload });
+    },
+
+    renderLobby() {
+      document.getElementById('lobby-host-opts').classList.toggle('hidden', !this.isHost);
+      const startBtn = document.getElementById('btn-lobby-start');
+      const statusEl = document.getElementById('lobby-status');
+      const humans = this.peers.length;
+      const total = Math.max(this.lobbyCount, humans);
+      const botsNeeded = Math.max(0, total - humans);
+
+      document.getElementById('lobby-seat-header').textContent =
+        `Seated Players (${humans} Human${humans === 1 ? '' : 's'} · ${botsNeeded} Bot${botsNeeded === 1 ? '' : 's'} will fill)`;
+
+      const grid = document.getElementById('lobby-seats');
+      grid.innerHTML = Array.from({ length: total }, (_, i) => {
+        const p = this.peers[i];
+        if (p) {
+          const tag = p.isHost ? 'HOST' : p.id === this.myId ? 'YOU' : 'HUMAN';
+          return `<div class="lobby-seat human"><span>${i + 1}. <strong>${p.name}</strong></span><span class="pill trust">${tag}</span></div>`;
+        }
+        return `<div class="lobby-seat"><span>${i + 1}. Bot Fill</span><span class="pill">AI</span></div>`;
+      }).join('');
+
+      if (this.isHost) {
+        startBtn.disabled = humans < 1;
+        startBtn.textContent = botsNeeded > 0
+          ? `Start Match (${humans} Human + ${botsNeeded} Bot${botsNeeded === 1 ? '' : 's'})`
+          : `Start Match (${humans} Humans)`;
+        statusEl.textContent = 'Share the room code above with friends—they appear here live as they join.';
+      } else {
+        startBtn.disabled = true;
+        startBtn.textContent = 'Waiting for Host to Start…';
+        statusEl.textContent = `Connected to room ${this.roomCode}. Waiting for host to start the council.`;
+      }
+    },
+
+    /* ---------------- WebRTC Voice Mesh over Supabase Broadcast ---------------- */
+    async startVoiceMesh(stream) {
+      for (const peer of this.peers) {
+        if (peer.id === this.myId) continue;
+        await this.createRtcPeer(peer.id, true, stream);
+      }
+    },
+
+    async createRtcPeer(remoteId, isInitiator, stream) {
+      if (this.rtcPeers[remoteId]) return this.rtcPeers[remoteId];
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+      this.rtcPeers[remoteId] = pc;
+      if (stream) stream.getTracks().forEach(t => pc.addTrack(t, stream));
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate) this.send('rtc_signal', { from: this.myId, to: remoteId, candidate: e.candidate });
+      };
+      pc.ontrack = (e) => {
+        const sink = document.getElementById('remote-audio-sink');
+        let el = document.getElementById('audio-' + remoteId);
+        if (!el) {
+          el = document.createElement('audio');
+          el.id = 'audio-' + remoteId;
+          el.autoplay = true;
+          sink.appendChild(el);
+        }
+        el.srcObject = e.streams[0];
+      };
+      if (isInitiator) {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        this.send('rtc_signal', { from: this.myId, to: remoteId, sdp: pc.localDescription });
+      }
+      return pc;
+    },
+
+    async handleRtcSignal(msg) {
+      try {
+        const pc = await this.createRtcPeer(msg.from, false, AUDIO.micStream);
+        if (msg.sdp) {
+          await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          if (msg.sdp.type === 'offer') {
+            const ans = await pc.createAnswer();
+            await pc.setLocalDescription(ans);
+            this.send('rtc_signal', { from: this.myId, to: msg.from, sdp: pc.localDescription });
+          }
+        } else if (msg.candidate) {
+          await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        }
+      } catch (e) { /* ignore transient ICE races */ }
+    },
+
+    stopVoicePeers() {
+      Object.values(this.rtcPeers).forEach(pc => { try { pc.close(); } catch (e) {} });
+      this.rtcPeers = {};
+      document.getElementById('remote-audio-sink').innerHTML = '';
+    }
+  };
+
+  /* =========================================================================
+     4. THREE.JS 3D SOVIET COUNCIL TABLETOP SCENE (3 DISTINCT CAMERA PRESETS)
      ========================================================================= */
   const SCENE = {
-    renderer: null, scene: null, camera: null,
-    tableGroup: null,
-    whiteBoardMesh: null, commBoardMesh: null,
-    trackerPawn: null,
-    drawPileMesh: null, discardPileMesh: null,
-    secPlaque: null, premPlaque: null,
-    seatMeshes: [],
-    seatPositions: [],
-    ballotMeshes: [],
-    enactedCardMeshes: [],
-    flyingCards: [],
-    tex: {},
+    renderer: null, scene: null, camera: null, tableGroup: null,
+    whiteBoardMesh: null, commBoardMesh: null, trackerPawn: null,
+    drawPileMesh: null, discardPileMesh: null, secPlaque: null, premPlaque: null,
+    seatMeshes: [], seatPositions: [], ballotMeshes: [], enactedCardMeshes: [], flyingCards: [],
+    tex: {}, renderedW: 0, renderedC: 0,
 
     camMode: 'seat',
-    yaw: 0, pitch: 0.35, dist: 8.8,
-    targetYaw: 0, targetPitch: 0.35, targetDist: 8.8,
-    lookTarget: new THREE.Vector3(0, 0.45, -0.5),
-    targetLook: new THREE.Vector3(0, 0.45, -0.5),
-    dragging: false, lastX: 0, lastY: 0,
-    shakeTime: 0,
+    yaw: 0, pitch: 0.34, dist: 8.6,
+    targetYaw: 0, targetPitch: 0.34, targetDist: 8.6,
+    lookTarget: new THREE.Vector3(0, 0.48, -0.55),
+    targetLook: new THREE.Vector3(0, 0.48, -0.55),
+    dragging: false, lastX: 0, lastY: 0, shakeTime: 0,
 
     init() {
       const wrap = document.getElementById('canvas-wrap');
@@ -918,7 +1063,6 @@
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0x120d0a);
       this.scene.fog = new THREE.FogExp2(0x120d0a, 0.032);
-
       this.camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 80);
 
       this.tex.wood = makeWoodTexture('#4a2d1b', '#26140a', false);
@@ -933,44 +1077,24 @@
       this.tex.premPlaque = makePlaqueTexture('PREMIER', '#571913', '#f7de9c');
 
       this.scene.add(new THREE.AmbientLight(0xffe4c4, 0.48));
-
       const overhead = new THREE.SpotLight(0xffdfb0, 1.85, 34, Math.PI / 2.5, 0.48, 1.1);
-      overhead.position.set(0, 10.5, 0.5);
-      overhead.castShadow = true;
-      overhead.shadow.mapSize.width = 1024;
-      overhead.shadow.mapSize.height = 1024;
-      overhead.shadow.bias = -0.0005;
+      overhead.position.set(0, 10.5, 0.5); overhead.castShadow = true;
+      overhead.shadow.mapSize.width = 1024; overhead.shadow.mapSize.height = 1024; overhead.shadow.bias = -0.0005;
       this.scene.add(overhead);
 
-      const rimLight = new THREE.PointLight(0xd9683b, 0.55, 22);
-      rimLight.position.set(-7, 4.5, -6);
-      this.scene.add(rimLight);
+      const rimLight = new THREE.PointLight(0xd9683b, 0.55, 22); rimLight.position.set(-7, 4.5, -6); this.scene.add(rimLight);
+      const coolFill = new THREE.PointLight(0x4b7d9e, 0.42, 22); coolFill.position.set(7, 4.5, 5); this.scene.add(coolFill);
 
-      const coolFill = new THREE.PointLight(0x4b7d9e, 0.42, 22);
-      coolFill.position.set(7, 4.5, 5);
-      this.scene.add(coolFill);
-
-      const floor = new THREE.Mesh(
-        new THREE.CircleGeometry(28, 48),
-        new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.92 })
-      );
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -2.2;
-      floor.receiveShadow = true;
-      this.scene.add(floor);
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(28, 48), new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.92 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = -2.2; floor.receiveShadow = true; this.scene.add(floor);
 
       const lampShade = new THREE.Mesh(
         new THREE.ConeGeometry(1.35, 0.65, 24, 1, true),
         new THREE.MeshStandardMaterial({ color: 0x243b2e, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.4 })
       );
-      lampShade.position.set(0, 7.6, 0);
-      this.scene.add(lampShade);
-      const bulb = new THREE.Mesh(
-        new THREE.SphereGeometry(0.24, 16, 12),
-        new THREE.MeshBasicMaterial({ color: 0xfff0cc })
-      );
-      bulb.position.set(0, 7.35, 0);
-      this.scene.add(bulb);
+      lampShade.position.set(0, 7.6, 0); this.scene.add(lampShade);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff0cc }));
+      bulb.position.set(0, 7.35, 0); this.scene.add(bulb);
 
       this.buildTable();
       this.bindCameraControls(wrap);
@@ -982,213 +1106,135 @@
       this.tableGroup = new THREE.Group();
       this.scene.add(this.tableGroup);
 
-      const rimMat = new THREE.MeshStandardMaterial({
-        map: this.tex.wood, bumpMap: this.tex.woodBump, bumpScale: 0.03,
-        roughness: 0.45, metalness: 0.08
-      });
+      const rimMat = new THREE.MeshStandardMaterial({ map: this.tex.wood, bumpMap: this.tex.woodBump, bumpScale: 0.03, roughness: 0.45, metalness: 0.08 });
       const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(5.35, 5.2, 0.36, 48), rimMat);
-      tableBase.position.y = -0.18; tableBase.receiveShadow = true; tableBase.castShadow = true;
-      this.tableGroup.add(tableBase);
+      tableBase.position.y = -0.18; tableBase.receiveShadow = true; tableBase.castShadow = true; this.tableGroup.add(tableBase);
 
       const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a055, roughness: 0.32, metalness: 0.78 });
       const brassRing = new THREE.Mesh(new THREE.TorusGeometry(4.65, 0.045, 12, 64), brassMat);
-      brassRing.rotation.x = Math.PI / 2; brassRing.position.y = 0.02;
-      this.tableGroup.add(brassRing);
+      brassRing.rotation.x = Math.PI / 2; brassRing.position.y = 0.02; this.tableGroup.add(brassRing);
 
-      const felt = new THREE.Mesh(
-        new THREE.CylinderGeometry(4.62, 4.62, 0.04, 48),
-        new THREE.MeshStandardMaterial({ map: this.tex.felt, roughness: 0.92, metalness: 0.02 })
-      );
-      felt.position.y = 0.005; felt.receiveShadow = true;
-      this.tableGroup.add(felt);
+      const felt = new THREE.Mesh(new THREE.CylinderGeometry(4.62, 4.62, 0.04, 48), new THREE.MeshStandardMaterial({ map: this.tex.felt, roughness: 0.92, metalness: 0.02 }));
+      felt.position.y = 0.005; felt.receiveShadow = true; this.tableGroup.add(felt);
 
       const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.8, 2.0, 24), rimMat);
-      ped.position.y = -1.2;
-      this.tableGroup.add(ped);
+      ped.position.y = -1.2; this.tableGroup.add(ped);
 
       const boardGeo = new THREE.BoxGeometry(4.1, 0.09, 1.54);
       const sideMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.6 });
-      this.whiteBoardMesh = new THREE.Mesh(boardGeo, [
-        sideMat, sideMat,
-        new THREE.MeshStandardMaterial({ map: makeBoardTexture('W', 7), roughness: 0.65 }),
-        sideMat, sideMat, sideMat
-      ]);
-      this.whiteBoardMesh.position.set(0, 0.06, -1.05);
-      this.whiteBoardMesh.receiveShadow = true; this.whiteBoardMesh.castShadow = true;
+      this.whiteBoardMesh = new THREE.Mesh(boardGeo, [sideMat, sideMat, new THREE.MeshStandardMaterial({ map: makeBoardTexture('W', 7), roughness: 0.65 }), sideMat, sideMat, sideMat]);
+      this.whiteBoardMesh.position.set(0, 0.06, -1.05); this.whiteBoardMesh.receiveShadow = true; this.whiteBoardMesh.castShadow = true;
       this.tableGroup.add(this.whiteBoardMesh);
 
-      this.commBoardMesh = new THREE.Mesh(boardGeo, [
-        sideMat, sideMat,
-        new THREE.MeshStandardMaterial({ map: makeBoardTexture('C', 7), roughness: 0.65 }),
-        sideMat, sideMat, sideMat
-      ]);
-      this.commBoardMesh.position.set(0, 0.06, 0.85);
-      this.commBoardMesh.receiveShadow = true; this.commBoardMesh.castShadow = true;
+      this.commBoardMesh = new THREE.Mesh(boardGeo, [sideMat, sideMat, new THREE.MeshStandardMaterial({ map: makeBoardTexture('C', 7), roughness: 0.65 }), sideMat, sideMat, sideMat]);
+      this.commBoardMesh.position.set(0, 0.06, 0.85); this.commBoardMesh.receiveShadow = true; this.commBoardMesh.castShadow = true;
       this.tableGroup.add(this.commBoardMesh);
 
       const pawnGroup = new THREE.Group();
-      const pawnBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.12, 16), brassMat);
-      pawnBase.position.y = 0.06;
-      const pawnHead = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), brassMat);
-      pawnHead.position.y = 0.18;
-      pawnGroup.add(pawnBase, pawnHead);
-      pawnGroup.position.set(-0.95, 0.11, -0.45);
-      this.trackerPawn = pawnGroup;
-      this.tableGroup.add(pawnGroup);
+      const pawnBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.12, 16), brassMat); pawnBase.position.y = 0.06;
+      const pawnHead = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), brassMat); pawnHead.position.y = 0.18;
+      pawnGroup.add(pawnBase, pawnHead); pawnGroup.position.set(-0.95, 0.11, -0.45);
+      this.trackerPawn = pawnGroup; this.tableGroup.add(pawnGroup);
 
       const deckMat = [
-        new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 }),
-        new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 }),
-        new THREE.MeshStandardMaterial({ map: this.tex.cardBack, roughness: 0.6 }),
-        new THREE.MeshStandardMaterial({ color: 0x2b2119 }),
-        new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 }),
-        new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 })
+        new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ map: this.tex.cardBack, roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x2b2119 }),
+        new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 }), new THREE.MeshStandardMaterial({ color: 0xd9cdb2, roughness: 0.8 })
       ];
       this.drawPileMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.88), deckMat);
-      this.drawPileMesh.position.set(-2.75, 0.16, -0.1);
-      this.drawPileMesh.castShadow = true;
-      this.tableGroup.add(this.drawPileMesh);
+      this.drawPileMesh.position.set(-2.75, 0.16, -0.1); this.drawPileMesh.castShadow = true; this.tableGroup.add(this.drawPileMesh);
 
       this.discardPileMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.88), deckMat);
-      this.discardPileMesh.position.set(2.75, 0.04, -0.1);
-      this.discardPileMesh.castShadow = true;
-      this.tableGroup.add(this.discardPileMesh);
+      this.discardPileMesh.position.set(2.75, 0.04, -0.1); this.discardPileMesh.castShadow = true; this.tableGroup.add(this.discardPileMesh);
 
       const plaqueGeo = new THREE.BoxGeometry(1.15, 0.24, 0.22);
       const woodPlaqueSide = new THREE.MeshStandardMaterial({ color: 0x3b2412, roughness: 0.55 });
-      this.secPlaque = new THREE.Mesh(plaqueGeo, [
-        woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, woodPlaqueSide,
-        new THREE.MeshStandardMaterial({ map: this.tex.secPlaque, roughness: 0.45 }),
-        new THREE.MeshStandardMaterial({ map: this.tex.secPlaque, roughness: 0.45 })
-      ]);
-      this.secPlaque.castShadow = true;
-      this.secPlaque.position.set(0, 0.14, 2.8);
-      this.tableGroup.add(this.secPlaque);
+      this.secPlaque = new THREE.Mesh(plaqueGeo, [woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, new THREE.MeshStandardMaterial({ map: this.tex.secPlaque, roughness: 0.45 }), new THREE.MeshStandardMaterial({ map: this.tex.secPlaque, roughness: 0.45 })]);
+      this.secPlaque.castShadow = true; this.secPlaque.position.set(0, 0.14, 2.8); this.tableGroup.add(this.secPlaque);
 
-      this.premPlaque = new THREE.Mesh(plaqueGeo, [
-        woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, woodPlaqueSide,
-        new THREE.MeshStandardMaterial({ map: this.tex.premPlaque, roughness: 0.45 }),
-        new THREE.MeshStandardMaterial({ map: this.tex.premPlaque, roughness: 0.45 })
-      ]);
-      this.premPlaque.castShadow = true;
-      this.premPlaque.position.set(1.5, 0.14, 2.8);
-      this.premPlaque.visible = false;
-      this.tableGroup.add(this.premPlaque);
+      this.premPlaque = new THREE.Mesh(plaqueGeo, [woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, new THREE.MeshStandardMaterial({ map: this.tex.premPlaque, roughness: 0.45 }), new THREE.MeshStandardMaterial({ map: this.tex.premPlaque, roughness: 0.45 })]);
+      this.premPlaque.castShadow = true; this.premPlaque.position.set(1.5, 0.14, 2.8); this.premPlaque.visible = false; this.tableGroup.add(this.premPlaque);
     },
 
-    rebuildMatchProps(playerCount) {
-      this.whiteBoardMesh.material[2].map = makeBoardTexture('W', playerCount);
-      this.whiteBoardMesh.material[2].needsUpdate = true;
-      this.commBoardMesh.material[2].map = makeBoardTexture('C', playerCount);
-      this.commBoardMesh.material[2].needsUpdate = true;
+    rebuildMatchProps(playerCount, mySeatIdx = 0) {
+      this.whiteBoardMesh.material[2].map = makeBoardTexture('W', playerCount); this.whiteBoardMesh.material[2].needsUpdate = true;
+      this.commBoardMesh.material[2].map = makeBoardTexture('C', playerCount); this.commBoardMesh.material[2].needsUpdate = true;
 
       this.seatMeshes.forEach(m => this.tableGroup.remove(m));
       this.ballotMeshes.forEach(m => this.tableGroup.remove(m));
       this.enactedCardMeshes.forEach(m => this.tableGroup.remove(m));
-      this.seatMeshes = [];
-      this.ballotMeshes = [];
-      this.enactedCardMeshes = [];
-      this.flyingCards = [];
-      this.seatPositions = [];
+      this.seatMeshes = []; this.ballotMeshes = []; this.enactedCardMeshes = []; this.flyingCards = []; this.seatPositions = [];
+      this.renderedW = 0; this.renderedC = 0;
 
       const radius = 5.75;
+      const offset = Math.max(0, mySeatIdx);
       for (let i = 0; i < playerCount; i++) {
-        const angle = Math.PI / 2 + (i / playerCount) * Math.PI * 2;
-        const x = Math.cos(angle) * radius;
-        const z = Math.sin(angle) * radius;
+        // Rotate table so your seat is always at front (+Z)
+        const rel = (i - offset + playerCount) % playerCount;
+        const angle = Math.PI / 2 + (rel / playerCount) * Math.PI * 2;
+        const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
         this.seatPositions.push(new THREE.Vector3(x, 0, z));
 
         const g = new THREE.Group();
-        g.position.set(x, 0, z);
-        g.lookAt(0, 0, 0);
-
+        g.position.set(x, 0, z); g.lookAt(0, 0, 0);
         const hueColor = new THREE.Color().setHSL((i * 0.11 + 0.05) % 1, 0.25, 0.26);
-        const coatMat = new THREE.MeshStandardMaterial({ color: hueColor, roughness: 0.8 });
-        const skinMat = new THREE.MeshStandardMaterial({ color: 0xd8b498, roughness: 0.65 });
-
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.52, 1.05, 16), coatMat);
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.52, 1.05, 16), new THREE.MeshStandardMaterial({ color: hueColor, roughness: 0.8 }));
         torso.position.y = 0.25; torso.castShadow = true;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 14), skinMat);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 14), new THREE.MeshStandardMaterial({ color: 0xd8b498, roughness: 0.65 }));
         head.position.y = 1.04; head.castShadow = true;
-        const cap = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.3, 0.29, 0.14, 16),
-          new THREE.MeshStandardMaterial({ color: i === 0 ? 0x2a4f66 : 0x2e2620, roughness: 0.7 })
-        );
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.29, 0.14, 16), new THREE.MeshStandardMaterial({ color: i === mySeatIdx ? 0x2a4f66 : 0x2e2620, roughness: 0.7 }));
         cap.position.y = 1.24;
+        const spRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24), new THREE.MeshBasicMaterial({ color: 0x6ce59c, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+        spRing.rotation.x = -Math.PI / 2; spRing.position.set(0, 0.04, 1.55);
 
-        const spRing = new THREE.Mesh(
-          new THREE.RingGeometry(0.42, 0.52, 24),
-          new THREE.MeshBasicMaterial({ color: 0x6ce59c, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
-        );
-        spRing.rotation.x = -Math.PI / 2;
-        spRing.position.set(0, 0.04, 1.55);
+        g.add(torso, head, cap, spRing); g.userData = { spRing, dead: false };
+        this.tableGroup.add(g); this.seatMeshes.push(g);
 
-        g.add(torso, head, cap, spRing);
-        g.userData = { spRing, dead: false };
-        this.tableGroup.add(g);
-        this.seatMeshes.push(g);
-
-        const bx = Math.cos(angle) * 3.85;
-        const bz = Math.sin(angle) * 3.85;
-        const ballotGeo = new THREE.BoxGeometry(0.48, 0.025, 0.68);
+        const bx = Math.cos(angle) * 3.85, bz = Math.sin(angle) * 3.85;
         const bSide = new THREE.MeshStandardMaterial({ color: 0x3b2c20 });
-        const bMesh = new THREE.Mesh(ballotGeo, [
-          bSide, bSide,
-          new THREE.MeshStandardMaterial({ map: this.tex.ja, roughness: 0.55 }),
-          new THREE.MeshStandardMaterial({ map: this.tex.cardBack, roughness: 0.65 }),
-          bSide, bSide
+        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.025, 0.68), [
+          bSide, bSide, new THREE.MeshStandardMaterial({ map: this.tex.ja, roughness: 0.55 }),
+          new THREE.MeshStandardMaterial({ map: this.tex.cardBack, roughness: 0.65 }), bSide, bSide
         ]);
-        bMesh.position.set(bx, 0.045, bz);
-        bMesh.rotation.y = -angle + Math.PI / 2;
-        bMesh.rotation.z = Math.PI;
-        bMesh.visible = false;
-        bMesh.userData = { targetRotZ: Math.PI };
-        this.tableGroup.add(bMesh);
-        this.ballotMeshes.push(bMesh);
+        bMesh.position.set(bx, 0.045, bz); bMesh.rotation.y = -angle + Math.PI / 2; bMesh.rotation.z = Math.PI;
+        bMesh.visible = false; bMesh.userData = { targetRotZ: Math.PI };
+        this.tableGroup.add(bMesh); this.ballotMeshes.push(bMesh);
       }
-
       if (AUDIO.ctx) AUDIO.setupTableVoices(this.seatPositions);
       this.syncTableState();
     },
 
     getSlotWorldPos(faction, index) {
-      const isW = faction === 'W';
-      const slots = isW ? 5 : 6;
-      const span = isW ? 3.25 : 3.45;
-      const startX = -span / 2 + (span / slots) * 0.5;
-      return new THREE.Vector3(startX + (span / slots) * index, 0.125, isW ? -1.03 : 0.87);
+      const isW = faction === 'W', slots = isW ? 5 : 6, span = isW ? 3.25 : 3.45;
+      return new THREE.Vector3(-span / 2 + (span / slots) * (index + 0.5), 0.125, isW ? -1.03 : 0.87);
     },
 
     spawnEnactedCard(faction, index) {
       const targetPos = this.getSlotWorldPos(faction, index);
-      const cardGeo = new THREE.BoxGeometry(0.51, 0.026, 0.72);
       const edge = new THREE.MeshStandardMaterial({ color: 0xded2b8 });
-      const topTex = faction === 'W' ? this.tex.cardW : this.tex.cardC;
-      const mesh = new THREE.Mesh(cardGeo, [
-        edge, edge,
-        new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.5 }),
-        new THREE.MeshStandardMaterial({ map: this.tex.cardBack, roughness: 0.6 }),
-        edge, edge
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.51, 0.026, 0.72), [
+        edge, edge, new THREE.MeshStandardMaterial({ map: faction === 'W' ? this.tex.cardW : this.tex.cardC, roughness: 0.5 }),
+        new THREE.MeshStandardMaterial({ map: this.tex.cardBack, roughness: 0.6 }), edge, edge
       ]);
       const startPos = this.drawPileMesh.position.clone().add(new THREE.Vector3(0, 0.35, 0));
-      mesh.position.copy(startPos);
-      mesh.castShadow = true;
-      this.tableGroup.add(mesh);
-      this.enactedCardMeshes.push(mesh);
+      mesh.position.copy(startPos); mesh.castShadow = true;
+      this.tableGroup.add(mesh); this.enactedCardMeshes.push(mesh);
       this.flyingCards.push({ mesh, start: startPos, end: targetPos, t: 0, dur: 0.52, faction });
+    },
+
+    syncEnactedCards(whiteCount, commCount) {
+      while (this.renderedW < whiteCount) { this.spawnEnactedCard('W', this.renderedW); this.renderedW++; }
+      while (this.renderedC < commCount) { this.spawnEnactedCard('C', this.renderedC); this.renderedC++; }
     },
 
     syncTableState() {
       if (!G.players.length) return;
-      const dH = Math.max(0.03, (G.deck.length / 17) * 0.32);
-      this.drawPileMesh.scale.y = dH / 0.28;
-      this.drawPileMesh.position.y = dH / 2 + 0.02;
-      this.drawPileMesh.visible = G.deck.length > 0;
-
-      const disH = Math.max(0.03, (G.discard.length / 17) * 0.32);
-      this.discardPileMesh.scale.y = disH / 0.04;
-      this.discardPileMesh.position.y = disH / 2 + 0.02;
-      this.discardPileMesh.visible = G.discard.length > 0;
+      const deckLen = G.deckCount !== undefined ? G.deckCount : G.deck.length;
+      const discLen = G.discardCount !== undefined ? G.discardCount : G.discard.length;
+      const dH = Math.max(0.03, (deckLen / 17) * 0.32);
+      this.drawPileMesh.scale.y = dH / 0.28; this.drawPileMesh.position.y = dH / 2 + 0.02; this.drawPileMesh.visible = deckLen > 0;
+      const disH = Math.max(0.03, (discLen / 17) * 0.32);
+      this.discardPileMesh.scale.y = disH / 0.04; this.discardPileMesh.position.y = disH / 2 + 0.02; this.discardPileMesh.visible = discLen > 0;
 
       const xs = [-0.95, -0.32, 0.32, 0.95];
       this.trackerPawn.userData.targetX = xs[Math.min(3, G.tracker)];
@@ -1207,18 +1253,14 @@
       } else {
         this.premPlaque.visible = false;
       }
-
-      G.players.forEach((pl, i) => {
-        const m = this.seatMeshes[i];
-        if (m) m.userData.dead = !pl.alive;
-      });
+      G.players.forEach((pl, i) => { if (this.seatMeshes[i]) this.seatMeshes[i].userData.dead = !pl.alive; });
     },
 
     showBallots(votes, reveal) {
       G.players.forEach((pl, i) => {
         const bm = this.ballotMeshes[i];
         if (!bm) return;
-        if (!pl.alive || votes[i] === undefined) { bm.visible = false; return; }
+        if (!pl.alive || votes[i] === undefined || votes[i] === null) { bm.visible = false; return; }
         bm.visible = true;
         bm.material[2].map = votes[i] ? this.tex.ja : this.tex.nein;
         bm.material[2].needsUpdate = true;
@@ -1227,9 +1269,7 @@
     },
 
     hideBallots() {
-      this.ballotMeshes.forEach(bm => {
-        bm.visible = false; bm.rotation.z = Math.PI; bm.userData.targetRotZ = Math.PI;
-      });
+      this.ballotMeshes.forEach(bm => { bm.visible = false; bm.rotation.z = Math.PI; bm.userData.targetRotZ = Math.PI; });
     },
 
     setCameraPreset(mode) {
@@ -1237,33 +1277,13 @@
       document.getElementById('btn-cam-seat').classList.toggle('active', mode === 'seat');
       document.getElementById('btn-cam-board').classList.toggle('active', mode === 'board');
       document.getElementById('btn-cam-room').classList.toggle('active', mode === 'room');
-
-      if (mode === 'seat') {
-        // Low, immersive first-person seat perspective looking across at councilors
-        this.targetYaw = 0;
-        this.targetPitch = 0.34;
-        this.targetDist = 8.6;
-        this.targetLook.set(0, 0.48, -0.55);
-      } else if (mode === 'board') {
-        // Tight straight-down overhead close-up on the policy boards & deck
-        this.targetYaw = 0;
-        this.targetPitch = 1.44;
-        this.targetDist = 5.1;
-        this.targetLook.set(0, 0.05, -0.05);
-      } else if (mode === 'room') {
-        // Wide high-angle overview of the entire council table & all seats
-        this.targetYaw = 0.42;
-        this.targetPitch = 0.92;
-        this.targetDist = 14.4;
-        this.targetLook.set(0, 0.0, 0);
-      }
+      if (mode === 'seat') { this.targetYaw = 0; this.targetPitch = 0.34; this.targetDist = 8.6; this.targetLook.set(0, 0.48, -0.55); }
+      else if (mode === 'board') { this.targetYaw = 0; this.targetPitch = 1.44; this.targetDist = 5.1; this.targetLook.set(0, 0.05, -0.05); }
+      else if (mode === 'room') { this.targetYaw = 0.42; this.targetPitch = 0.92; this.targetDist = 14.4; this.targetLook.set(0, 0, 0); }
     },
 
     bindCameraControls(el) {
-      el.addEventListener('pointerdown', e => {
-        this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY;
-        AUDIO.init();
-      });
+      el.addEventListener('pointerdown', e => { this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY; AUDIO.init(); });
       window.addEventListener('pointermove', e => {
         if (!this.dragging) return;
         const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
@@ -1272,10 +1292,7 @@
         this.targetPitch = Math.max(0.22, Math.min(1.48, this.targetPitch + dy * 0.0055));
       });
       window.addEventListener('pointerup', () => { this.dragging = false; });
-      el.addEventListener('wheel', e => {
-        e.preventDefault();
-        this.targetDist = Math.max(4.4, Math.min(18.5, this.targetDist + e.deltaY * 0.008));
-      }, { passive: false });
+      el.addEventListener('wheel', e => { e.preventDefault(); this.targetDist = Math.max(4.4, Math.min(18.5, this.targetDist + e.deltaY * 0.008)); }, { passive: false });
     },
 
     onResize() {
@@ -1287,55 +1304,39 @@
     animate() {
       requestAnimationFrame(() => this.animate());
       const t = performance.now() * 0.001;
-
       this.yaw += (this.targetYaw - this.yaw) * 0.08;
       this.pitch += (this.targetPitch - this.pitch) * 0.08;
       this.dist += (this.targetDist - this.dist) * 0.08;
       this.lookTarget.lerp(this.targetLook, 0.08);
 
-      let shakeX = 0, shakeY = 0;
-      if (this.shakeTime > 0) {
-        this.shakeTime -= 0.016;
-        const s = this.shakeTime * 0.24;
-        shakeX = (Math.random() - 0.5) * s;
-        shakeY = (Math.random() - 0.5) * s;
-      }
-
-      const cx = this.lookTarget.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist + shakeX;
-      const cy = this.lookTarget.y + Math.sin(this.pitch) * this.dist + shakeY;
-      const cz = this.lookTarget.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist;
-      this.camera.position.set(cx, cy, cz);
+      let sx = 0, sy = 0;
+      if (this.shakeTime > 0) { this.shakeTime -= 0.016; const s = this.shakeTime * 0.24; sx = (Math.random() - 0.5) * s; sy = (Math.random() - 0.5) * s; }
+      this.camera.position.set(
+        this.lookTarget.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist + sx,
+        this.lookTarget.y + Math.sin(this.pitch) * this.dist + sy,
+        this.lookTarget.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist
+      );
       this.camera.lookAt(this.lookTarget);
 
-      if (this.trackerPawn.userData.targetX !== undefined) {
-        this.trackerPawn.position.x += (this.trackerPawn.userData.targetX - this.trackerPawn.position.x) * 0.14;
-      }
-      if (this.secPlaque.userData.targetPos) {
-        this.secPlaque.position.lerp(this.secPlaque.userData.targetPos, 0.12);
-      }
-      if (this.premPlaque.userData.targetPos) {
-        this.premPlaque.position.lerp(this.premPlaque.userData.targetPos, 0.12);
-      }
+      if (this.trackerPawn.userData.targetX !== undefined) this.trackerPawn.position.x += (this.trackerPawn.userData.targetX - this.trackerPawn.position.x) * 0.14;
+      if (this.secPlaque.userData.targetPos) this.secPlaque.position.lerp(this.secPlaque.userData.targetPos, 0.12);
+      if (this.premPlaque.userData.targetPos) this.premPlaque.position.lerp(this.premPlaque.userData.targetPos, 0.12);
 
       this.ballotMeshes.forEach(bm => {
         if (!bm.visible) return;
         const diff = bm.userData.targetRotZ - bm.rotation.z;
-        bm.rotation.z += diff * 0.18;
-        bm.position.y = 0.045 + Math.sin(Math.abs(diff)) * 0.18;
+        bm.rotation.z += diff * 0.18; bm.position.y = 0.045 + Math.sin(Math.abs(diff)) * 0.18;
       });
 
       for (let i = this.flyingCards.length - 1; i >= 0; i--) {
         const fc = this.flyingCards[i];
         fc.t += 0.016 / fc.dur;
-        const p = Math.min(1, fc.t);
-        const ease = 1 - Math.pow(1 - p, 3);
+        const p = Math.min(1, fc.t), ease = 1 - Math.pow(1 - p, 3);
         fc.mesh.position.lerpVectors(fc.start, fc.end, ease);
         fc.mesh.position.y += Math.sin(p * Math.PI) * 1.45;
         fc.mesh.rotation.x = Math.sin(p * Math.PI) * 0.35;
         if (p >= 1) {
-          fc.mesh.position.copy(fc.end);
-          fc.mesh.rotation.x = 0;
-          this.shakeTime = 0.22;
+          fc.mesh.position.copy(fc.end); fc.mesh.rotation.x = 0; this.shakeTime = 0.22;
           AUDIO.playFoley(fc.faction === 'W' ? 'policyW' : 'policyC');
           this.flyingCards.splice(i, 1);
         }
@@ -1343,11 +1344,9 @@
 
       this.seatMeshes.forEach((m, i) => {
         const dead = m.userData.dead;
-        const targetY = dead ? -0.65 : Math.sin(t * 1.6 + i) * 0.025;
-        m.position.y += (targetY - m.position.y) * 0.1;
+        m.position.y += ((dead ? -0.65 : Math.sin(t * 1.6 + i) * 0.025) - m.position.y) * 0.1;
         m.rotation.x += ((dead ? -0.45 : 0) - m.rotation.x) * 0.1;
-        const sp = G.speakingSeat === i;
-        m.userData.spRing.material.opacity += ((sp ? 0.72 : 0) - m.userData.spRing.material.opacity) * 0.18;
+        m.userData.spRing.material.opacity += (((G.speakingSeat === i) ? 0.72 : 0) - m.userData.spRing.material.opacity) * 0.18;
       });
 
       this.renderer.render(this.scene, this.camera);
@@ -1356,23 +1355,16 @@
   };
 
   /* =========================================================================
-     4. BAYESIAN HYPOTHESIS ENGINE (INTERNAL AI + SPECTATE-ONLY VIEW)
+     5. BAYESIAN HYPOTHESIS ENGINE (EXACT SINGLEPLAYER AI FOR ALL MODES)
      ========================================================================= */
   const BOT_ROSTER = [
-    { name: 'Ivan', skill: 'Master', persuadability: 0.55 },
-    { name: 'Boris', skill: 'Expert', persuadability: 0.62 },
-    { name: 'Yuri', skill: 'Master', persuadability: 0.48 },
-    { name: 'Dmitri', skill: 'Expert', persuadability: 0.65 },
-    { name: 'Viktor', skill: 'Master', persuadability: 0.52 },
-    { name: 'Anton', skill: 'Expert', persuadability: 0.70 },
-    { name: 'Nikolai', skill: 'Master', persuadability: 0.45 },
-    { name: 'Mikhail', skill: 'Expert', persuadability: 0.60 },
-    { name: 'Anya', skill: 'Master', persuadability: 0.50 },
-    { name: 'Katya', skill: 'Expert', persuadability: 0.64 },
-    { name: 'Olga', skill: 'Expert', persuadability: 0.68 },
-    { name: 'Natasha', skill: 'Master', persuadability: 0.54 },
-    { name: 'Elena', skill: 'Master', persuadability: 0.46 },
-    { name: 'Sonya', skill: 'Expert', persuadability: 0.60 }
+    { name: 'Ivan', skill: 'Master', persuadability: 0.55 }, { name: 'Boris', skill: 'Expert', persuadability: 0.62 },
+    { name: 'Yuri', skill: 'Master', persuadability: 0.48 }, { name: 'Dmitri', skill: 'Expert', persuadability: 0.65 },
+    { name: 'Viktor', skill: 'Master', persuadability: 0.52 }, { name: 'Anton', skill: 'Expert', persuadability: 0.70 },
+    { name: 'Nikolai', skill: 'Master', persuadability: 0.45 }, { name: 'Mikhail', skill: 'Expert', persuadability: 0.60 },
+    { name: 'Anya', skill: 'Master', persuadability: 0.50 }, { name: 'Katya', skill: 'Expert', persuadability: 0.64 },
+    { name: 'Olga', skill: 'Expert', persuadability: 0.68 }, { name: 'Natasha', skill: 'Master', persuadability: 0.54 },
+    { name: 'Elena', skill: 'Master', persuadability: 0.46 }, { name: 'Sonya', skill: 'Expert', persuadability: 0.60 }
   ];
 
   const ROLE_COUNTS = {
@@ -1387,10 +1379,7 @@
   }
 
   function shuffle(arr) {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
     return arr;
   }
 
@@ -1407,35 +1396,24 @@
     cycleClaims3C: [], cycleClaimedW: 0, invDeclared: {},
 
     init(players) {
-      const n = players.length;
-      const numC = ROLE_COUNTS[n].C;
-      this.hyps = [];
-      this.cns = new Set();
-      this.feuds = [];
-      this.vetoClears = {};
-      this.whitePassed = {};
-      this.cycleClaims3C = [];
-      this.cycleClaimedW = 0;
-      this.invDeclared = {};
+      const n = players.length, numC = ROLE_COUNTS[n].C;
+      this.hyps = []; this.cns = new Set(); this.feuds = [];
+      this.vetoClears = {}; this.whitePassed = {}; this.cycleClaims3C = []; this.cycleClaimedW = 0; this.invDeclared = {};
 
       const combine = (start, need, mask, sIdx) => {
         if (need === 0) { this.hyps.push({ s: sIdx, cMask: mask }); return; }
-        for (let i = start; i <= n - need; i++) {
-          if (i === sIdx) continue;
-          combine(i + 1, need - 1, mask | (1 << i), sIdx);
-        }
+        for (let i = start; i <= n - need; i++) { if (i !== sIdx) combine(i + 1, need - 1, mask | (1 << i), sIdx); }
       };
       for (let s = 0; s < n; s++) combine(0, numC, 0, s);
 
       const H = this.hyps.length;
       this.pub = new Float64Array(H).fill(1 / H);
-      this.bot = players.map((pl, idx) => {
-        const arr = new Float64Array(H);
-        let sum = 0;
-        const trueS = players.findIndex(p => p.role === 'S');
-        let trueMask = 0;
-        players.forEach((p, k) => { if (p.role === 'C') trueMask |= (1 << k); });
+      const trueS = players.findIndex(p => p.role === 'S');
+      let trueMask = 0;
+      players.forEach((p, k) => { if (p.role === 'C') trueMask |= (1 << k); });
 
+      this.bot = players.map((pl, idx) => {
+        const arr = new Float64Array(H); let sum = 0;
         for (let h = 0; h < H; h++) {
           const hyp = this.hyps[h];
           let ok = true;
@@ -1452,10 +1430,7 @@
     normalize(arr) {
       let s = 0;
       for (let i = 0; i < arr.length; i++) s += arr[i];
-      if (s <= 1e-12) {
-        for (let i = 0; i < arr.length; i++) arr[i] = 1 / arr.length;
-        return;
-      }
+      if (s <= 1e-12) { for (let i = 0; i < arr.length; i++) arr[i] = 1 / arr.length; return; }
       for (let i = 0; i < arr.length; i++) arr[i] /= s;
     },
 
@@ -1473,7 +1448,7 @@
     isEvil(hyp, idx) { return hyp.s === idx || !!(hyp.cMask & (1 << idx)); },
 
     inActiveFeud(idx) {
-      return this.feuds.some(f => G.players[f.a].alive && G.players[f.b].alive && (f.a === idx || f.b === idx));
+      return this.feuds.some(f => G.players[f.a]?.alive && G.players[f.b]?.alive && (f.a === idx || f.b === idx));
     },
 
     view(observerIdx = -1) {
@@ -1481,10 +1456,8 @@
       const n = G.players.length;
       const out = Array.from({ length: n }, () => ({ pW: 0, pC: 0, pS: 0, pE: 0 }));
       for (let h = 0; h < this.hyps.length; h++) {
-        const w = dist[h];
-        if (w <= 0) continue;
-        const hyp = this.hyps[h];
-        out[hyp.s].pS += w;
+        const w = dist[h]; if (w <= 0) continue;
+        const hyp = this.hyps[h]; out[hyp.s].pS += w;
         for (let i = 0; i < n; i++) {
           if (hyp.s === i) out[i].pE += w;
           else if (hyp.cMask & (1 << i)) { out[i].pC += w; out[i].pE += w; }
@@ -1498,13 +1471,9 @@
       this.cns.add(idx);
       const H = this.hyps.length;
       for (let h = 0; h < H; h++) {
-        if (this.hyps[h].s === idx) {
-          this.pub[h] = 0;
-          for (let b = 0; b < this.bot.length; b++) this.bot[b][h] = 0;
-        }
+        if (this.hyps[h].s === idx) { this.pub[h] = 0; for (let b = 0; b < this.bot.length; b++) this.bot[b][h] = 0; }
       }
-      this.normalize(this.pub);
-      this.bot.forEach(a => this.normalize(a));
+      this.normalize(this.pub); this.bot.forEach(a => this.normalize(a));
     },
 
     observeExecution(idx, wasStalin) { if (!wasStalin) this.observeCNS(idx); },
@@ -1512,12 +1481,7 @@
     observeMutualVeto(sec, prem) {
       this.vetoClears[sec] = (this.vetoClears[sec] || 0) + 1;
       this.vetoClears[prem] = (this.vetoClears[prem] || 0) + 1;
-      this.updateAll(hyp => {
-        const sE = this.isEvil(hyp, sec), pE = this.isEvil(hyp, prem);
-        if (!sE && !pE) return 1.55;
-        if (sE && pE) return 0.22;
-        return 0.85;
-      });
+      this.updateAll(hyp => { const sE = this.isEvil(hyp, sec), pE = this.isEvil(hyp, prem); return (!sE && !pE) ? 1.55 : (sE && pE) ? 0.22 : 0.85; });
     },
 
     observeInvestigation(invIdx, targetIdx, claimedParty, trueParty) {
@@ -1538,18 +1502,11 @@
     },
 
     observeGovernment(sec, prem, enacted, secClaim, premClaim, conflict) {
-      const remW = Math.max(0, 6 - G.white);
-      const remC = Math.max(0, 11 - G.comm);
-      const tot = Math.max(3, remW + remC);
+      const remW = Math.max(0, 6 - G.white), remC = Math.max(0, 11 - G.comm), tot = Math.max(3, remW + remC);
       const p3C = comb(remC, 3) / Math.max(1, comb(tot, 3));
-
-      if (enacted === 'W') {
-        this.whitePassed[sec] = (this.whitePassed[sec] || 0) + 1;
-        this.whitePassed[prem] = (this.whitePassed[prem] || 0) + 1;
-      }
+      if (enacted === 'W') { this.whitePassed[sec] = (this.whitePassed[sec] || 0) + 1; this.whitePassed[prem] = (this.whitePassed[prem] || 0) + 1; }
       if (secClaim === '3C') this.cycleClaims3C.push(sec);
-      const claimedW = secClaim === '3W' ? 3 : secClaim === '1C2W' ? 2 : secClaim === '2C1W' ? 1 : 0;
-      this.cycleClaimedW += claimedW;
+      this.cycleClaimedW += (secClaim === '3W' ? 3 : secClaim === '1C2W' ? 2 : secClaim === '2C1W' ? 1 : 0);
       if (conflict) this.feuds.push({ a: sec, b: prem, round: G.round });
 
       this.updateAll(hyp => {
@@ -1558,9 +1515,7 @@
         if (conflict) return (!sE && !pE) ? 0.025 : (sE && pE) ? 0.55 : 1.42;
         if (secClaim === '3C') {
           const natural = Math.max(0.08, Math.min(0.45, p3C));
-          if (!sE && !pE) return 0.78 + natural * 0.45;
-          if (sE && pE) return 1.38 - natural * 0.25;
-          return 1.12;
+          return (!sE && !pE) ? (0.78 + natural * 0.45) : (sE && pE) ? (1.38 - natural * 0.25) : 1.12;
         }
         return (!sE && !pE) ? 0.72 : (sE && pE) ? 1.45 : 1.15;
       });
@@ -1570,32 +1525,21 @@
       const expectedW = Math.max(0, 6 - G.white);
       if (this.cycleClaims3C.length >= 2 && this.cycleClaimedW + 2 < expectedW) {
         const suspects = new Set(this.cycleClaims3C);
-        this.updateAll(hyp => {
-          let m = 1.0;
-          suspects.forEach(idx => { m *= this.isEvil(hyp, idx) ? 1.16 : 0.88; });
-          return m;
-        });
+        this.updateAll(hyp => { let m = 1.0; suspects.forEach(idx => { m *= this.isEvil(hyp, idx) ? 1.16 : 0.88; }); return m; });
         G.log(`Reshuffle Audit: ${expectedW - this.cycleClaimedW} White policies went unclaimed in that cycle.`, 'sys');
       }
-      this.cycleClaims3C = [];
-      this.cycleClaimedW = 0;
+      this.cycleClaims3C = []; this.cycleClaimedW = 0;
     },
 
     observeVotes(sec, prem, votes, isStalinZone) {
-      const pubV = this.view(-1);
-      const govSusp = pubV[sec].pE + pubV[prem].pE;
+      const pubV = this.view(-1), govSusp = pubV[sec].pE + pubV[prem].pE;
       this.updateAll(hyp => {
-        let mult = 1.0;
-        const pIsStalin = hyp.s === prem;
+        let mult = 1.0; const pIsStalin = hyp.s === prem;
         for (let i = 0; i < votes.length; i++) {
           if (!G.players[i].alive || votes[i] === undefined) continue;
           const vE = this.isEvil(hyp, i);
-          if (isStalinZone && pIsStalin) {
-            if (vE && votes[i]) mult *= 1.24;
-            if (vE && !votes[i]) mult *= 0.78;
-          } else if (govSusp > 0.98 && votes[i]) {
-            mult *= vE ? 1.09 : 0.95;
-          }
+          if (isStalinZone && pIsStalin) { if (vE && votes[i]) mult *= 1.24; if (vE && !votes[i]) mult *= 0.78; }
+          else if (govSusp > 0.98 && votes[i]) mult *= vE ? 1.09 : 0.95;
         }
         return mult;
       });
@@ -1605,101 +1549,74 @@
       const v = this.view(observerIdx);
       let score = 0;
       if (this.cns.has(targetIdx)) score += 1.2;
-      score += (this.whitePassed[targetIdx] || 0) * 0.45;
-      score += (this.vetoClears[targetIdx] || 0) * 0.85;
+      score += (this.whitePassed[targetIdx] || 0) * 0.45 + (this.vetoClears[targetIdx] || 0) * 0.85;
       if (this.inActiveFeud(targetIdx)) score -= 0.9;
-      score -= v[targetIdx].pE * 1.1;
-      return score;
+      return score - v[targetIdx].pE * 1.1;
     }
   };
 
   /* =========================================================================
-     5. GAME STATE, DOSSIER HISTORY & TURN TIMER (2 TIMEOUTS = AI TAKEOVER)
+     6. UNIFIED GAME ENGINE (LOCAL + HOST-AUTHORITATIVE ONLINE MULTIPLAYER)
      ========================================================================= */
   const G = {
-    players: [],
-    mode: 'single',
-    fast: false,
-    paused: false,
-    pendingStep: null,
-    phaseLocked: false,
-    round: 1,
-    white: 0,
-    comm: 0,
-    tracker: 0,
-    deck: [],
-    discard: [],
-    sec: 0,
-    prem: null,
-    lastSec: null,
-    lastPrem: null,
-    specialReturnSec: null,
-    phase: 'setup',
-    drawn: [],
-    passed: [],
-    enacted: null,
-    secClaim: null,
-    premClaim: null,
-    votes: [],
-    persuasionBias: 0,
-    persuadedThisVote: false,
-    activePower: null,
-    speakingSeat: -1,
-    speeches: {},
-    marks: {},
-    logs: [],
-    winner: null,
-    winReason: '',
-    timers: [],
-
-    // Turn Timer state
-    turnSeconds: 40,
-    turnRemaining: 0,
-    turnInterval: null,
-    onTimeoutCallback: null,
+    players: [], mySeatIdx: 0, mode: 'single', fast: false, paused: false,
+    pendingStep: null, phaseLocked: false,
+    round: 1, white: 0, comm: 0, tracker: 0,
+    deck: [], discard: [], deckCount: 17, discardCount: 0,
+    sec: 0, prem: null, lastSec: null, lastPrem: null, specialReturnSec: null,
+    phase: 'setup', drawn: [], passed: [], enacted: null,
+    secClaim: null, premClaim: null, votes: [], pendingHumanVotes: {},
+    persuasionBias: 0, persuadedThisVote: false, activePower: null,
+    pendingPeek: null, pendingInvTarget: null, pendingInvTrueParty: null,
+    speakingSeat: -1, speeches: {}, marks: {}, logs: [],
+    winner: null, winReason: '', timers: [],
+    turnSeconds: 40, turnRemaining: 0, turnInterval: null, onTimeoutCallback: null,
     highlightedDossier: -1,
+
+    isAuthoritative() { return !NET.active || NET.isHost; },
 
     clearTimers() {
       this.timers.forEach(id => clearTimeout(id));
-      this.timers = [];
-      this.pendingStep = null;
-      this.stopTurnTimer();
+      this.timers = []; this.pendingStep = null; this.stopTurnTimer();
     },
 
     stopTurnTimer() {
       if (this.turnInterval) clearInterval(this.turnInterval);
-      this.turnInterval = null;
-      this.onTimeoutCallback = null;
+      this.turnInterval = null; this.onTimeoutCallback = null;
       document.getElementById('timer-bar-wrap').classList.add('hidden');
       document.getElementById('hud-timer').classList.add('hidden');
     },
 
-    startTurnTimer(playerIdx, autoActionFn) {
+    startTurnTimer(seatIndices, autoActionFn) {
       this.stopTurnTimer();
-      const pl = this.players[playerIdx];
-      if (!pl || !pl.isHuman || this.turnSeconds <= 0) return;
+      const seats = Array.isArray(seatIndices) ? seatIndices : [seatIndices];
+      const anyHuman = seats.some(s => this.players[s] && this.players[s].isHuman);
+      if (!anyHuman || this.turnSeconds <= 0) return;
 
       this.turnRemaining = this.turnSeconds;
-      this.onTimeoutCallback = () => this.handleHumanTimeout(playerIdx, autoActionFn);
-      const barWrap = document.getElementById('timer-bar-wrap');
-      const barFill = document.getElementById('timer-bar-fill');
-      const hudTimer = document.getElementById('hud-timer');
-      barWrap.classList.remove('hidden');
-      hudTimer.classList.remove('hidden');
-
-      const renderTick = () => {
-        const pct = Math.max(0, (this.turnRemaining / this.turnSeconds) * 100);
-        barFill.style.width = pct + '%';
-        barFill.classList.toggle('low', this.turnRemaining <= 8);
-        hudTimer.textContent = `⏱ ${this.turnRemaining}s`;
-        hudTimer.classList.toggle('warn', this.turnRemaining <= 8);
+      this.onTimeoutCallback = () => {
+        seats.forEach(s => {
+          const pl = this.players[s];
+          if (!pl || !pl.isHuman) return;
+          if (this.phase === 'voting' && this.pendingHumanVotes[s] !== undefined) return;
+          pl.consecutiveTimeouts++;
+          if (pl.consecutiveTimeouts >= 2) {
+            pl.isHuman = false; pl.aiReplaced = true;
+            this.log(`⏱ ${pl.name} timed out twice in a row — seat handed over to Bayesian AI.`, 'C');
+            this.speak(s, `AFK takeover — AI now controls ${pl.name}.`);
+          } else {
+            this.log(`⏱ ${pl.name} timed out (1/2) — auto-acting. One more hands the seat to AI.`, 'sys');
+          }
+        });
+        this.broadcastState();
+        autoActionFn();
       };
-      renderTick();
 
+      this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
       this.turnInterval = setInterval(() => {
         if (this.paused || this.winner) return;
         this.turnRemaining--;
-        renderTick();
+        this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
         if (this.turnRemaining <= 0) {
           const cb = this.onTimeoutCallback;
           this.stopTurnTimer();
@@ -1708,47 +1625,38 @@
       }, 1000);
     },
 
-    recordHumanActed(playerIdx) {
-      this.stopTurnTimer();
-      const pl = this.players[playerIdx];
-      if (pl) pl.consecutiveTimeouts = 0;
+    renderTimerVisual(rem, total) {
+      if (!total || rem <= 0) {
+        document.getElementById('timer-bar-wrap').classList.add('hidden');
+        document.getElementById('hud-timer').classList.add('hidden');
+        return;
+      }
+      document.getElementById('timer-bar-wrap').classList.remove('hidden');
+      document.getElementById('hud-timer').classList.remove('hidden');
+      const fill = document.getElementById('timer-bar-fill');
+      fill.style.width = Math.max(0, (rem / total) * 100) + '%';
+      fill.classList.toggle('low', rem <= 8);
+      const hud = document.getElementById('hud-timer');
+      hud.textContent = `⏱ ${rem}s`;
+      hud.classList.toggle('warn', rem <= 8);
     },
 
-    handleHumanTimeout(playerIdx, autoActionFn) {
-      const pl = this.players[playerIdx];
-      if (!pl || !pl.isHuman) return;
-      pl.consecutiveTimeouts++;
-      if (pl.consecutiveTimeouts >= 2) {
-        pl.isHuman = false;
-        pl.aiReplaced = true;
-        this.log(`⏱ ${pl.name} timed out twice in a row — seat handed over to Bayesian AI.`, 'C');
-        this.speak(playerIdx, `AFK takeover — AI now controls ${pl.name}.`);
-      } else {
-        this.log(`⏱ ${pl.name} timed out (1/2) — auto-acting. One more consecutive timeout hands the seat to AI.`, 'sys');
-      }
-      UI.updateHUD();
-      autoActionFn();
+    recordHumanActed(seatIdx) {
+      if (this.players[seatIdx]) this.players[seatIdx].consecutiveTimeouts = 0;
     },
 
     later(fn, ms) {
       const delay = this.fast ? Math.max(150, Math.floor(ms * 0.46)) : ms;
-      const run = () => {
-        if (this.paused) { this.pendingStep = fn; return; }
-        fn();
-      };
-      this.timers.push(setTimeout(run, delay));
+      this.timers.push(setTimeout(() => { if (this.paused) { this.pendingStep = fn; return; } fn(); }, delay));
     },
 
     togglePause() {
+      if (NET.active && !NET.isHost) return;
       this.paused = !this.paused;
       const btn = document.getElementById('btn-pause');
       btn.textContent = this.paused ? 'Resume' : 'Pause';
       btn.classList.toggle('active', this.paused);
-      if (!this.paused && this.pendingStep) {
-        const fn = this.pendingStep;
-        this.pendingStep = null;
-        fn();
-      }
+      if (!this.paused && this.pendingStep) { const fn = this.pendingStep; this.pendingStep = null; fn(); }
     },
 
     buildDeck() {
@@ -1768,35 +1676,27 @@
       }
     },
 
-    startMatch() {
+    // Starts either Singleplayer, Spectate Bots, or Host-Authoritative Online Multiplayer
+    startMatch(onlinePeers = null) {
       this.clearTimers();
       this.paused = false;
       document.getElementById('btn-pause').textContent = 'Pause';
       document.getElementById('btn-pause').classList.remove('active');
 
+      const isOnline = Array.isArray(onlinePeers) && onlinePeers.length > 0;
       const name = document.getElementById('inp-name').value.trim() || 'Comrade You';
-      const count = SETUP.count;
-      this.mode = SETUP.mode;
-      this.fast = SETUP.speed === 'fast';
-      // Enforce turn timer in Multiplayer; allow user selection in Singleplayer
-      this.turnSeconds = this.mode === 'watch' ? 0 : (this.mode === 'multi' ? Math.max(25, SETUP.timer || 40) : SETUP.timer);
+      const count = isOnline ? Math.max(NET.lobbyCount, onlinePeers.length) : SETUP.count;
+
+      this.mode = isOnline ? 'multi' : SETUP.mode;
+      this.fast = !isOnline && SETUP.speed === 'fast';
+      this.turnSeconds = this.mode === 'watch' ? 0 : (isOnline ? NET.lobbyTimer : SETUP.timer);
       this.phaseLocked = false;
-      this.round = 1;
-      this.white = 0;
-      this.comm = 0;
-      this.tracker = 0;
-      this.deck = this.buildDeck();
-      this.discard = [];
-      this.lastSec = null;
-      this.lastPrem = null;
-      this.specialReturnSec = null;
-      this.prem = null;
-      this.winner = null;
-      this.marks = {};
-      this.logs = [];
-      this.speeches = {};
-      this.speakingSeat = -1;
-      this.highlightedDossier = -1;
+      this.round = 1; this.white = 0; this.comm = 0; this.tracker = 0;
+      this.deck = this.buildDeck(); this.discard = [];
+      this.deckCount = this.deck.length; this.discardCount = 0;
+      this.lastSec = null; this.lastPrem = null; this.specialReturnSec = null; this.prem = null;
+      this.winner = null; this.marks = {}; this.logs = []; this.speeches = {}; this.speakingSeat = -1;
+      this.pendingHumanVotes = {}; this.pendingPeek = null; this.pendingInvTarget = null; this.pendingInvTrueParty = null;
 
       const rc = ROLE_COUNTS[count];
       const roles = [];
@@ -1805,7 +1705,7 @@
       roles.push('S');
       shuffle(roles);
 
-      if (this.mode !== 'watch' && SETUP.role !== 'random') {
+      if (!isOnline && this.mode === 'single' && SETUP.role !== 'random') {
         const wantIdx = roles.indexOf(SETUP.role);
         if (wantIdx > 0) [roles[0], roles[wantIdx]] = [roles[wantIdx], roles[0]];
       }
@@ -1813,91 +1713,349 @@
       const bots = shuffle([...BOT_ROSTER]);
       this.players = [];
       for (let i = 0; i < count; i++) {
-        const isHuman = (this.mode !== 'watch' && i === 0);
+        let isHuman = false, pName = bots[i].name, peerId = null;
+        if (isOnline && i < onlinePeers.length) {
+          isHuman = true; pName = onlinePeers[i].name; peerId = onlinePeers[i].id;
+        } else if (!isOnline && this.mode === 'single' && i === 0) {
+          isHuman = true; pName = name; peerId = NET.myId;
+        }
         this.players.push({
-          idx: i,
-          name: isHuman ? name : bots[i].name,
-          isHuman,
-          aiReplaced: false,
-          consecutiveTimeouts: 0,
+          idx: i, name: pName, peerId, isHuman, aiReplaced: false, consecutiveTimeouts: 0,
           skill: isHuman ? 'Human' : bots[i].skill,
           persuadability: isHuman ? 0 : bots[i].persuadability,
-          role: roles[i],
-          party: roles[i] === 'W' ? 'W' : 'C',
-          alive: true,
-          investigated: false,
-          // Concrete Dossier Record (replaces Bayesian odds in Single/Multiplayer)
-          dossier: {
-            govs: [],       // { round, role: 'Sec'|'Prem', partner, enacted, claim, conflict }
-            votesYes: 0,
-            votesNo: 0,
-            szVotesYes: 0,
-            vetoes: 0,
-            investigations: [] // strings
-          }
+          role: roles[i], party: roles[i] === 'W' ? 'W' : 'C',
+          alive: true, investigated: false,
+          dossier: { govs: [], votesYes: 0, votesNo: 0, szVotesYes: 0, vetoes: 0, investigations: [] }
         });
       }
 
+      this.mySeatIdx = this.mode === 'watch' ? 0 : Math.max(0, this.players.findIndex(p => p.peerId === NET.myId));
       this.sec = Math.floor(Math.random() * count);
       BRAIN.init(this.players);
-      SCENE.rebuildMatchProps(count);
+      this.enterMatchUI(count);
+
+      this.log(`Council convened (${count} players · ${isOnline ? 'Room ' + NET.roomCode : this.mode === 'watch' ? 'Spectate Bots' : 'Singleplayer'}). ${this.players[this.sec].name} is first Secretary.`, 'sys');
+      this.startNomination();
+    },
+
+    enterMatchUI(count) {
+      SCENE.rebuildMatchProps(count, this.mySeatIdx);
       SCENE.hideBallots();
       SCENE.setCameraPreset('seat');
 
-      savePref('name', name);
-      savePref('count', count);
-
-      // Show HUD & hide AI Brain tab unless Spectate Bots!
       document.getElementById('setup-modal').classList.add('hidden');
       document.getElementById('gameover-modal').classList.add('hidden');
       document.getElementById('top-bar').classList.remove('hidden');
       document.getElementById('action-dock').classList.remove('hidden');
       document.getElementById('side-drawer').classList.remove('hidden');
 
+      const roomChip = document.getElementById('hud-room-code');
+      if (NET.active && NET.roomCode) {
+        roomChip.textContent = 'ROOM: ' + NET.roomCode;
+        roomChip.classList.remove('hidden');
+      } else {
+        roomChip.classList.add('hidden');
+      }
+
       const showBrain = this.mode === 'watch';
       document.getElementById('tab-brain').classList.toggle('hidden', !showBrain);
+      document.getElementById('btn-pause').classList.toggle('hidden', NET.active && !NET.isHost);
       UI.switchDrawerTab(showBrain ? 'brain' : 'dossiers');
-
-      this.log(`Council convened (${count} players · ${this.mode === 'watch' ? 'Spectate Bots' : this.mode === 'multi' ? 'Multiplayer Table' : 'Singleplayer'}). ${this.players[this.sec].name} holds the first Secretary plaque.`, 'sys');
       UI.renderRolePopover();
       if (this.mode !== 'watch') {
         document.getElementById('role-popover').classList.remove('hidden');
-        this.later(() => document.getElementById('role-popover').classList.add('hidden'), 5500);
+        setTimeout(() => document.getElementById('role-popover').classList.add('hidden'), 5500);
       }
-      this.startNomination();
+    },
+
+    /* ---------------- HOST -> CLIENTS STATE SYNC ---------------- */
+    broadcastState() {
+      if (!NET.active || !NET.isHost) return;
+      // Build per-peer secret bundle so each client ONLY reads their own private cards/role
+      const secretsByPeer = {};
+      this.players.forEach(p => {
+        if (!p.peerId) return;
+        const allies = [];
+        if (p.role === 'C' || (p.role === 'S' && this.players.length <= 6)) {
+          this.players.forEach(o => { if (o.idx !== p.idx && o.party === 'C') allies.push({ idx: o.idx, name: o.name, role: o.role }); });
+        }
+        secretsByPeer[p.peerId] = {
+          seat: p.idx,
+          role: p.role,
+          allies,
+          drawn: (this.phase === 'legislative_sec' || this.phase === 'claims') && p.idx === this.sec ? this.drawn : null,
+          passed: (this.phase === 'legislative_prem' || this.phase === 'claims') && p.idx === this.prem ? this.passed : null,
+          peek: this.phase === 'power' && this.activePower === 'peek' && p.idx === this.sec ? this.pendingPeek : null,
+          invTrueParty: this.phase === 'power_inv_declare' && p.idx === this.sec ? this.pendingInvTrueParty : null
+        };
+      });
+
+      const snap = {
+        mode: this.mode, round: this.round, white: this.white, comm: this.comm, tracker: this.tracker,
+        deckCount: this.deck.length, discardCount: this.discard.length,
+        sec: this.sec, prem: this.prem, lastSec: this.lastSec, lastPrem: this.lastPrem,
+        phase: this.phase, enacted: this.enacted, secClaim: this.secClaim, premClaim: this.premClaim,
+        votes: this.phase === 'vote_reveal' ? this.votes : [],
+        votedSeats: Object.keys(this.pendingHumanVotes).map(Number),
+        activePower: this.activePower, pendingInvTarget: this.pendingInvTarget,
+        turnSeconds: this.turnSeconds, turnRemaining: this.turnRemaining,
+        cns: Array.from(BRAIN.cns), feuds: BRAIN.feuds, invDeclared: BRAIN.invDeclared,
+        logs: this.logs.slice(0, 45),
+        winner: this.winner, winReason: this.winReason,
+        players: this.players.map(p => ({
+          idx: p.idx, name: p.name, peerId: p.peerId, isHuman: p.isHuman, aiReplaced: p.aiReplaced,
+          alive: p.alive, investigated: p.investigated, dossier: p.dossier,
+          role: this.winner ? p.role : null // Reveal all roles only at game over
+        })),
+        secretsByPeer
+      };
+      NET.send('state', snap);
+    },
+
+    applyRemoteSnapshot(snap) {
+      const firstInit = this.players.length !== snap.players.length || document.getElementById('top-bar').classList.contains('hidden');
+      const mySec = snap.secretsByPeer ? snap.secretsByPeer[NET.myId] : null;
+      this.mode = 'multi';
+      this.round = snap.round; this.white = snap.white; this.comm = snap.comm; this.tracker = snap.tracker;
+      this.deckCount = snap.deckCount; this.discardCount = snap.discardCount;
+      this.sec = snap.sec; this.prem = snap.prem; this.lastSec = snap.lastSec; this.lastPrem = snap.lastPrem;
+      this.phase = snap.phase; this.enacted = snap.enacted; this.secClaim = snap.secClaim; this.premClaim = snap.premClaim;
+      this.votes = snap.votes || [];
+      this.activePower = snap.activePower; this.pendingInvTarget = snap.pendingInvTarget;
+      this.turnSeconds = snap.turnSeconds; this.turnRemaining = snap.turnRemaining;
+      this.logs = snap.logs || [];
+      this.winner = snap.winner; this.winReason = snap.winReason;
+
+      BRAIN.cns = new Set(snap.cns || []);
+      BRAIN.feuds = snap.feuds || [];
+      BRAIN.invDeclared = snap.invDeclared || {};
+
+      this.players = snap.players.map(p => ({
+        ...p,
+        role: p.role || (mySec && p.idx === mySec.seat ? mySec.role : null),
+        party: p.role ? (p.role === 'W' ? 'W' : 'C') : null
+      }));
+      if (mySec) {
+        this.mySeatIdx = mySec.seat;
+        this.drawn = mySec.drawn || [];
+        this.passed = mySec.passed || [];
+        this.pendingPeek = mySec.peek || null;
+        this.pendingInvTrueParty = mySec.invTrueParty || null;
+        this.myAllies = mySec.allies || [];
+      }
+
+      if (firstInit) this.enterMatchUI(this.players.length);
+
+      SCENE.syncEnactedCards(this.white, this.comm);
+      SCENE.syncTableState();
+      if (this.phase === 'vote_reveal') SCENE.showBallots(this.votes, true);
+      else SCENE.hideBallots();
+
+      this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
+      UI.updateHUD();
+      UI.renderRolePopover();
+
+      if (this.winner) {
+        this.showGameOverModal();
+        return;
+      }
+      this.renderClientActionDock(snap.votedSeats || []);
+    },
+
+    // Client submits action to Host (or runs locally if Host / Singleplayer)
+    submitMyAction(action, payload) {
+      if (this.isAuthoritative()) {
+        this.handleRemoteAction({ peerId: NET.myId, seat: this.mySeatIdx, action, payload });
+      } else {
+        NET.send('action', { peerId: NET.myId, seat: this.mySeatIdx, action, payload });
+      }
+    },
+
+    handleRemoteAction(msg) {
+      if (!this.isAuthoritative()) return;
+      const seat = msg.seat;
+      const pl = this.players[seat];
+      if (!pl || !pl.isHuman) return;
+      this.recordHumanActed(seat);
+
+      if (msg.action === 'nominate' && this.phase === 'nomination' && seat === this.sec && this.isEligiblePremier(msg.payload)) {
+        this.selectPremier(msg.payload);
+      } else if (msg.action === 'vote' && this.phase === 'voting') {
+        this.pendingHumanVotes[seat] = !!msg.payload;
+        this.checkAllHumansVoted();
+      } else if (msg.action === 'persuade' && this.phase === 'voting' && !this.persuadedThisVote) {
+        this.applyPersuasion(seat, msg.payload);
+      } else if (msg.action === 'sec_discard' && this.phase === 'legislative_sec' && seat === this.sec) {
+        this.secretaryDiscard(msg.payload);
+      } else if (msg.action === 'prem_enact' && this.phase === 'legislative_prem' && seat === this.prem) {
+        this.premierEnact(msg.payload);
+      } else if (msg.action === 'req_veto' && this.phase === 'legislative_prem' && seat === this.prem && this.comm >= 5) {
+        this.handleVetoRequest();
+      } else if (msg.action === 'resp_veto' && this.phase === 'veto_confirm' && seat === this.sec) {
+        this.completeVeto(!!msg.payload);
+      } else if (msg.action === 'sec_claim' && this.phase === 'claims_sec' && seat === this.sec) {
+        this.afterSecClaim(msg.payload);
+      } else if (msg.action === 'prem_claim' && this.phase === 'claims_prem' && seat === this.prem) {
+        this.finishAllClaims(this.secClaim, msg.payload);
+      } else if (msg.action === 'peek_done' && this.phase === 'power' && this.activePower === 'peek' && seat === this.sec) {
+        this.log(`${pl.name} peeked at the top 3 policies.`, 'sys');
+        this.advanceSecretary(); this.startNomination();
+      } else if (msg.action === 'power_target' && this.phase === 'power' && seat === this.sec) {
+        this.resolvePower(this.activePower, msg.payload);
+      } else if (msg.action === 'inv_declare' && this.phase === 'power_inv_declare' && seat === this.sec) {
+        this.finishInvestigation(msg.payload);
+      }
+    },
+
+    // Renders the Action Dock for BOTH Host and Non-Host clients from current G state
+    renderClientActionDock(votedSeats = []) {
+      const me = this.players[this.mySeatIdx];
+      const amHumanAlive = me && me.isHuman && me.alive;
+      const secP = this.players[this.sec];
+      const premP = this.prem !== null ? this.players[this.prem] : null;
+
+      if (this.phase === 'nomination') {
+        if (amHumanAlive && this.mySeatIdx === this.sec) {
+          const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
+          UI.showAction('Your Turn — Nominate a Premier', 'Click a glowing seat around the table or pick below.',
+            elig.map(p => ({
+              label: p.name + (BRAIN.cns.has(p.idx) ? ' (CNS)' : '') + (BRAIN.inActiveFeud(p.idx) ? ' ⚠' : ''),
+              onClick: () => this.submitMyAction('nominate', p.idx)
+            })),
+            'Eligible seats are glowing gold around the table.'
+          );
+        } else {
+          UI.showAction(`${secP.name} is Nominating…`, `Secretary ${secP.name} is choosing a Premier.`, []);
+        }
+      } else if (this.phase === 'voting') {
+        const alreadyVoted = votedSeats.includes(this.mySeatIdx);
+        if (amHumanAlive && !alreadyVoted) {
+          const stalinWarn = this.comm >= 3
+            ? (BRAIN.cns.has(this.prem) ? ` ✅ ${premP.name} is Confirmed Not Stalin (CNS).` : ` ⚠️ STALIN ZONE: Electing Stalin loses immediately!`)
+            : '';
+          const btns = [
+            { label: 'ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
+            { label: 'НЕТ (NO)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
+          ];
+          if (!this.persuadedThisVote) {
+            btns.push(
+              { label: 'Persuade: Support', onClick: () => this.submitMyAction('persuade', 1) },
+              { label: 'Persuade: Block', onClick: () => this.submitMyAction('persuade', -1) }
+            );
+          }
+          UI.showAction(`Vote: ${secP.name} (Sec) & ${premP.name} (Prem)`, `Cast your ballot for this government.${stalinWarn}`, btns);
+        } else {
+          UI.showAction('Council Voting', alreadyVoted ? 'Ballot submitted. Waiting for remaining players…' : `Ballots being cast for ${secP.name} & ${premP?.name}.`, []);
+        }
+      } else if (this.phase === 'legislative_sec') {
+        if (amHumanAlive && this.mySeatIdx === this.sec && this.drawn.length) {
+          UI.showAction('Legislative Session — Secretary', 'You drew 3 policies. Click 1 policy to DISCARD (2 pass to Premier).',
+            this.drawn.map((card, i) => ({ cardType: card, label: card === 'W' ? 'Discard ★' : 'Discard ☭', onClick: () => this.submitMyAction('sec_discard', i) }))
+          );
+        } else {
+          UI.showAction('Legislative Session', `Secretary ${secP.name} is reviewing 3 policies in secret…`, []);
+        }
+      } else if (this.phase === 'legislative_prem') {
+        if (amHumanAlive && this.mySeatIdx === this.prem && this.passed.length) {
+          const btns = this.passed.map((card, i) => ({ cardType: card, label: card === 'W' ? 'Enact ★' : 'Enact ☭', onClick: () => this.submitMyAction('prem_enact', i) }));
+          if (this.comm >= 5) btns.push({ label: 'Request Veto', cls: 'danger', onClick: () => this.submitMyAction('req_veto', true) });
+          UI.showAction('Legislative Session — Premier', `Secretary ${secP.name} passed you 2 policies. Choose 1 to ENACT.`, btns);
+        } else {
+          UI.showAction('Legislative Session', `Premier ${premP?.name} is choosing a policy to enact…`, []);
+        }
+      } else if (this.phase === 'veto_confirm') {
+        if (amHumanAlive && this.mySeatIdx === this.sec) {
+          UI.showAction('Veto Requested!', `Premier ${premP?.name} wants to veto this agenda.`, [
+            { label: 'Accept Veto', cls: 'yes', onClick: () => this.submitMyAction('resp_veto', true) },
+            { label: 'Reject Veto', cls: 'danger', onClick: () => this.submitMyAction('resp_veto', false) }
+          ]);
+        } else {
+          UI.showAction('Veto Requested', `Waiting for Secretary ${secP.name} to accept or reject veto…`, []);
+        }
+      } else if (this.phase === 'claims_sec') {
+        if (amHumanAlive && this.mySeatIdx === this.sec && this.drawn.length) {
+          const trueW = this.drawn.filter(c => c === 'W').length;
+          const trueLabel = `${3 - trueW}C${trueW ? trueW + 'W' : ''}`;
+          const opts = ['3C', '2C1W', '1C2W', '3W'].filter(cl => !(this.enacted === 'W' && cl === '3C') && !(this.enacted === 'C' && cl === '3W'));
+          UI.showAction('Secretary Debrief — Declare Your Draw', `Your true draw was ${trueLabel}. Choose what to announce:`,
+            opts.map(cl => ({ label: cl + (cl === trueLabel ? ' (Truth)' : ' (Bluff)'), cls: cl === trueLabel ? 'primary' : '', onClick: () => this.submitMyAction('sec_claim', cl) }))
+          );
+        } else {
+          UI.showAction('Policy Debrief', `Waiting for Secretary ${secP.name} to announce their draw…`, []);
+        }
+      } else if (this.phase === 'claims_prem') {
+        if (amHumanAlive && this.mySeatIdx === this.prem && this.passed.length) {
+          const trueW = this.passed.filter(c => c === 'W').length;
+          const trueLabel = trueW === 2 ? '2W' : trueW === 1 ? '1W1C' : '2C';
+          const opts = this.enacted === 'W' ? ['1W1C', '2W'] : ['2C', '1W1C'];
+          UI.showAction('Premier Debrief — Declare What You Received', `${secP.name} claimed ${this.secClaim}. You received ${trueLabel}:`,
+            opts.map(cl => ({ label: cl + (cl === trueLabel ? ' (Truth)' : ' (Bluff)'), cls: cl === trueLabel ? 'primary' : '', onClick: () => this.submitMyAction('prem_claim', cl) }))
+          );
+        } else {
+          UI.showAction('Policy Debrief', `Waiting for Premier ${premP?.name} to respond to ${secP.name}'s claim…`, []);
+        }
+      } else if (this.phase === 'power') {
+        if (this.activePower === 'peek') {
+          if (amHumanAlive && this.mySeatIdx === this.sec && this.pendingPeek) {
+            const cardsHtml = `<div class="peek-strip">${this.pendingPeek.map(c => `<div class="peek-card ${c}">${c === 'W' ? '★ WHITE' : '☭ COMM'}</div>`).join('')}</div>`;
+            UI.showAction('Executive Power: Policy Peek', 'Next 3 cards on top of the deck:' + cardsHtml,
+              [{ label: 'Acknowledge & Continue', cls: 'primary', onClick: () => this.submitMyAction('peek_done', true) }], '', true);
+          } else {
+            UI.showAction('Executive Power: Policy Peek', `Secretary ${secP.name} is peeking at the top 3 cards…`, []);
+          }
+        } else {
+          const targets = this.players.filter(p => p.alive && p.idx !== this.sec && (this.activePower !== 'investigate' || !p.investigated));
+          const titleMap = { investigate: 'Investigate Loyalty', special: 'Special Election', execution: 'Execution' };
+          if (amHumanAlive && this.mySeatIdx === this.sec) {
+            UI.showAction(`Executive Power: ${titleMap[this.activePower]}`, `Click a glowing seat or pick below:`,
+              targets.map(t => ({ label: t.name + (BRAIN.inActiveFeud(t.idx) ? ' ⚠' : ''), cls: this.activePower === 'execution' ? 'danger' : '', onClick: () => this.submitMyAction('power_target', t.idx) }))
+            );
+          } else {
+            UI.showAction(`Executive Power: ${titleMap[this.activePower]}`, `Secretary ${secP.name} is selecting a target…`, []);
+          }
+        }
+      } else if (this.phase === 'power_inv_declare') {
+        const tgt = this.players[this.pendingInvTarget];
+        if (amHumanAlive && this.mySeatIdx === this.sec && this.pendingInvTrueParty) {
+          const tp = this.pendingInvTrueParty;
+          UI.showAction(`Secret Dossier: ${tgt?.name}`, `Confirmed party: ${tp === 'W' ? '★ WHITE' : '☭ COMMUNIST'}. Announce to table:`, [
+            { label: 'Declare ★ WHITE' + (tp === 'W' ? ' (Truth)' : ' (Bluff)'), cls: tp === 'W' ? 'primary' : '', onClick: () => this.submitMyAction('inv_declare', 'W') },
+            { label: 'Declare ☭ COMMUNIST' + (tp === 'C' ? ' (Truth)' : ' (Bluff)'), cls: tp === 'C' ? 'danger' : '', onClick: () => this.submitMyAction('inv_declare', 'C') }
+          ]);
+        } else {
+          UI.showAction('Investigation in Progress', `Secretary ${secP.name} is reading ${tgt?.name}'s party file…`, []);
+        }
+      }
     },
 
     alivePlayers() { return this.players.filter(p => p.alive); },
 
     isEligiblePremier(idx) {
-      if (!this.players[idx].alive) return false;
-      if (idx === this.sec) return false;
-      if (idx === this.lastPrem) return false;
+      if (!this.players[idx]?.alive) return false;
+      if (idx === this.sec || idx === this.lastPrem) return false;
       if (this.alivePlayers().length > 5 && idx === this.lastSec) return false;
       return true;
     },
 
     speak(idx, text) {
+      this.showRemoteSpeech(idx, text);
+      if (NET.active && NET.isHost) NET.send('speech', { seat: idx, text });
+    },
+
+    showRemoteSpeech(idx, text) {
       this.speakingSeat = idx;
       const dur = this.fast ? 1700 : 3200;
       this.speeches[idx] = { text, until: performance.now() + dur };
       AUDIO.playSeatVoice(idx, idx + 1);
       UI.renderSeatTags();
-      setTimeout(() => {
-        if (this.speakingSeat === idx) this.speakingSeat = -1;
-        UI.renderSeatTags();
-      }, dur + 80);
+      setTimeout(() => { if (this.speakingSeat === idx) this.speakingSeat = -1; UI.renderSeatTags(); }, dur + 80);
     },
 
-    log(msg, cls = 'sys') {
-      this.logs.unshift({ msg, cls, round: this.round });
-      UI.renderDrawer();
-    },
+    log(msg, cls = 'sys') { this.logs.unshift({ msg, cls, round: this.round }); UI.renderDrawer(); },
 
     advanceSecretary() {
       if (this.specialReturnSec !== null) {
-        let next = this.specialReturnSec;
-        this.specialReturnSec = null;
+        let next = this.specialReturnSec; this.specialReturnSec = null;
         while (!this.players[next].alive) next = (next + 1) % this.players.length;
         this.sec = next;
       } else {
@@ -1905,45 +2063,22 @@
         while (!this.players[next].alive) next = (next + 1) % this.players.length;
         this.sec = next;
       }
-      this.prem = null;
-      this.round++;
+      this.prem = null; this.round++;
     },
 
     startNomination() {
-      if (this.winner) return;
-      this.phase = 'nomination';
-      this.phaseLocked = false;
-      this.prem = null;
-      this.votes = [];
-      this.persuasionBias = 0;
-      this.persuadedThisVote = false;
-      SCENE.hideBallots();
-      SCENE.syncTableState();
-      AUDIO.playFoley('gavel');
-      UI.updateHUD();
+      if (this.winner || !this.isAuthoritative()) return;
+      this.phase = 'nomination'; this.phaseLocked = false;
+      this.prem = null; this.votes = []; this.pendingHumanVotes = {};
+      this.persuasionBias = 0; this.persuadedThisVote = false;
+      this.deckCount = this.deck.length; this.discardCount = this.discard.length;
+      SCENE.hideBallots(); SCENE.syncTableState(); AUDIO.playFoley('gavel');
+      UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
 
       const secP = this.players[this.sec];
       if (secP.isHuman) {
-        const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
-        UI.showAction(
-          'Your Turn — Nominate a Premier',
-          'You are Secretary. Click a glowing seat around the table or pick below.',
-          elig.map(p => ({
-            label: p.name + (BRAIN.cns.has(p.idx) ? ' (CNS)' : '') + (BRAIN.inActiveFeud(p.idx) ? ' ⚠' : ''),
-            onClick: () => { this.recordHumanActed(this.sec); this.selectPremier(p.idx); }
-          })),
-          'Eligible seats are glowing gold around the table.'
-        );
-        this.startTurnTimer(this.sec, () => {
-          const fallback = this.botChoosePremier(this.sec);
-          this.selectPremier(fallback);
-        });
+        this.startTurnTimer(this.sec, () => this.selectPremier(this.botChoosePremier(this.sec)));
       } else {
-        UI.showAction(
-          `${secP.name} is Nominating…`,
-          `Secretary ${secP.name} is choosing a Premier.`,
-          []
-        );
         this.later(() => {
           const pick = this.botChoosePremier(this.sec);
           this.speak(this.sec, `I nominate ${this.players[pick].name} for Premier.`);
@@ -1954,11 +2089,9 @@
 
     selectPremier(premIdx) {
       if (this.phase !== 'nomination' || this.phaseLocked) return;
-      this.phaseLocked = true;
-      this.prem = premIdx;
-      this.phase = 'voting';
-      SCENE.syncTableState();
-      UI.updateHUD();
+      this.phaseLocked = true; this.stopTurnTimer();
+      this.prem = premIdx; this.phase = 'voting'; this.pendingHumanVotes = {};
+      SCENE.syncTableState(); UI.updateHUD();
       this.log(`Secretary ${this.players[this.sec].name} nominated ${this.players[premIdx].name} as Premier.`, 'sys');
 
       const commenters = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec && p.idx !== this.prem)).slice(0, 2);
@@ -1967,130 +2100,85 @@
           if (this.phase !== 'voting') return;
           const willYes = this.botChooseVote(b.idx, this.sec, this.prem);
           this.speak(b.idx, this.botVoteReason(b.idx, this.sec, this.prem, willYes));
-        }, 260 + k * 500);
+        }, 260 + k * 480);
       });
 
       this.later(() => {
         this.phaseLocked = false;
-        const human = this.players.find(p => p.isHuman && p.alive);
-        if (human) {
-          this.renderHumanVoteDock();
-          this.startTurnTimer(human.idx, () => this.resolveVotes(false));
+        const aliveHumans = this.players.filter(p => p.isHuman && p.alive).map(p => p.idx);
+        this.renderClientActionDock([]);
+        this.broadcastState();
+        if (aliveHumans.length > 0) {
+          this.startTurnTimer(aliveHumans, () => this.resolveVotes());
         } else {
-          UI.showAction('Council Voting', `Ballots being cast for ${this.players[this.sec].name} & ${this.players[premIdx].name}.`, []);
-          this.later(() => this.resolveVotes(null), 900);
+          this.later(() => this.resolveVotes(), 850);
         }
       }, 420);
     },
 
-    renderHumanVoteDock() {
-      const premP = this.players[this.prem];
-      const secP = this.players[this.sec];
-      const human = this.players.find(p => p.isHuman && p.alive);
-      const stalinWarn = this.comm >= 3
-        ? (BRAIN.cns.has(this.prem)
-            ? ` ✅ ${premP.name} is Confirmed Not Stalin (CNS).`
-            : ` ⚠️ STALIN ZONE: Electing Stalin loses immediately!`)
-        : '';
-      const btns = [
-        { label: 'ДА (YES)', cls: 'yes', onClick: () => { if (human) this.recordHumanActed(human.idx); this.resolveVotes(true); } },
-        { label: 'НЕТ (NO)', cls: 'danger', onClick: () => { if (human) this.recordHumanActed(human.idx); this.resolveVotes(false); } }
-      ];
-      if (!this.persuadedThisVote) {
-        btns.push(
-          { label: 'Persuade: Support', onClick: () => this.humanPersuade(1) },
-          { label: 'Persuade: Block', onClick: () => this.humanPersuade(-1) }
-        );
-      }
-      UI.showAction(
-        `Vote: ${secP.name} (Sec) & ${premP.name} (Prem)`,
-        `Cast your ballot for this government.${stalinWarn}`,
-        btns,
-        this.persuadedThisVote
-          ? 'Your argument has been heard—now cast your ballot.'
-          : 'Click any seat to review their Dossier before voting.'
-      );
-    },
-
-    humanPersuade(dir) {
-      if (this.persuadedThisVote) return;
+    applyPersuasion(seatIdx, dir) {
       this.persuadedThisVote = true;
       const pubV = BRAIN.view(-1);
-      const cred = Math.max(0.2, 1.05 - pubV[0].pE);
+      const cred = Math.max(0.2, 1.05 - pubV[seatIdx].pE);
       this.persuasionBias = dir * 0.24 * cred;
       const msg = dir > 0
         ? `Let's vote ДА — ${this.players[this.prem].name} is a solid pick.`
         : `Vote НЕТ! I don't trust ${this.players[this.sec].name} & ${this.players[this.prem].name}.`;
-      this.speak(0, msg);
-      this.log(`You addressed the council: "${msg}"`, 'sys');
-      this.renderHumanVoteDock();
+      this.speak(seatIdx, msg);
+      this.log(`${this.players[seatIdx].name} addressed the council: "${msg}"`, 'sys');
+      this.renderClientActionDock(Object.keys(this.pendingHumanVotes).map(Number));
+      this.broadcastState();
     },
 
-    resolveVotes(humanVote) {
+    checkAllHumansVoted() {
+      const aliveHumans = this.players.filter(p => p.isHuman && p.alive).map(p => p.idx);
+      const allDone = aliveHumans.every(s => this.pendingHumanVotes[s] !== undefined);
+      this.renderClientActionDock(Object.keys(this.pendingHumanVotes).map(Number));
+      this.broadcastState();
+      if (allDone) this.resolveVotes();
+    },
+
+    resolveVotes() {
       if (this.phase !== 'voting' || this.phaseLocked) return;
-      this.phaseLocked = true;
-      this.stopTurnTimer();
+      this.phaseLocked = true; this.stopTurnTimer();
       this.phase = 'vote_reveal';
       this.votes = this.players.map(p => {
         if (!p.alive) return undefined;
-        if (p.isHuman) return humanVote;
+        if (p.isHuman) return this.pendingHumanVotes[p.idx] !== undefined ? this.pendingHumanVotes[p.idx] : false;
         return this.botChooseVote(p.idx, this.sec, this.prem);
       });
 
-      // Record votes in each player's Dossier
       const inSZ = this.comm >= 3;
       this.players.forEach(p => {
         if (!p.alive || this.votes[p.idx] === undefined) return;
-        if (this.votes[p.idx]) {
-          p.dossier.votesYes++;
-          if (inSZ) p.dossier.szVotesYes++;
-        } else {
-          p.dossier.votesNo++;
-        }
+        if (this.votes[p.idx]) { p.dossier.votesYes++; if (inSZ) p.dossier.szVotesYes++; }
+        else p.dossier.votesNo++;
       });
 
-      SCENE.showBallots(this.votes, false);
-      AUDIO.playFoley('cardSlide');
+      SCENE.showBallots(this.votes, false); AUDIO.playFoley('cardSlide');
 
       this.later(() => {
-        SCENE.showBallots(this.votes, true);
-        AUDIO.playFoley('voteFlip');
+        SCENE.showBallots(this.votes, true); AUDIO.playFoley('voteFlip');
         const alive = this.alivePlayers();
-        const ja = alive.filter(p => this.votes[p.idx]).length;
-        const nein = alive.length - ja;
-        const passed = ja > nein;
+        const ja = alive.filter(p => this.votes[p.idx]).length, nein = alive.length - ja, passed = ja > nein;
         BRAIN.observeVotes(this.sec, this.prem, this.votes, inSZ);
         UI.updateHUD();
         this.log(`Vote ${passed ? 'PASSED' : 'FAILED'} (${ja} ДА – ${nein} НЕТ) for ${this.players[this.sec].name} & ${this.players[this.prem].name}.`, passed ? 'W' : 'C');
-
-        UI.showAction(
-          passed ? `Government Elected (${ja}–${nein})` : `Election Failed (${ja}–${nein})`,
-          passed
-            ? `${this.players[this.sec].name} and ${this.players[this.prem].name} enter legislative session.`
-            : `Election tracker advances to ${this.tracker + 1}/3.`,
-          []
-        );
+        UI.showAction(passed ? `Government Elected (${ja}–${nein})` : `Election Failed (${ja}–${nein})`,
+          passed ? `${this.players[this.sec].name} and ${this.players[this.prem].name} enter legislative session.` : `Election tracker advances to ${this.tracker + 1}/3.`, []);
+        this.broadcastState();
 
         this.later(() => {
           this.phaseLocked = false;
           if (passed) {
-            this.tracker = 0;
-            this.lastSec = this.sec;
-            this.lastPrem = this.prem;
+            this.tracker = 0; this.lastSec = this.sec; this.lastPrem = this.prem;
             if (inSZ) {
-              if (this.players[this.prem].role === 'S') {
-                return this.endGame('C', `Stalin (${this.players[this.prem].name}) was elected Premier in the Stalin Zone!`);
-              }
-              if (!BRAIN.cns.has(this.prem)) {
-                BRAIN.observeCNS(this.prem);
-                this.log(`${this.players[this.prem].name} is Confirmed Not Stalin (CNS).`, 'W');
-              }
+              if (this.players[this.prem].role === 'S') return this.endGame('C', `Stalin (${this.players[this.prem].name}) was elected Premier in the Stalin Zone!`);
+              if (!BRAIN.cns.has(this.prem)) { BRAIN.observeCNS(this.prem); this.log(`${this.players[this.prem].name} is Confirmed Not Stalin (CNS).`, 'W'); }
             }
             this.startLegislative();
           } else {
-            this.tracker++;
-            SCENE.syncTableState();
-            UI.updateHUD();
+            this.tracker++; SCENE.syncTableState(); UI.updateHUD();
             if (this.tracker >= 3) this.triggerChaos();
             else { this.advanceSecretary(); this.startNomination(); }
           }
@@ -2099,69 +2187,40 @@
     },
 
     triggerChaos() {
-      this.tracker = 0;
-      this.lastSec = null;
-      this.lastPrem = null;
-      this.ensureDeck();
-      const top = this.deck.pop();
-      this.log(`CHAOS! Top-deck ${top === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'} policy enacted automatically. Term limits cleared.`, top);
+      this.tracker = 0; this.lastSec = null; this.lastPrem = null;
+      this.ensureDeck(); const top = this.deck.pop();
+      this.log(`CHAOS! Top-deck ${top === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'} policy enacted automatically.`, top);
       this.enactPolicy(top, true);
     },
 
     startLegislative() {
-      this.phase = 'legislative_sec';
-      this.phaseLocked = false;
-      this.ensureDeck();
-      this.drawn = [this.deck.pop(), this.deck.pop(), this.deck.pop()];
-      AUDIO.playFoley('cardSlide');
-      SCENE.syncTableState();
-      UI.updateHUD();
+      this.phase = 'legislative_sec'; this.phaseLocked = false;
+      this.ensureDeck(); this.drawn = [this.deck.pop(), this.deck.pop(), this.deck.pop()];
+      this.deckCount = this.deck.length; this.discardCount = this.discard.length;
+      AUDIO.playFoley('cardSlide'); SCENE.syncTableState(); UI.updateHUD();
+      this.renderClientActionDock(); this.broadcastState();
 
-      const secP = this.players[this.sec];
-      if (secP.isHuman) {
-        UI.showAction(
-          'Legislative Session — Secretary',
-          'You drew 3 policies. Click 1 policy to DISCARD (the remaining 2 pass to the Premier).',
-          this.drawn.map((card, i) => ({
-            cardType: card,
-            label: card === 'W' ? 'Discard ★' : 'Discard ☭',
-            onClick: () => { this.recordHumanActed(this.sec); this.secretaryDiscard(i); }
-          }))
-        );
+      if (this.players[this.sec].isHuman) {
         this.startTurnTimer(this.sec, () => this.secretaryDiscard(this.botSecretaryDiscard(this.sec, this.drawn)));
       } else {
-        UI.showAction('Legislative Session', `Secretary ${secP.name} is reviewing 3 policies in secret…`, []);
         this.later(() => this.secretaryDiscard(this.botSecretaryDiscard(this.sec, this.drawn)), 850);
       }
     },
 
     secretaryDiscard(dropIdx) {
       if (this.phase !== 'legislative_sec' || this.phaseLocked) return;
-      this.phaseLocked = true;
-      this.stopTurnTimer();
+      this.phaseLocked = true; this.stopTurnTimer();
       this.discard.push(this.drawn[dropIdx]);
       this.passed = this.drawn.filter((_, i) => i !== dropIdx);
-      this.phase = 'legislative_prem';
-      this.phaseLocked = false;
-      AUDIO.playFoley('cardSlide');
-      SCENE.syncTableState();
-      UI.updateHUD();
+      this.deckCount = this.deck.length; this.discardCount = this.discard.length;
+      this.phase = 'legislative_prem'; this.phaseLocked = false;
+      AUDIO.playFoley('cardSlide'); SCENE.syncTableState(); UI.updateHUD();
+      this.renderClientActionDock(); this.broadcastState();
 
-      const premP = this.players[this.prem];
       const canVeto = this.comm >= 5;
-      if (premP.isHuman) {
-        const btns = this.passed.map((card, i) => ({
-          cardType: card,
-          label: card === 'W' ? 'Enact ★' : 'Enact ☭',
-          onClick: () => { this.recordHumanActed(this.prem); this.premierEnact(i); }
-        }));
-        if (canVeto) {
-          btns.push({ label: 'Request Veto', cls: 'danger', onClick: () => { this.recordHumanActed(this.prem); this.handleVetoRequest(); } });
-        }
-        UI.showAction('Legislative Session — Premier', `Secretary ${this.players[this.sec].name} passed you 2 policies. Choose 1 to ENACT.`, btns);
+      if (this.players[this.prem].isHuman) {
         this.startTurnTimer(this.prem, () => this.premierEnact(this.botPremierPlay(this.prem, this.passed)));
       } else {
-        UI.showAction('Legislative Session', `Premier ${premP.name} is choosing a policy to enact…`, []);
         this.later(() => {
           if (canVeto && this.botWantsVeto(this.prem, this.passed)) this.handleVetoRequest();
           else this.premierEnact(this.botPremierPlay(this.prem, this.passed));
@@ -2170,158 +2229,97 @@
     },
 
     handleVetoRequest() {
-      const secP = this.players[this.sec];
+      this.stopTurnTimer(); this.phase = 'veto_confirm';
       this.speak(this.prem, 'I request a veto on this hand!');
-      if (secP.isHuman) {
-        UI.showAction(
-          'Veto Requested!',
-          `Premier ${this.players[this.prem].name} wants to veto this agenda (both cards discarded, tracker +1).`,
-          [
-            { label: 'Accept Veto', cls: 'yes', onClick: () => { this.recordHumanActed(this.sec); this.completeVeto(true); } },
-            { label: 'Reject Veto', cls: 'danger', onClick: () => { this.recordHumanActed(this.sec); this.completeVeto(false); } }
-          ]
-        );
+      this.renderClientActionDock(); this.broadcastState();
+      if (this.players[this.sec].isHuman) {
         this.startTurnTimer(this.sec, () => this.completeVeto(true));
       } else {
-        this.later(() => this.completeVeto(secP.role === 'W'), 750);
+        this.later(() => this.completeVeto(this.players[this.sec].role === 'W'), 750);
       }
     },
 
     completeVeto(accepted) {
       this.stopTurnTimer();
       if (accepted) {
-        this.discard.push(...this.passed);
-        this.tracker++;
-        this.players[this.sec].dossier.vetoes++;
-        this.players[this.prem].dossier.vetoes++;
+        this.discard.push(...this.passed); this.tracker++;
+        this.players[this.sec].dossier.vetoes++; this.players[this.prem].dossier.vetoes++;
         BRAIN.observeMutualVeto(this.sec, this.prem);
         this.speak(this.sec, 'Agreed — agenda vetoed.');
         this.log(`VETO ACCEPTED by ${this.players[this.sec].name} & ${this.players[this.prem].name}.`, 'W');
-        SCENE.syncTableState();
-        UI.updateHUD();
+        SCENE.syncTableState(); UI.updateHUD(); this.broadcastState();
         if (this.tracker >= 3) return this.triggerChaos();
         this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
       } else {
+        this.phase = 'legislative_prem';
         this.speak(this.sec, 'Veto rejected! Enact a policy.');
         this.log(`Veto rejected by ${this.players[this.sec].name}. Premier must enact.`, 'C');
-        const premP = this.players[this.prem];
-        if (premP.isHuman) {
-          UI.showAction(
-            'Veto Rejected — Enact a Policy',
-            'Choose 1 policy to enact.',
-            this.passed.map((card, i) => ({
-              cardType: card,
-              label: card === 'W' ? 'Enact ★' : 'Enact ☭',
-              onClick: () => { this.recordHumanActed(this.prem); this.premierEnact(i); }
-            }))
-          );
-          this.startTurnTimer(this.prem, () => this.premierEnact(0));
-        } else {
-          this.later(() => this.premierEnact(this.botPremierPlay(this.prem, this.passed)), 600);
-        }
+        this.renderClientActionDock(); this.broadcastState();
+        if (this.players[this.prem].isHuman) this.startTurnTimer(this.prem, () => this.premierEnact(0));
+        else this.later(() => this.premierEnact(this.botPremierPlay(this.prem, this.passed)), 600);
       }
     },
 
     premierEnact(playIdx) {
       if (this.phase !== 'legislative_prem' || this.phaseLocked) return;
-      this.phaseLocked = true;
-      this.stopTurnTimer();
+      this.phaseLocked = true; this.stopTurnTimer();
       const enacted = this.passed[playIdx];
       this.discard.push(this.passed[1 - playIdx]);
+      this.deckCount = this.deck.length; this.discardCount = this.discard.length;
       this.enacted = enacted;
       this.enactPolicy(enacted, false);
     },
 
     enactPolicy(card, isChaos) {
-      if (card === 'W') { SCENE.spawnEnactedCard('W', this.white); this.white++; }
-      else { SCENE.spawnEnactedCard('C', this.comm); this.comm++; }
-      SCENE.syncTableState();
-      UI.updateHUD();
+      if (card === 'W') { SCENE.syncEnactedCards(this.white + 1, this.comm); this.white++; }
+      else { SCENE.syncEnactedCards(this.white, this.comm + 1); this.comm++; }
+      SCENE.syncTableState(); UI.updateHUD(); this.broadcastState();
 
       if (this.white >= 5) return this.later(() => this.endGame('W', 'Five White policies were enacted!'), 900);
       if (this.comm >= 6) return this.later(() => this.endGame('C', 'Six Communist policies were enacted!'), 900);
       if (isChaos) return this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1100);
-
       this.later(() => this.runClaimsPhase(), 900);
     },
 
     runClaimsPhase() {
-      this.phase = 'claims';
-      this.phaseLocked = false;
-      const secP = this.players[this.sec];
-      const premP = this.players[this.prem];
-
-      const finishAllClaims = (sClaim, pClaim) => {
-        this.stopTurnTimer();
-        this.secClaim = sClaim;
-        this.premClaim = pClaim;
-        const conflict = (this.enacted === 'C' && sClaim !== '3C' && pClaim === '2C') ||
-                         (this.enacted === 'W' && sClaim === '3C');
-
-        // Record in Dossiers
-        secP.dossier.govs.push({
-          round: this.round, role: 'Sec', partner: premP.name,
-          enacted: this.enacted, claim: sClaim, conflict
-        });
-        premP.dossier.govs.push({
-          round: this.round, role: 'Prem', partner: secP.name,
-          enacted: this.enacted, claim: pClaim, conflict
-        });
-
-        this.speak(this.prem, conflict ? `Liar! ${secP.name} gave me ${pClaim}!` : `Confirmed, I received ${pClaim}.`);
-        this.log(
-          `Enacted ${this.enacted === 'W' ? '★ WHITE' : '☭ COMMUNIST'} — ${secP.name} claimed ${sClaim}, ${premP.name} claimed ${pClaim}${conflict ? ' [CARD FEUD!]' : ''}.`,
-          this.enacted
-        );
-        BRAIN.observeGovernment(this.sec, this.prem, this.enacted, sClaim, pClaim, conflict);
-        UI.updateHUD();
-        this.later(() => this.checkExecutivePower(), 950);
-      };
-
-      const afterSecClaim = (sClaim) => {
-        this.stopTurnTimer();
-        this.secClaim = sClaim;
-        this.speak(this.sec, `I drew ${sClaim}.`);
-        if (premP.isHuman) {
-          const trueW = this.passed.filter(c => c === 'W').length;
-          const trueLabel = trueW === 2 ? '2W' : trueW === 1 ? '1W1C' : '2C';
-          const opts = this.enacted === 'W' ? ['1W1C', '2W'] : ['2C', '1W1C'];
-          UI.showAction(
-            'Premier Debrief — Declare What You Received',
-            `${secP.name} claimed ${sClaim}. You actually received ${trueLabel}:`,
-            opts.map(cl => ({
-              label: cl + (cl === trueLabel ? ' (Truth)' : ' (Bluff)'),
-              cls: cl === trueLabel ? 'primary' : '',
-              onClick: () => { this.recordHumanActed(this.prem); finishAllClaims(sClaim, cl); }
-            }))
-          );
-          this.startTurnTimer(this.prem, () => finishAllClaims(sClaim, trueLabel));
-        } else {
-          this.later(() => finishAllClaims(sClaim, this.botMakePremClaim(this.prem, this.enacted, this.passed, sClaim)), 680);
-        }
-      };
-
-      if (secP.isHuman) {
-        const trueW = this.drawn.filter(c => c === 'W').length;
-        const trueLabel = `${3 - trueW}C${trueW ? trueW + 'W' : ''}`;
-        const opts = ['3C', '2C1W', '1C2W', '3W'].filter(cl => {
-          if (this.enacted === 'W' && cl === '3C') return false;
-          if (this.enacted === 'C' && cl === '3W') return false;
-          return true;
-        });
-        UI.showAction(
-          'Secretary Debrief — Declare Your Draw',
-          `Your true draw was ${trueLabel}. Choose what to announce:`,
-          opts.map(cl => ({
-            label: cl + (cl === trueLabel ? ' (Truth)' : ' (Bluff)'),
-            cls: cl === trueLabel ? 'primary' : '',
-            onClick: () => { this.recordHumanActed(this.sec); afterSecClaim(cl); }
-          }))
-        );
-        this.startTurnTimer(this.sec, () => afterSecClaim(trueLabel));
+      this.phase = 'claims_sec'; this.phaseLocked = false;
+      this.renderClientActionDock(); this.broadcastState();
+      if (this.players[this.sec].isHuman) {
+        const w = this.drawn.filter(c => c === 'W').length;
+        const truth = `${3 - w}C${w ? w + 'W' : ''}`;
+        this.startTurnTimer(this.sec, () => this.afterSecClaim(truth));
       } else {
-        afterSecClaim(this.botMakeSecClaim(this.sec, this.drawn, this.enacted));
+        this.afterSecClaim(this.botMakeSecClaim(this.sec, this.drawn, this.enacted));
       }
+    },
+
+    afterSecClaim(sClaim) {
+      this.stopTurnTimer(); this.secClaim = sClaim;
+      this.speak(this.sec, `I drew ${sClaim}.`);
+      this.phase = 'claims_prem';
+      this.renderClientActionDock(); this.broadcastState();
+      if (this.players[this.prem].isHuman) {
+        const w = this.passed.filter(c => c === 'W').length;
+        const truth = w === 2 ? '2W' : w === 1 ? '1W1C' : '2C';
+        this.startTurnTimer(this.prem, () => this.finishAllClaims(sClaim, truth));
+      } else {
+        this.later(() => this.finishAllClaims(sClaim, this.botMakePremClaim(this.prem, this.enacted, this.passed)), 680);
+      }
+    },
+
+    finishAllClaims(sClaim, pClaim) {
+      this.stopTurnTimer(); this.secClaim = sClaim; this.premClaim = pClaim;
+      const secP = this.players[this.sec], premP = this.players[this.prem];
+      const conflict = (this.enacted === 'C' && sClaim !== '3C' && pClaim === '2C') || (this.enacted === 'W' && sClaim === '3C');
+
+      secP.dossier.govs.push({ round: this.round, role: 'Sec', partner: premP.name, enacted: this.enacted, claim: sClaim, conflict });
+      premP.dossier.govs.push({ round: this.round, role: 'Prem', partner: secP.name, enacted: this.enacted, claim: pClaim, conflict });
+
+      this.speak(this.prem, conflict ? `Liar! ${secP.name} gave me ${pClaim}!` : `Confirmed, I received ${pClaim}.`);
+      this.log(`Enacted ${this.enacted === 'W' ? '★ WHITE' : '☭ COMMUNIST'} — ${secP.name} claimed ${sClaim}, ${premP.name} claimed ${pClaim}${conflict ? ' [CARD FEUD!]' : ''}.`, this.enacted);
+      BRAIN.observeGovernment(this.sec, this.prem, this.enacted, sClaim, pClaim, conflict);
+      UI.updateHUD(); this.broadcastState();
+      this.later(() => this.checkExecutivePower(), 950);
     },
 
     checkExecutivePower() {
@@ -2329,30 +2327,17 @@
       const pw = getPowerTrack(this.players.length)[this.comm - 1];
       if (!pw || pw === 'win') { this.advanceSecretary(); return this.startNomination(); }
 
-      this.phase = 'power';
-      this.phaseLocked = false;
-      this.activePower = pw;
+      this.phase = 'power'; this.phaseLocked = false; this.activePower = pw;
       const secP = this.players[this.sec];
-      UI.updateHUD();
 
       if (pw === 'peek') {
         this.ensureDeck();
-        const top3 = [this.deck[this.deck.length - 1], this.deck[this.deck.length - 2], this.deck[this.deck.length - 3]];
+        this.pendingPeek = [this.deck[this.deck.length - 1], this.deck[this.deck.length - 2], this.deck[this.deck.length - 3]];
+        UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
         if (secP.isHuman) {
-          const cardsHtml = `<div class="peek-strip">${top3.map(c => `<div class="peek-card ${c}">${c === 'W' ? '★ WHITE' : '☭ COMM'}</div>`).join('')}</div>`;
-          const donePeek = () => {
-            this.log(`${secP.name} peeked at the top 3 policies.`, 'sys');
-            this.advanceSecretary(); this.startNomination();
-          };
-          UI.showAction(
-            'Executive Power: Policy Peek',
-            'Next 3 cards on top of the deck (leftmost draws first):' + cardsHtml,
-            [{ label: 'Acknowledge & Continue', cls: 'primary', onClick: () => { this.recordHumanActed(this.sec); donePeek(); } }],
-            '', true
-          );
-          this.startTurnTimer(this.sec, donePeek);
+          this.startTurnTimer(this.sec, () => { this.log(`${secP.name} peeked at the top 3 policies.`, 'sys'); this.advanceSecretary(); this.startNomination(); });
         } else {
-          const wCount = top3.filter(c => c === 'W').length;
+          const wCount = this.pendingPeek.filter(c => c === 'W').length;
           const claimW = secP.role === 'W' ? wCount : Math.max(0, wCount - 1);
           this.speak(this.sec, `Peeked top 3: ${claimW} White, ${3 - claimW} Communist.`);
           this.log(`${secP.name} used Policy Peek and reported ${claimW}W/${3 - claimW}C.`, 'sys');
@@ -2363,108 +2348,78 @@
 
       const targets = this.players.filter(p => p.alive && p.idx !== this.sec && (pw !== 'investigate' || !p.investigated));
       if (!targets.length) { this.advanceSecretary(); return this.startNomination(); }
+      UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
 
-      const titleMap = {
-        investigate: 'Executive Power: Investigate Loyalty',
-        special: 'Executive Power: Special Election',
-        execution: 'Executive Power: Execution'
-      };
-
-      if (secP.isHuman) {
-        UI.showAction(
-          titleMap[pw],
-          `Click a glowing seat or pick a player below to ${pw}:`,
-          targets.map(t => ({
-            label: t.name + (BRAIN.inActiveFeud(t.idx) ? ' ⚠' : ''),
-            cls: pw === 'execution' ? 'danger' : '',
-            onClick: () => { this.recordHumanActed(this.sec); this.resolvePower(pw, t.idx); }
-          }))
-        );
-        this.startTurnTimer(this.sec, () => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)));
-      } else {
-        UI.showAction(titleMap[pw], `Secretary ${secP.name} is selecting a target…`, []);
-        this.later(() => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)), 950);
-      }
+      if (secP.isHuman) this.startTurnTimer(this.sec, () => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)));
+      else this.later(() => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)), 950);
     },
 
     resolvePower(pw, targetIdx) {
       if (this.phase !== 'power' || this.phaseLocked) return;
-      this.phaseLocked = true;
-      this.stopTurnTimer();
-      const secP = this.players[this.sec];
-      const tgt = this.players[targetIdx];
+      this.phaseLocked = true; this.stopTurnTimer();
+      const secP = this.players[this.sec], tgt = this.players[targetIdx];
 
       if (pw === 'investigate') {
         tgt.investigated = true;
-        const trueParty = tgt.party;
-        const finishInv = (declared) => {
-          this.stopTurnTimer();
-          BRAIN.observeInvestigation(this.sec, targetIdx, declared, trueParty);
-          secP.dossier.investigations.push(`R${this.round}: Checked ${tgt.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
-          tgt.dossier.investigations.push(`R${this.round}: Checked by ${secP.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
-          this.speak(this.sec, `${tgt.name}'s file says: ${declared === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'}!`);
-          this.log(`${secP.name} investigated ${tgt.name} and declared: ${declared === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'}.`, declared);
-          UI.updateHUD();
-          this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
-        };
-
+        this.pendingInvTarget = targetIdx;
+        this.pendingInvTrueParty = tgt.party;
         if (secP.isHuman) {
-          UI.showAction(
-            `Secret Dossier: ${tgt.name}`,
-            `Confirmed party membership: ${trueParty === 'W' ? '★ WHITE' : '☭ COMMUNIST'}. What will you announce?`,
-            [
-              { label: 'Declare ★ WHITE' + (trueParty === 'W' ? ' (Truth)' : ' (Bluff)'), cls: trueParty === 'W' ? 'primary' : '', onClick: () => { this.recordHumanActed(this.sec); finishInv('W'); } },
-              { label: 'Declare ☭ COMMUNIST' + (trueParty === 'C' ? ' (Truth)' : ' (Bluff)'), cls: trueParty === 'C' ? 'danger' : '', onClick: () => { this.recordHumanActed(this.sec); finishInv('C'); } }
-            ]
-          );
-          this.startTurnTimer(this.sec, () => finishInv(trueParty));
+          this.phase = 'power_inv_declare'; this.phaseLocked = false;
+          this.renderClientActionDock(); this.broadcastState();
+          this.startTurnTimer(this.sec, () => this.finishInvestigation(tgt.party));
           return;
         } else {
-          let claimParty = trueParty;
+          let claimParty = tgt.party;
           if (secP.role !== 'W') claimParty = (tgt.party === 'C') ? 'W' : (Math.random() < 0.65 ? 'C' : 'W');
-          finishInv(claimParty);
+          this.finishInvestigation(claimParty);
           return;
         }
       } else if (pw === 'special') {
         this.specialReturnSec = (this.sec + 1) % this.players.length;
-        this.sec = targetIdx;
-        this.prem = null;
-        this.round++;
+        this.sec = targetIdx; this.prem = null; this.round++;
         this.speak(secP.idx, `Special Election! ${tgt.name} takes the Secretary plaque.`);
         this.log(`${secP.name} passed the Special Election to ${tgt.name}.`, 'sys');
+        this.broadcastState();
         this.later(() => this.startNomination(), 950);
         return;
       } else if (pw === 'execution') {
-        tgt.alive = false;
-        AUDIO.playFoley('execute');
-        SCENE.shakeTime = 0.35;
-        SCENE.syncTableState();
+        tgt.alive = false; AUDIO.playFoley('execute'); SCENE.shakeTime = 0.35; SCENE.syncTableState();
         this.speak(this.sec, `Order executed: ${tgt.name} is eliminated!`);
         this.log(`${secP.name} EXECUTED ${tgt.name}!`, 'C');
         if (tgt.role === 'S') return this.later(() => this.endGame('W', `Stalin (${tgt.name}) was executed by ${secP.name}!`), 950);
         BRAIN.observeExecution(targetIdx, false);
+        this.broadcastState();
       }
+      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
+    },
 
+    finishInvestigation(declared) {
+      this.stopTurnTimer();
+      const secP = this.players[this.sec], tgt = this.players[this.pendingInvTarget];
+      BRAIN.observeInvestigation(this.sec, this.pendingInvTarget, declared, this.pendingInvTrueParty);
+      secP.dossier.investigations.push(`R${this.round}: Checked ${tgt.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
+      tgt.dossier.investigations.push(`R${this.round}: Checked by ${secP.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
+      this.speak(this.sec, `${tgt.name}'s file says: ${declared === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'}!`);
+      this.log(`${secP.name} investigated ${tgt.name} and declared: ${declared === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'}.`, declared);
+      UI.updateHUD(); this.broadcastState();
       this.later(() => { this.advanceSecretary(); this.startNomination(); }, 950);
     },
 
     endGame(winner, reason) {
-      this.stopTurnTimer();
-      this.winner = winner;
-      this.winReason = reason;
-      this.phase = 'gameover';
+      this.stopTurnTimer(); this.winner = winner; this.winReason = reason; this.phase = 'gameover';
       AUDIO.playFoley(winner === 'W' ? 'policyW' : 'policyC');
-      UI.updateHUD();
-      document.getElementById('go-title').textContent = winner === 'W' ? '★ WHITES WIN' : '☭ COMMUNISTS WIN';
-      document.getElementById('go-reason').textContent = reason;
-      document.getElementById('go-summary').textContent =
-        `Rounds: ${this.round} · Policies: ★ ${this.white} / ☭ ${this.comm} · Card Feuds: ${BRAIN.feuds.length}`;
+      UI.updateHUD(); this.broadcastState(); this.showGameOverModal();
+    },
+
+    showGameOverModal() {
+      document.getElementById('go-title').textContent = this.winner === 'W' ? '★ WHITES WIN' : '☭ COMMUNISTS WIN';
+      document.getElementById('go-reason').textContent = this.winReason;
+      document.getElementById('go-summary').textContent = `Rounds: ${this.round} · Policies: ★ ${this.white} / ☭ ${this.comm} · Card Feuds: ${BRAIN.feuds.length}`;
       document.getElementById('go-roles').innerHTML = this.players.map(p => {
         const tag = p.role === 'S' ? '👤 STALIN' : p.role === 'C' ? '☭ COMMUNIST' : '★ WHITE';
         const col = p.role === 'W' ? '#8ad6f5' : '#ff9484';
-        const extra = p.aiReplaced ? ' (AI Takeover)' : '';
         return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
-          <span>${p.name}${p.alive ? '' : ' (Executed)'}${extra}</span>
+          <span>${p.name}${p.alive ? '' : ' (Executed)'}${p.aiReplaced ? ' (AI Takeover)' : ''}</span>
           <strong style="color:${col};">${tag}</strong>
         </div>`;
       }).join('');
@@ -2473,20 +2428,11 @@
 
     /* ---------------- BAYESIAN BOT AI ---------------- */
     botChoosePremier(secIdx) {
-      const me = this.players[secIdx];
-      const v = BRAIN.view(secIdx);
-      const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
+      const me = this.players[secIdx], v = BRAIN.view(secIdx), elig = this.players.filter(p => this.isEligiblePremier(p.idx));
       if (me.role === 'W') {
         elig.sort((a, b) => {
-          const score = (x) => {
-            let s = v[x.idx].pE + (this.comm >= 3 ? v[x.idx].pS * 2.5 : 0);
-            if (BRAIN.cns.has(x.idx)) s -= 0.45;
-            if (BRAIN.inActiveFeud(x.idx)) s += 0.65;
-            s -= (BRAIN.whitePassed[x.idx] || 0) * 0.14;
-            s -= (BRAIN.vetoClears[x.idx] || 0) * 0.35;
-            return s;
-          };
-          return score(a) - score(b);
+          const s = x => v[x.idx].pE + (this.comm >= 3 ? v[x.idx].pS * 2.5 : 0) - (BRAIN.cns.has(x.idx) ? 0.45 : 0) + (BRAIN.inActiveFeud(x.idx) ? 0.65 : 0) - (BRAIN.whitePassed[x.idx] || 0) * 0.14 - (BRAIN.vetoClears[x.idx] || 0) * 0.35;
+          return s(a) - s(b);
         });
         return elig[0].idx;
       }
@@ -2495,30 +2441,19 @@
         const stalin = elig.find(p => p.role === 'S');
         if (stalin && pubV[stalin.idx].pS < 0.34 && !BRAIN.inActiveFeud(stalin.idx)) return stalin.idx;
       }
-      elig.sort((a, b) => {
-        const sa = pubV[a.idx].pE + (BRAIN.inActiveFeud(a.idx) ? 0.5 : 0) - (a.party === 'C' && this.comm < 3 ? 0.12 : 0);
-        const sb = pubV[b.idx].pE + (BRAIN.inActiveFeud(b.idx) ? 0.5 : 0) - (b.party === 'C' && this.comm < 3 ? 0.12 : 0);
-        return sa - sb;
-      });
+      elig.sort((a, b) => (pubV[a.idx].pE + (BRAIN.inActiveFeud(a.idx) ? 0.5 : 0)) - (pubV[b.idx].pE + (BRAIN.inActiveFeud(b.idx) ? 0.5 : 0)));
       return elig[0].idx;
     },
 
     botChooseVote(bIdx, secIdx, premIdx) {
-      const me = this.players[bIdx];
-      const v = BRAIN.view(bIdx);
-      const inSZ = this.comm >= 3;
+      const me = this.players[bIdx], v = BRAIN.view(bIdx), inSZ = this.comm >= 3;
       const bias = this.persuasionBias * (me.persuadability || 0.5);
-
-      if (this.tracker === 2) {
-        if (inSZ && me.role === 'W' && !BRAIN.cns.has(premIdx) && v[premIdx].pS > 0.38) return false;
-        return true;
-      }
+      if (this.tracker === 2) return !(inSZ && me.role === 'W' && !BRAIN.cns.has(premIdx) && v[premIdx].pS > 0.38);
       if (me.role === 'W') {
         if ((BRAIN.inActiveFeud(secIdx) || BRAIN.inActiveFeud(premIdx)) && this.round > 2) return false;
         if (inSZ) {
           if (BRAIN.cns.has(premIdx)) return (v[secIdx].pE - bias) < 0.56;
-          const ev = BRAIN.positiveEvidence(bIdx, premIdx);
-          return v[premIdx].pS < (0.19 + bias * 0.25) && (ev + bias) > -0.15 && (v[secIdx].pE + v[premIdx].pE) < 0.78;
+          return v[premIdx].pS < (0.19 + bias * 0.25) && (BRAIN.positiveEvidence(bIdx, premIdx) + bias) > -0.15 && (v[secIdx].pE + v[premIdx].pE) < 0.78;
         }
         return (v[secIdx].pE + v[premIdx].pE - bias) < 0.90;
       }
@@ -2531,20 +2466,16 @@
     },
 
     botVoteReason(bIdx, secIdx, premIdx, willYes) {
-      const premName = this.players[premIdx].name;
-      const secName = this.players[secIdx].name;
+      const premName = this.players[premIdx].name, secName = this.players[secIdx].name;
       if (this.tracker === 2 && willYes) return `Tracker is at 2 — voting ДА to avoid Chaos.`;
-      if (BRAIN.inActiveFeud(secIdx) || BRAIN.inActiveFeud(premIdx)) {
-        return willYes ? `Risky, but I'll give this ticket a chance.` : `Unresolved card feud on this ticket — voting НЕТ.`;
-      }
+      if (BRAIN.inActiveFeud(secIdx) || BRAIN.inActiveFeud(premIdx)) return willYes ? `Risky, but I'll test this ticket.` : `Unresolved card feud on this ticket — voting НЕТ.`;
       if (this.comm >= 3 && BRAIN.cns.has(premIdx) && willYes) return `${premName} is CNS. Safe enough for my ДА.`;
       if (this.comm >= 3 && !willYes) return `Stalin Zone — not enough evidence on ${premName}. НЕТ.`;
       return willYes ? `I'm comfortable testing ${secName} & ${premName} — ДА.` : `Too much suspicion on this ticket — voting НЕТ.`;
     },
 
     botSecretaryDiscard(secIdx, drawn) {
-      const me = this.players[secIdx];
-      const wIdx = drawn.indexOf('W'), cIdx = drawn.indexOf('C');
+      const me = this.players[secIdx], wIdx = drawn.indexOf('W'), cIdx = drawn.indexOf('C');
       if (wIdx === -1 || cIdx === -1) return 0;
       if (me.role === 'W') return cIdx;
       if (me.role === 'S' && this.comm < 2 && drawn.filter(x => x === 'W').length === 2 && Math.random() < 0.4) return cIdx;
@@ -2552,8 +2483,7 @@
     },
 
     botPremierPlay(premIdx, passed) {
-      const me = this.players[premIdx];
-      const wIdx = passed.indexOf('W'), cIdx = passed.indexOf('C');
+      const me = this.players[premIdx], wIdx = passed.indexOf('W'), cIdx = passed.indexOf('C');
       if (wIdx === -1 || cIdx === -1) return 0;
       if (me.role === 'W') return wIdx;
       if (me.role === 'S' && this.comm < 3 && this.white < 4 && Math.random() < 0.55) return wIdx;
@@ -2563,26 +2493,21 @@
     botWantsVeto(premIdx, passed) { return this.players[premIdx].role === 'W' && !passed.includes('W'); },
 
     botMakeSecClaim(secIdx, drawn, enacted) {
-      const me = this.players[secIdx];
-      const w = drawn.filter(c => c === 'W').length;
-      const truth = `${3 - w}C${w ? w + 'W' : ''}`;
+      const me = this.players[secIdx], w = drawn.filter(c => c === 'W').length, truth = `${3 - w}C${w ? w + 'W' : ''}`;
       if (me.role === 'W') return truth;
       if (enacted === 'C') return this.players[this.prem].party === 'C' ? '3C' : (Math.random() < 0.8 ? '3C' : '2C1W');
       return truth;
     },
 
     botMakePremClaim(premIdx, enacted, passed) {
-      const me = this.players[premIdx];
-      const w = passed.filter(c => c === 'W').length;
-      const truth = w === 2 ? '2W' : w === 1 ? '1W1C' : '2C';
+      const me = this.players[premIdx], w = passed.filter(c => c === 'W').length, truth = w === 2 ? '2W' : w === 1 ? '1W1C' : '2C';
       if (me.role === 'W') return truth;
       if (enacted === 'C') return '2C';
       return truth;
     },
 
     botChoosePowerTarget(secIdx, pw, targets) {
-      const me = this.players[secIdx];
-      const v = BRAIN.view(secIdx);
+      const me = this.players[secIdx], v = BRAIN.view(secIdx);
       if (pw === 'investigate') {
         targets.sort((a, b) => (Math.abs(v[a.idx].pE - 0.5) - (BRAIN.inActiveFeud(a.idx) ? 0.25 : 0)) - (Math.abs(v[b.idx].pE - 0.5) - (BRAIN.inActiveFeud(b.idx) ? 0.25 : 0)));
         return targets[0].idx;
@@ -2597,17 +2522,13 @@
         return targets[0].idx;
       }
       const whites = targets.filter(t => t.role === 'W');
-      if (whites.length) {
-        const pubV = BRAIN.view(-1);
-        whites.sort((a, b) => pubV[a.idx].pE - pubV[b.idx].pE);
-        return whites[0].idx;
-      }
+      if (whites.length) { const pubV = BRAIN.view(-1); whites.sort((a, b) => pubV[a.idx].pE - pubV[b.idx].pE); return whites[0].idx; }
       return (targets.find(t => t.role !== 'S') || targets[0]).idx;
     }
   };
 
   /* =========================================================================
-     6. HUD, SEAT PROJECTION & PLAYER DOSSIERS CONTROLLER
+     7. HUD, SEAT PROJECTION & PLAYER DOSSIERS
      ========================================================================= */
   const UI = {
     seatEls: [],
@@ -2622,10 +2543,10 @@
     },
 
     updateHUD() {
-      document.getElementById('hud-phase').textContent = `R${G.round} · ${G.phase.replace('_', ' ').toUpperCase()}`;
+      document.getElementById('hud-phase').textContent = `R${G.round} · ${G.phase.replace(/_/g, ' ').toUpperCase()}`;
       document.getElementById('hud-white').textContent = `★ ${G.white}/5`;
       document.getElementById('hud-comm').textContent = `☭ ${G.comm}/6`;
-      document.getElementById('hud-deck').textContent = `Deck ${G.deck.length}`;
+      document.getElementById('hud-deck').textContent = `Deck ${G.deckCount !== undefined ? G.deckCount : G.deck.length}`;
       document.getElementById('hud-tracker').textContent = `Tracker ${G.tracker}/3`;
       document.getElementById('hud-sz').classList.toggle('hidden', G.comm < 3);
       this.renderSeatTags();
@@ -2634,7 +2555,7 @@
 
     renderRolePopover() {
       const box = document.getElementById('role-popover');
-      const me = G.players[0];
+      const me = G.players[G.mySeatIdx];
       if (!me || G.mode === 'watch') {
         box.innerHTML = `<strong style="color:var(--gold-bright);">Spectator Mode</strong><br/>Watching all ${G.players.length} bots play with live Bayesian odds &amp; dossiers.`;
         return;
@@ -2642,17 +2563,16 @@
       const roleTitle = me.role === 'W' ? '★ WHITE COUNCILOR' : me.role === 'S' ? '👤 SNEAKY STALIN' : '☭ COMMUNIST';
       const color = me.role === 'W' ? '#8ad6f5' : '#ff8c7a';
       let teamInfo = 'You do not know anyone else’s role. Pass 5 White policies or execute Stalin.';
+      const allies = NET.active && !NET.isHost
+        ? (G.myAllies || [])
+        : G.players.filter(p => p.idx !== G.mySeatIdx && p.party === 'C').map(p => ({ name: p.name, role: p.role }));
       if (me.role === 'C') {
-        const stalin = G.players.find(p => p.role === 'S');
-        const allies = G.players.filter(p => p.role === 'C' && p.idx !== 0).map(p => p.name);
-        teamInfo = `<strong>Stalin:</strong> ${stalin.name}` + (allies.length ? `<br/><strong>Allies:</strong> ${allies.join(', ')}` : '');
+        const stalin = allies.find(a => a.role === 'S');
+        const others = allies.filter(a => a.role === 'C').map(a => a.name);
+        teamInfo = `<strong>Stalin:</strong> ${stalin ? stalin.name : '?'}` + (others.length ? `<br/><strong>Allies:</strong> ${others.join(', ')}` : '');
       } else if (me.role === 'S') {
-        if (G.players.length <= 6) {
-          const ally = G.players.find(p => p.role === 'C');
-          teamInfo = `Your Communist ally is <strong>${ally.name}</strong>. Stay hidden until 3 Communist policies!`;
-        } else {
-          teamInfo = `In 7–10p games, Communists know you, but you don't know them. Act like a White!`;
-        }
+        if (G.players.length <= 6 && allies.length) teamInfo = `Your Communist ally is <strong>${allies[0].name}</strong>. Stay hidden until 3 Communist policies!`;
+        else teamInfo = `In 7–10p games, Communists know you, but you don't know them. Act like a White!`;
       }
       box.innerHTML = `<div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Secret Dossier</div>
         <div style="font-size:16px;font-weight:800;color:${color};margin:3px 0 6px;">${roleTitle}</div>
@@ -2662,11 +2582,8 @@
     showAction(title, desc, buttons, tip = '', allowHtmlDesc = false) {
       document.getElementById('action-heading').textContent = title;
       const descEl = document.getElementById('action-desc');
-      if (allowHtmlDesc) descEl.innerHTML = desc;
-      else descEl.textContent = desc;
-      document.getElementById('action-tip').textContent =
-        tip || 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
-
+      if (allowHtmlDesc) descEl.innerHTML = desc; else descEl.textContent = desc;
+      document.getElementById('action-tip').textContent = tip || 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
       const ctrl = document.getElementById('action-controls');
       ctrl.innerHTML = '';
       buttons.forEach(b => {
@@ -2675,8 +2592,7 @@
           el.className = `policy-card-btn ${b.cardType}`;
           el.innerHTML = `<span class="icon">${b.cardType === 'W' ? '★' : '☭'}</span><span>${b.label}</span>`;
         } else {
-          el.className = b.cls || '';
-          el.textContent = b.label;
+          el.className = b.cls || ''; el.textContent = b.label;
         }
         el.addEventListener('click', () => { AUDIO.playFoley('click'); b.onClick(); });
         ctrl.appendChild(el);
@@ -2689,119 +2605,98 @@
       if (this.seatEls.length !== G.players.length) {
         wrap.innerHTML = '';
         this.seatEls = G.players.map((p, i) => {
-          const d = document.createElement('div');
-          d.className = 'seat-tag';
+          const d = document.createElement('div'); d.className = 'seat-tag';
           d.addEventListener('click', () => this.onSeatClick(i));
-          wrap.appendChild(d);
-          return d;
+          wrap.appendChild(d); return d;
         });
       }
 
       const now = performance.now();
-      const me = G.players[0];
-      const showAllies = me && G.mode !== 'watch' && (me.role === 'C' || (me.role === 'S' && G.players.length <= 6));
+      const me = G.players[G.mySeatIdx];
+      const amSec = me && me.isHuman && G.mySeatIdx === G.sec;
+      const allyIdxSet = new Set(
+        NET.active && !NET.isHost
+          ? (G.myAllies || []).map(a => a.idx)
+          : (me && G.mode !== 'watch' && (me.role === 'C' || (me.role === 'S' && G.players.length <= 6))
+              ? G.players.filter(o => o.idx !== G.mySeatIdx && o.party === 'C').map(o => o.idx)
+              : [])
+      );
 
       G.players.forEach((p, i) => {
         const el = this.seatEls[i];
         const selectable =
-          (G.phase === 'nomination' && G.players[G.sec].isHuman && G.isEligiblePremier(i)) ||
-          (G.phase === 'power' && G.players[G.sec].isHuman && p.alive && i !== G.sec && (G.activePower !== 'investigate' || !p.investigated));
+          (G.phase === 'nomination' && amSec && G.isEligiblePremier(i)) ||
+          (G.phase === 'power' && amSec && p.alive && i !== G.sec && (G.activePower !== 'investigate' || !p.investigated));
         const feuding = BRAIN.inActiveFeud(i);
 
-        el.className = 'seat-tag' +
-          (!p.alive ? ' dead' : '') +
-          (selectable ? ' selectable' : '') +
-          (G.speakingSeat === i ? ' speaking' : '') +
-          (feuding && p.alive ? ' feud' : '');
+        el.className = 'seat-tag' + (!p.alive ? ' dead' : '') + (selectable ? ' selectable' : '') + (G.speakingSeat === i ? ' speaking' : '') + (feuding && p.alive ? ' feud' : '');
 
         let pills = '';
+        if (i === G.mySeatIdx && G.mode !== 'watch') pills += `<span class="pill you">YOU</span>`;
         if (i === G.sec) pills += `<span class="pill sec">SEC</span>`;
         if (i === G.prem) pills += `<span class="pill prem">PREM</span>`;
         if (p.aiReplaced) pills += `<span class="pill ai-sub">AI</span>`;
         if (BRAIN.cns.has(i)) pills += `<span class="pill cns">CNS</span>`;
         if (!p.alive) pills += `<span class="pill dead">DEAD</span>`;
         if (feuding && p.alive) pills += `<span class="pill feud">FEUD</span>`;
-        if (BRAIN.invDeclared[i]) {
-          const inv = BRAIN.invDeclared[i];
-          pills += `<span class="pill ${inv.party === 'W' ? 'invW' : 'invC'}">INV:${inv.party}</span>`;
-        }
-        if (G.phase === 'vote_reveal' && G.votes[i] !== undefined) {
-          pills += G.votes[i] ? `<span class="pill vote-ja">ДА</span>` : `<span class="pill vote-nein">НЕТ</span>`;
-        }
-        if (showAllies && i !== 0 && p.party === 'C') {
-          pills += `<span class="pill ally">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>`;
-        }
+        if (BRAIN.invDeclared[i]) pills += `<span class="pill ${BRAIN.invDeclared[i].party === 'W' ? 'invW' : 'invC'}">INV:${BRAIN.invDeclared[i].party}</span>`;
+        if (G.phase === 'vote_reveal' && G.votes[i] !== undefined) pills += G.votes[i] ? `<span class="pill vote-ja">ДА</span>` : `<span class="pill vote-nein">НЕТ</span>`;
+        if (allyIdxSet.has(i)) pills += `<span class="pill ally">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>`;
         if (G.marks[i] === 'sus') pills += `<span class="pill sus">SUS</span>`;
         if (G.marks[i] === 'trust') pills += `<span class="pill trust">TRUST</span>`;
 
         const sp = G.speeches[i];
         const bubble = sp && sp.until > now ? `<div class="speech-bubble">${sp.text}</div>` : '';
-
-        el.innerHTML = `${bubble}
-          <div class="seat-name">${p.name}</div>
-          <div class="seat-meta">${pills || `<span>Dossier</span>`}</div>`;
+        el.innerHTML = `${bubble}<div class="seat-name">${p.name}</div><div class="seat-meta">${pills || `<span>Dossier</span>`}</div>`;
       });
     },
 
     onSeatClick(idx) {
       AUDIO.playFoley('click');
-      if (G.phase === 'nomination' && G.players[G.sec].isHuman && G.isEligiblePremier(idx)) {
-        G.recordHumanActed(G.sec);
-        return G.selectPremier(idx);
-      }
-      if (G.phase === 'power' && G.players[G.sec].isHuman && G.players[idx].alive && idx !== G.sec) {
+      const me = G.players[G.mySeatIdx];
+      const amSec = me && me.isHuman && G.mySeatIdx === G.sec;
+      if (G.phase === 'nomination' && amSec && G.isEligiblePremier(idx)) return G.submitMyAction('nominate', idx);
+      if (G.phase === 'power' && amSec && G.players[idx].alive && idx !== G.sec) {
         if (G.activePower === 'investigate' && G.players[idx].investigated) return;
-        if (['investigate', 'special', 'execution'].includes(G.activePower)) {
-          G.recordHumanActed(G.sec);
-          return G.resolvePower(G.activePower, idx);
-        }
+        if (['investigate', 'special', 'execution'].includes(G.activePower)) return G.submitMyAction('power_target', idx);
       }
-      // Open & highlight that player's Dossier!
       G.highlightedDossier = idx;
-      const drawer = document.getElementById('side-drawer');
-      drawer.classList.remove('collapsed');
+      document.getElementById('side-drawer').classList.remove('collapsed');
       document.getElementById('btn-drawer').classList.add('active');
       this.switchDrawerTab('dossiers');
       this.renderDrawer();
-      const targetCard = document.getElementById('dossier-card-' + idx);
-      if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const card = document.getElementById('dossier-card-' + idx);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     },
 
     setMark(idx, kind) {
       G.marks[idx] = G.marks[idx] === kind ? null : kind;
-      this.renderSeatTags();
-      this.renderDrawer();
+      this.renderSeatTags(); this.renderDrawer();
     },
 
     projectSeatLabels() {
       if (!SCENE.seatPositions.length) return;
-      const w = window.innerWidth, h = window.innerHeight;
-      const v = new THREE.Vector3();
+      const w = window.innerWidth, h = window.innerHeight, v = new THREE.Vector3();
       SCENE.seatPositions.forEach((pos, i) => {
-        const el = this.seatEls[i];
-        if (!el) return;
-        v.set(pos.x, 1.62, pos.z);
-        v.project(SCENE.camera);
+        const el = this.seatEls[i]; if (!el) return;
+        v.set(pos.x, 1.62, pos.z); v.project(SCENE.camera);
         if (v.z > 1) { el.style.display = 'none'; return; }
         el.style.display = 'block';
-        const sx = (v.x * 0.5 + 0.5) * w;
-        const sy = (-v.y * 0.5 + 0.5) * h;
-        el.style.left = Math.max(60, Math.min(w - 60, sx)) + 'px';
-        el.style.top = Math.max(76, Math.min(h - 90, sy)) + 'px';
+        el.style.left = Math.max(60, Math.min(w - 60, (v.x * 0.5 + 0.5) * w)) + 'px';
+        el.style.top = Math.max(76, Math.min(h - 90, (-v.y * 0.5 + 0.5) * h)) + 'px';
       });
     },
 
     renderDrawer() {
-      const logEl = document.getElementById('drawer-log');
-      logEl.innerHTML = G.logs.map(l =>
+      document.getElementById('drawer-log').innerHTML = G.logs.map(l =>
         `<div class="log-entry ${l.cls}"><strong style="color:var(--gold);">R${l.round}</strong> ${l.msg}</div>`
       ).join('') || '<div style="color:var(--muted);">No events yet.</div>';
 
-      // Player Dossiers (factual history — zero Bayesian odds!)
       const dosEl = document.getElementById('drawer-dossiers');
       dosEl.innerHTML = G.players.map((p, i) => {
-        const d = p.dossier;
+        const d = p.dossier || { govs: [], votesYes: 0, votesNo: 0, szVotesYes: 0, vetoes: 0, investigations: [] };
         const badges = [];
+        if (i === G.mySeatIdx && G.mode !== 'watch') badges.push('<span class="pill you">YOU</span>');
         if (i === G.sec) badges.push('<span class="pill sec">SEC</span>');
         if (i === G.prem) badges.push('<span class="pill prem">PREM</span>');
         if (BRAIN.cns.has(i)) badges.push('<span class="pill cns">CNS</span>');
@@ -2810,20 +2705,15 @@
         if (!p.alive) badges.push('<span class="pill dead">DEAD</span>');
 
         const govSummary = d.govs.length
-          ? d.govs.map(g =>
-              `R${g.round} ${g.role} w/ ${g.partner}: ${g.enacted === 'W' ? '★' : '☭'} (${g.claim}${g.conflict ? ', ⚠ FEUD' : ''})`
-            ).join('<br/>')
+          ? d.govs.map(g => `R${g.round} ${g.role} w/ ${g.partner}: ${g.enacted === 'W' ? '★' : '☭'} (${g.claim}${g.conflict ? ', ⚠ FEUD' : ''})`).join('<br/>')
           : '<span style="color:var(--muted);">No governments served yet.</span>';
-
-        const invSummary = d.investigations.length
-          ? `<div class="dossier-line"><strong>Checks:</strong> ${d.investigations.join(' · ')}</div>`
-          : '';
+        const invSummary = d.investigations.length ? `<div class="dossier-line"><strong>Checks:</strong> ${d.investigations.join(' · ')}</div>` : '';
         const vetoSummary = d.vetoes ? ` · <strong>Vetoes:</strong> ${d.vetoes}` : '';
 
         return `<div class="dossier-card ${G.highlightedDossier === i ? 'highlight' : ''}" id="dossier-card-${i}">
           <div class="dossier-head">
             <span class="dossier-name">${p.name} ${badges.join(' ')}</span>
-            ${i !== 0 ? `<div class="dossier-actions">
+            ${i !== G.mySeatIdx ? `<div class="dossier-actions">
               <button class="${G.marks[i] === 'sus' ? 'danger' : ''}" data-mark="${i}:sus">SUS</button>
               <button class="${G.marks[i] === 'trust' ? 'yes' : ''}" data-mark="${i}:trust">TRUST</button>
             </div>` : ''}
@@ -2841,44 +2731,40 @@
         });
       });
 
-      // Spectate-Only AI Brain Tab
       if (G.mode === 'watch' && BRAIN.pub) {
-        const brainEl = document.getElementById('drawer-brain');
         const pubV = BRAIN.view(-1);
-        brainEl.innerHTML = `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
+        document.getElementById('drawer-brain').innerHTML = `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">
           Spectator View — Public Posterior across <strong>${BRAIN.hyps.length}</strong> hypotheses:
         </div>` + G.players.map((p, i) => {
-          const pe = Math.round(pubV[i].pE * 100);
-          const ps = Math.round(pubV[i].pS * 100);
-          return `<div class="brain-row">
-            <span style="width:78px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
+          const pe = Math.round(pubV[i].pE * 100), ps = Math.round(pubV[i].pS * 100);
+          return `<div class="brain-row"><span style="width:78px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
             <div class="bar-bg"><div class="bar-fill" style="width:${pe}%"></div></div>
-            <span style="width:74px;text-align:right;font-size:10.5px;color:#e5d6bd;">E:${pe}% S:${ps}%</span>
-          </div>`;
+            <span style="width:74px;text-align:right;font-size:10.5px;color:#e5d6bd;">E:${pe}% S:${ps}%</span></div>`;
         }).join('');
       }
     }
   };
 
   /* =========================================================================
-     7. START SCREEN & CONTROLS WIRING
+     8. START SCREEN, ONLINE LOBBY & CONTROLS WIRING
      ========================================================================= */
-  document.getElementById('inp-name').value = loadPref('name', 'Comrade You');
+  const savedName = loadPref('name', 'Comrade You');
+  document.getElementById('inp-name').value = savedName;
+  document.getElementById('inp-online-name').value = savedName;
 
   function syncSetupUI() {
     document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c.dataset.mode === SETUP.mode));
     document.querySelectorAll('#count-pills .pill-btn').forEach(b => b.classList.toggle('selected', parseInt(b.dataset.count, 10) === SETUP.count));
     document.querySelectorAll('#role-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.role === SETUP.role));
+    document.querySelectorAll('#timer-pills .pill-btn').forEach(b => b.classList.toggle('selected', parseInt(b.dataset.timer, 10) === SETUP.timer));
     document.querySelectorAll('#speed-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.speed === SETUP.speed));
 
-    const isWatch = SETUP.mode === 'watch';
-    const isMulti = SETUP.mode === 'multi';
+    const isMulti = SETUP.mode === 'multi', isWatch = SETUP.mode === 'watch';
+    document.getElementById('panel-local-settings').classList.toggle('hidden', isMulti);
+    document.getElementById('row-local-start').classList.toggle('hidden', isMulti);
+    document.getElementById('panel-multi-entry').classList.toggle('hidden', !isMulti);
     document.getElementById('row-name-timer').classList.toggle('hidden', isWatch);
-    document.getElementById('row-role-pref').classList.toggle('hidden', isWatch || isMulti);
-    document.getElementById('btn-timer-off').classList.toggle('hidden', isMulti);
-    document.getElementById('multi-note').classList.toggle('hidden', !isMulti);
-    if (isMulti && SETUP.timer === 0) SETUP.timer = 40;
-    document.querySelectorAll('#timer-pills .pill-btn').forEach(b => b.classList.toggle('selected', parseInt(b.dataset.timer, 10) === SETUP.timer));
+    document.getElementById('row-role-pref').classList.toggle('hidden', isWatch);
   }
 
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => { SETUP.mode = c.dataset.mode; syncSetupUI(); }));
@@ -2886,31 +2772,75 @@
   document.querySelectorAll('#role-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.role = b.dataset.role; syncSetupUI(); }));
   document.querySelectorAll('#timer-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.timer = parseInt(b.dataset.timer, 10); syncSetupUI(); }));
   document.querySelectorAll('#speed-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.speed = b.dataset.speed; syncSetupUI(); }));
-  syncSetupUI();
 
+  // Online Lobby Host Options
+  document.querySelectorAll('#lobby-count-pills .pill-btn').forEach(b => b.addEventListener('click', () => {
+    NET.lobbyCount = parseInt(b.dataset.lcount, 10);
+    document.querySelectorAll('#lobby-count-pills .pill-btn').forEach(x => x.classList.toggle('selected', parseInt(x.dataset.lcount, 10) === NET.lobbyCount));
+    NET.send('lobby_cfg', { count: NET.lobbyCount, timer: NET.lobbyTimer });
+    NET.renderLobby();
+  }));
+  document.querySelectorAll('#lobby-timer-pills .pill-btn').forEach(b => b.addEventListener('click', () => {
+    NET.lobbyTimer = parseInt(b.dataset.ltimer, 10);
+    document.querySelectorAll('#lobby-timer-pills .pill-btn').forEach(x => x.classList.toggle('selected', parseInt(x.dataset.ltimer, 10) === NET.lobbyTimer));
+    NET.send('lobby_cfg', { count: NET.lobbyCount, timer: NET.lobbyTimer });
+  }));
+
+  document.getElementById('btn-create-room').addEventListener('click', () => {
+    AUDIO.init();
+    NET.connectRoom(NET.genCode(), true);
+  });
+  document.getElementById('btn-join-room').addEventListener('click', () => {
+    AUDIO.init();
+    NET.connectRoom(document.getElementById('inp-room-code').value, false);
+  });
+  document.getElementById('btn-copy-code').addEventListener('click', () => {
+    if (navigator.clipboard && NET.roomCode) {
+      navigator.clipboard.writeText(NET.roomCode).then(() => {
+        document.getElementById('btn-copy-code').textContent = 'Copied!';
+        setTimeout(() => { document.getElementById('btn-copy-code').textContent = 'Copy Code'; }, 1500);
+      }).catch(() => {});
+    }
+  });
+  document.getElementById('hud-room-code').addEventListener('click', () => {
+    if (navigator.clipboard && NET.roomCode) navigator.clipboard.writeText(NET.roomCode).catch(() => {});
+  });
+  document.getElementById('btn-leave-lobby').addEventListener('click', async () => {
+    await NET.disconnect();
+    document.getElementById('view-lobby').classList.add('hidden');
+    document.getElementById('view-entry').classList.remove('hidden');
+  });
+  document.getElementById('btn-lobby-start').addEventListener('click', () => {
+    if (!NET.isHost) return;
+    AUDIO.init(); AUDIO.playFoley('gavel');
+    G.startMatch(NET.peers);
+  });
+
+  syncSetupUI();
   SCENE.init();
 
   document.getElementById('btn-start-match').addEventListener('click', () => {
-    AUDIO.init();
-    AUDIO.playFoley('gavel');
-    G.startMatch();
+    AUDIO.init(); AUDIO.playFoley('gavel');
+    G.startMatch(null);
   });
 
-  const returnToTitle = () => {
+  const returnToTitle = async () => {
     G.clearTimers();
+    await NET.disconnect();
     document.getElementById('gameover-modal').classList.add('hidden');
+    document.getElementById('view-lobby').classList.add('hidden');
+    document.getElementById('view-entry').classList.remove('hidden');
     document.getElementById('setup-modal').classList.remove('hidden');
+    document.getElementById('top-bar').classList.add('hidden');
+    document.getElementById('action-dock').classList.add('hidden');
+    document.getElementById('side-drawer').classList.add('hidden');
   };
   document.getElementById('btn-play-again').addEventListener('click', returnToTitle);
   document.getElementById('btn-new').addEventListener('click', returnToTitle);
-  document.getElementById('btn-inspect-board').addEventListener('click', () => {
-    document.getElementById('gameover-modal').classList.add('hidden');
-  });
+  document.getElementById('btn-inspect-board').addEventListener('click', () => document.getElementById('gameover-modal').classList.add('hidden'));
 
   document.getElementById('btn-pause').addEventListener('click', () => G.togglePause());
-  document.getElementById('btn-role').addEventListener('click', () => {
-    document.getElementById('role-popover').classList.toggle('hidden');
-  });
+  document.getElementById('btn-role').addEventListener('click', () => document.getElementById('role-popover').classList.toggle('hidden'));
   document.getElementById('btn-cam-seat').addEventListener('click', () => SCENE.setCameraPreset('seat'));
   document.getElementById('btn-cam-board').addEventListener('click', () => SCENE.setCameraPreset('board'));
   document.getElementById('btn-cam-room').addEventListener('click', () => SCENE.setCameraPreset('room'));
@@ -2921,7 +2851,6 @@
     e.target.textContent = AUDIO.enabled ? 'Audio: ON' : 'Audio: OFF';
     e.target.classList.toggle('active', AUDIO.enabled);
   });
-
   document.getElementById('btn-drawer').addEventListener('click', e => {
     const d = document.getElementById('side-drawer');
     d.classList.toggle('collapsed');
