@@ -96,16 +96,17 @@
   }
 
   #top-bar {
-    position: fixed; top: 10px; left: 10px; right: 10px; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    position: fixed; top: 8px; left: 10px; right: 10px; z-index: 35;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
     pointer-events: none; flex-wrap: wrap;
   }
   .hud-group {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
     background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 6px 10px; backdrop-filter: blur(8px);
+    border-radius: 11px; padding: 5px 8px; backdrop-filter: blur(8px);
     box-shadow: 0 6px 20px rgba(0,0,0,0.45); pointer-events: auto;
   }
+  #top-bar button { padding: 4px 8px; font-size: 11.5px; }
   .brand { font-weight: 800; letter-spacing: 1px; font-size: 13px; color: var(--gold-bright); text-transform: uppercase; }
   .stat-chip {
     font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
@@ -138,14 +139,14 @@
   .voice-dot.live { background: #5ce695; box-shadow: 0 0 8px #5ce695; }
 
   #turn-timer-hud {
-    position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
-    z-index: 21; pointer-events: none;
-    display: flex; flex-direction: column; align-items: center; gap: 5px;
-    min-width: 220px; padding: 8px 16px 9px;
-    background: rgba(18, 13, 10, 0.9); border: 1.5px solid var(--gold);
-    border-radius: 12px; backdrop-filter: blur(10px);
+    position: fixed; top: var(--hud-top, 64px); left: 50%; transform: translateX(-50%);
+    z-index: 25; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    min-width: 196px; padding: 6px 14px 7px;
+    background: rgba(18, 13, 10, 0.92); border: 1.5px solid var(--gold);
+    border-radius: 11px; backdrop-filter: blur(10px);
     box-shadow: 0 8px 26px rgba(0,0,0,0.58);
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s, top 0.15s ease;
   }
   #turn-timer-hud.warn {
     border-color: #ff6b4a;
@@ -196,7 +197,7 @@
   .peek-card.C { background: #8f1f17; color: #f6e6cf; border-color: #f08a7a; }
 
   #side-drawer {
-    position: fixed; top: 62px; right: 10px; bottom: 14px; width: 312px; z-index: 19;
+    position: fixed; top: var(--hud-top, 64px); right: 10px; bottom: 14px; width: 300px; z-index: 22;
     background: var(--panel); border: 1px solid var(--border);
     border-radius: 12px; display: flex; flex-direction: column;
     backdrop-filter: blur(8px); box-shadow: 0 8px 28px rgba(0,0,0,0.55);
@@ -297,10 +298,16 @@
 
   .hidden { display: none !important; }
   #role-popover {
-    position: fixed; top: 60px; left: 10px; z-index: 30;
-    width: 270px; background: #1d1510; border: 1px solid var(--gold);
-    border-radius: 12px; padding: 12px; box-shadow: 0 12px 34px rgba(0,0,0,0.75);
-    font-size: 12px; line-height: 1.45;
+    position: fixed; top: var(--hud-top, 64px); left: 10px; z-index: 32;
+    width: 252px; background: #1d1510; border: 1px solid var(--gold);
+    border-radius: 12px; padding: 11px 12px; box-shadow: 0 12px 34px rgba(0,0,0,0.75);
+    font-size: 12px; line-height: 1.45; transition: top 0.15s ease;
+  }
+  .role-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .role-pop-close { padding: 1px 7px; font-size: 13px; line-height: 1.2; border-radius: 6px; }
+
+  @media (max-width: 900px) {
+    #role-popover { top: calc(var(--hud-top, 64px) + 64px); }
   }
 
   @media (max-width: 640px) {
@@ -1731,7 +1738,6 @@
       const formatted = `${mins}:${secs}`;
 
       document.getElementById('timer-bar-wrap').classList.remove('hidden');
-      document.getElementById('hud-timer').classList.remove('hidden');
       box.classList.remove('hidden');
       box.classList.toggle('warn', isLow);
 
@@ -1864,6 +1870,13 @@
       document.getElementById('top-bar').classList.remove('hidden');
       document.getElementById('action-dock').classList.remove('hidden');
       document.getElementById('side-drawer').classList.remove('hidden');
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('top-bar');
+        if (bar) {
+          const topPx = Math.max(58, Math.ceil(bar.getBoundingClientRect().bottom + 8));
+          document.documentElement.style.setProperty('--hud-top', topPx + 'px');
+        }
+      });
 
       const roomChip = document.getElementById('hud-room-code');
       if (NET.active && NET.roomCode) {
@@ -1899,8 +1912,8 @@
           seat: p.idx,
           role: p.role,
           allies,
-          drawn: (this.phase === 'legislative_sec' || this.phase === 'claims') && p.idx === this.sec ? this.drawn : null,
-          passed: (this.phase === 'legislative_prem' || this.phase === 'claims') && p.idx === this.prem ? this.passed : null,
+          drawn: (this.phase === 'legislative_sec' || this.phase === 'claims_sec') && p.idx === this.sec ? this.drawn : null,
+          passed: (this.phase === 'legislative_prem' || this.phase === 'claims_prem') && p.idx === this.prem ? this.passed : null,
           peek: this.phase === 'power' && this.activePower === 'peek' && p.idx === this.sec ? this.pendingPeek : null,
           invTrueParty: this.phase === 'power_inv_declare' && p.idx === this.sec ? this.pendingInvTrueParty : null
         };
@@ -2687,9 +2700,14 @@
         if (G.players.length <= 6 && allies.length) teamInfo = `Your Communist ally is <strong>${allies[0].name}</strong>. Stay hidden until 3 Communist policies!`;
         else teamInfo = `In 7–10p games, Communists know you, but you don't know them. Act like a White!`;
       }
-      box.innerHTML = `<div style="font-size:11px;color:var(--muted);text-transform:uppercase;">Secret Dossier</div>
-        <div style="font-size:16px;font-weight:800;color:${color};margin:3px 0 6px;">${roleTitle}</div>
+      box.innerHTML = `<div class="role-pop-head">
+          <span style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Secret Dossier</span>
+          <button type="button" class="role-pop-close" id="btn-close-role" title="Hide">×</button>
+        </div>
+        <div style="font-size:15px;font-weight:800;color:${color};margin:3px 0 6px;">${roleTitle}</div>
         <div>${teamInfo}</div>`;
+      const closeBtn = document.getElementById('btn-close-role');
+      if (closeBtn) closeBtn.addEventListener('click', () => box.classList.add('hidden'));
     },
 
     showAction(title, desc, buttons, tip = '', allowHtmlDesc = false) {
@@ -2943,6 +2961,18 @@
     AUDIO.init(); AUDIO.playFoley('gavel');
     G.startMatch(NET.peers);
   });
+
+  function syncHudOffsets() {
+    const bar = document.getElementById('top-bar');
+    if (!bar || bar.classList.contains('hidden')) return;
+    const rect = bar.getBoundingClientRect();
+    const topPx = Math.max(58, Math.ceil(rect.bottom + 8));
+    document.documentElement.style.setProperty('--hud-top', topPx + 'px');
+  }
+  window.addEventListener('resize', syncHudOffsets);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncHudOffsets).observe(document.getElementById('top-bar'));
+  }
 
   syncSetupUI();
   SCENE.init();
