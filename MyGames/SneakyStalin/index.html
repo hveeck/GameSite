@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D</title>
+<title>Sneaky Stalin 3D — v5.0</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -119,6 +119,10 @@
   .stat-chip.timer { background: rgba(217,180,108,0.18); color: var(--gold-bright); border-color: var(--gold); }
   .stat-chip.timer.warn { background: rgba(201,59,43,0.35); color: #ffb3a7; border-color: #ff6b4a; }
   .stat-chip.code { background: rgba(89,179,120,0.18); color: #9df2ba; border-color: rgba(89,179,120,0.45); cursor: pointer; }
+  .stat-chip.ver { background: rgba(217,180,108,0.15); color: var(--gold-bright); border-color: rgba(217,180,108,0.45); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .ver-badge { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: var(--gold-bright); background: rgba(217,180,108,0.15); border: 1px solid var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 10px; }
+  .step-pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; background: rgba(217,180,108,0.18); color: var(--gold-bright); border: 1px solid rgba(217,180,108,0.45); }
+  #remote-audio-sink { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; pointer-events: none; }
 
   button {
     font-family: inherit; cursor: pointer; border: 1px solid var(--border);
@@ -325,12 +329,13 @@
 
 <div id="canvas-wrap"></div>
 <div id="seat-labels"></div>
-<div id="remote-audio-sink" class="hidden"></div>
+<div id="remote-audio-sink" aria-hidden="true"></div>
 
 <!-- Top HUD -->
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand">☭ Sneaky Stalin</span>
+    <span class="stat-chip ver" id="hud-version">v5.0</span>
     <span class="stat-chip code hidden" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -341,13 +346,13 @@
     <span class="stat-chip timer hidden" id="hud-timer">⏱ 40s</span>
   </div>
   <div class="hud-group">
-    <button id="btn-role" title="Peek at your secret dossier">Secret Role</button>
+    <button id="btn-role" title="Peek at your secret dossier">My Role</button>
     <button id="btn-pause" title="Pause or resume bot turns">Pause</button>
-    <button id="btn-cam-seat" class="active">Seat View</button>
-    <button id="btn-cam-board">Board Close-Up</button>
-    <button id="btn-cam-room">Room Orbit</button>
-    <button id="btn-mic" title="Toggle table voice chat"><span class="voice-dot" id="voice-dot"></span>Voice</button>
-    <button id="btn-sfx" class="active" title="Toggle SFX & table voices">Audio: ON</button>
+    <button id="btn-cam-seat" class="active" title="First-person seat view (click again to recenter)">1st-Person</button>
+    <button id="btn-cam-board" title="Overhead view of policy boards">Board</button>
+    <button id="btn-cam-room" title="Wide room orbit view">Orbit</button>
+    <button id="btn-mic" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
+    <button id="btn-sfx" class="active" title="Toggle SFX & table voices">SFX: ON</button>
     <button id="btn-drawer" class="active">Dossiers</button>
     <button id="btn-new" title="Leave & Return to Title Screen">Menu</button>
   </div>
@@ -395,22 +400,23 @@
   <div class="start-card">
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
-    <div class="start-sub">Social Deduction Behind the Iron Curtain — 3D Tabletop</div>
+    <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
+    <div><span class="ver-badge">v5.0 · 1st-Person POV &amp; Live VC</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
       <div class="mode-grid">
         <div class="mode-card selected" data-mode="single">
-          <h3>☭ Singleplayer</h3>
-          <p>Play at the 3D council table against Bayesian AI with live player dossiers.</p>
+          <h3>☭ Solo vs Bots</h3>
+          <p>Test &amp; play 1st-person against Bayesian AI bots with live dossiers.</p>
         </div>
         <div class="mode-card" data-mode="multi">
           <h3>🌐 Multiplayer</h3>
-          <p>Host a room or join friends with a room code. Live voice &amp; bot fill.</p>
+          <p>Create or join a room with a code. 1st-person POV, live VC &amp; bot fill.</p>
         </div>
         <div class="mode-card" data-mode="watch">
           <h3>👁 Spectate Bots</h3>
-          <p>Watch a full AI table play with live Bayesian odds &amp; dossiers.</p>
+          <p>Watch an all-AI table play with live Bayesian odds &amp; dossiers.</p>
         </div>
       </div>
 
@@ -485,7 +491,7 @@
       </div>
 
       <div id="row-local-start">
-        <button class="primary" id="btn-start-match" style="width:100%;padding:12px;font-size:14px;">Enter Council Chamber</button>
+        <button class="primary" id="btn-start-match" style="width:100%;padding:12px;font-size:14px;">Play vs Bots</button>
       </div>
     </div>
 
@@ -493,10 +499,13 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.0</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
-        <button id="btn-copy-code">Copy Code</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button id="btn-lobby-mic" title="Join live voice chat now"><span class="voice-dot" id="lobby-voice-dot"></span><span id="lobby-mic-label">Join VC</span></button>
+          <button id="btn-copy-code">Copy Code</button>
+        </div>
       </div>
 
       <div class="lobby-status" id="lobby-status">Waiting for players to join…</div>
@@ -829,26 +838,102 @@
       } catch (e) {}
     },
 
-    async toggleMic() {
-      this.init();
+    micMeterInterval: null,
+
+    updateMicUI(errMsg = '') {
       const btn = document.getElementById('btn-mic');
       const dot = document.getElementById('voice-dot');
+      const lbl = document.getElementById('mic-label');
+      const lBtn = document.getElementById('btn-lobby-mic');
+      const lDot = document.getElementById('lobby-voice-dot');
+      const lLbl = document.getElementById('lobby-mic-label');
+      const connCount = Object.values(NET.rtcPeers || {}).filter(pc => pc.connectionState === 'connected' || pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed').length;
+      if (errMsg) {
+        if (btn) btn.classList.remove('active');
+        if (dot) dot.classList.remove('live');
+        if (lbl) lbl.textContent = errMsg;
+        if (lBtn) lBtn.classList.remove('active');
+        if (lDot) lDot.classList.remove('live');
+        if (lLbl) lLbl.textContent = errMsg;
+        return;
+      }
+      if (this.micActive) {
+        if (btn) btn.classList.add('active');
+        if (dot) dot.classList.add('live');
+        if (lbl) lbl.textContent = NET.active ? `VC: ON (${connCount})` : 'Mic: Test';
+        if (lBtn) lBtn.classList.add('active');
+        if (lDot) lDot.classList.add('live');
+        if (lLbl) lLbl.textContent = `VC ON (${connCount})`;
+      } else {
+        if (btn) btn.classList.remove('active');
+        if (dot) dot.classList.remove('live');
+        if (lbl) lbl.textContent = connCount > 0 ? `VC: Listen (${connCount})` : 'VC: Off';
+        if (lBtn) lBtn.classList.remove('active');
+        if (lDot) lDot.classList.remove('live');
+        if (lLbl) lLbl.textContent = 'Join VC';
+      }
+    },
+
+    startMicActivityMonitor(stream) {
+      if (this.micMeterInterval) { clearInterval(this.micMeterInterval); this.micMeterInterval = null; }
+      try {
+        this.init();
+        if (!this.ctx || !stream) return;
+        const src = this.ctx.createMediaStreamSource(stream);
+        const analyser = this.ctx.createAnalyser();
+        analyser.fftSize = 256;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        let wasTalking = false;
+        this.micMeterInterval = setInterval(() => {
+          if (!this.micActive) return;
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const talking = (sum / data.length) > 16;
+          if (talking !== wasTalking) {
+            wasTalking = talking;
+            if (talking) NET.vcTalkingPeers.add(NET.myId);
+            else NET.vcTalkingPeers.delete(NET.myId);
+            if (NET.active) NET.send('vc_talk', { from: NET.myId, talking });
+            UI.renderSeatTags();
+          }
+        }, 160);
+      } catch (e) {}
+    },
+
+    async toggleMic() {
+      this.init();
+      // Unlock any paused remote audio elements on user gesture
+      document.querySelectorAll('#remote-audio-sink audio').forEach(a => a.play().catch(() => {}));
       if (this.micActive) {
         this.micActive = false;
+        if (this.micMeterInterval) { clearInterval(this.micMeterInterval); this.micMeterInterval = null; }
+        NET.vcTalkingPeers.delete(NET.myId);
+        if (NET.active) NET.send('vc_talk', { from: NET.myId, talking: false });
         if (this.micStream) this.micStream.getTracks().forEach(t => t.stop());
         this.micStream = null;
-        NET.stopVoicePeers();
-        btn.classList.remove('active'); dot.classList.remove('live');
+        NET.detachLocalAudioTracks();
+        this.updateMicUI();
+        UI.renderSeatTags();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        this.updateMicUI('No Mic API');
         return;
       }
       try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        }
-      } catch (e) { /* graceful fallback */ }
-      this.micActive = true;
-      btn.classList.add('active'); dot.classList.add('live');
-      if (NET.active && this.micStream) NET.startVoiceMesh(this.micStream);
+        this.micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        this.micActive = true;
+        this.startMicActivityMonitor(this.micStream);
+        this.updateMicUI();
+        if (NET.active) await NET.joinVoiceMesh(this.micStream);
+      } catch (e) {
+        this.micActive = false;
+        this.updateMicUI('Mic Blocked');
+      }
     }
   };
 
@@ -867,6 +952,8 @@
     lobbyCount: 7,
     lobbyTimer: 40,
     rtcPeers: {}, // peerId -> RTCPeerConnection
+    pendingIce: {}, // peerId -> RTCIceCandidateInit[]
+    vcTalkingPeers: new Set(),
 
     ensureClient() {
       if (this.sb) return this.sb;
@@ -953,9 +1040,20 @@
           if (payload) G.showRemoteSpeech(payload.seat, payload.text);
         });
 
-        // WebRTC Voice Signaling
+        // WebRTC Voice Signaling (glare-free polite mesh + live speaking state)
+        ch.on('broadcast', { event: 'rtc_ready' }, ({ payload }) => {
+          if (!payload || payload.from === this.myId) return;
+          // Connect with peer if we have mic on OR want to receive their audio
+          this.connectVoicePeer(payload.from, AUDIO.micStream);
+        });
         ch.on('broadcast', { event: 'rtc_signal' }, ({ payload }) => {
           if (payload && payload.to === this.myId) this.handleRtcSignal(payload);
+        });
+        ch.on('broadcast', { event: 'vc_talk' }, ({ payload }) => {
+          if (!payload || !payload.from) return;
+          if (payload.talking) this.vcTalkingPeers.add(payload.from);
+          else this.vcTalkingPeers.delete(payload.from);
+          UI.renderSeatTags();
         });
 
         ch.subscribe(async (status) => {
@@ -1028,61 +1126,126 @@
     },
 
     /* ---------------- WebRTC Voice Mesh over Supabase Broadcast ---------------- */
-    async startVoiceMesh(stream) {
+    async joinVoiceMesh(stream) {
+      this.send('rtc_ready', { from: this.myId });
       for (const peer of this.peers) {
         if (peer.id === this.myId) continue;
-        await this.createRtcPeer(peer.id, true, stream);
+        await this.connectVoicePeer(peer.id, stream, true);
       }
+      AUDIO.updateMicUI();
     },
 
-    async createRtcPeer(remoteId, isInitiator, stream) {
-      if (this.rtcPeers[remoteId]) return this.rtcPeers[remoteId];
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-      this.rtcPeers[remoteId] = pc;
-      if (stream) stream.getTracks().forEach(t => pc.addTrack(t, stream));
+    detachLocalAudioTracks() {
+      Object.values(this.rtcPeers).forEach(pc => {
+        try {
+          pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'audio') s.replaceTrack(null).catch(() => {}); });
+        } catch (e) {}
+      });
+    },
 
-      pc.onicecandidate = (e) => {
-        if (e.candidate) this.send('rtc_signal', { from: this.myId, to: remoteId, candidate: e.candidate });
-      };
-      pc.ontrack = (e) => {
-        const sink = document.getElementById('remote-audio-sink');
-        let el = document.getElementById('audio-' + remoteId);
-        if (!el) {
-          el = document.createElement('audio');
-          el.id = 'audio-' + remoteId;
-          el.autoplay = true;
-          sink.appendChild(el);
+    async ensureRtcPeer(remoteId, stream) {
+      let pc = this.rtcPeers[remoteId];
+      if (!pc || pc.signalingState === 'closed' || pc.connectionState === 'failed') {
+        if (pc) { try { pc.close(); } catch (e) {} }
+        pc = new RTCPeerConnection({
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+          ]
+        });
+        this.rtcPeers[remoteId] = pc;
+        this.pendingIce[remoteId] = [];
+
+        pc.onicecandidate = (e) => {
+          if (e.candidate) this.send('rtc_signal', { from: this.myId, to: remoteId, candidate: e.candidate });
+        };
+        pc.onconnectionstatechange = () => AUDIO.updateMicUI();
+        pc.oniceconnectionstatechange = () => AUDIO.updateMicUI();
+        pc.ontrack = (e) => {
+          const sink = document.getElementById('remote-audio-sink');
+          let el = document.getElementById('audio-' + remoteId);
+          if (!el) {
+            el = document.createElement('audio');
+            el.id = 'audio-' + remoteId;
+            el.autoplay = true;
+            el.playsInline = true;
+            el.volume = 1.0;
+            sink.appendChild(el);
+          }
+          const remoteStream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+          el.srcObject = remoteStream;
+          el.play().catch(() => {});
+          AUDIO.updateMicUI();
+        };
+      }
+      if (stream) {
+        const audioTrack = stream.getAudioTracks()[0];
+        if (audioTrack) {
+          const existingSender = pc.getSenders().find(s => s.track && s.track.kind === 'audio') || pc.getSenders().find(s => !s.track);
+          if (existingSender) {
+            try { await existingSender.replaceTrack(audioTrack); } catch (e) { pc.addTrack(audioTrack, stream); }
+          } else {
+            pc.addTrack(audioTrack, stream);
+          }
         }
-        el.srcObject = e.streams[0];
-      };
-      if (isInitiator) {
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        this.send('rtc_signal', { from: this.myId, to: remoteId, sdp: pc.localDescription });
       }
       return pc;
     },
 
+    async connectVoicePeer(remoteId, stream, forceOffer = false) {
+      try {
+        const pc = await this.ensureRtcPeer(remoteId, stream);
+        // Deterministic initiator avoids WebRTC offer glare; also renegotiate if we just added a local mic track
+        const shouldOffer = forceOffer || (this.myId < remoteId);
+        if (shouldOffer && pc.signalingState === 'stable') {
+          const offer = await pc.createOffer({ offerToReceiveAudio: true });
+          await pc.setLocalDescription(offer);
+          this.send('rtc_signal', { from: this.myId, to: remoteId, sdp: pc.localDescription });
+        }
+      } catch (e) {}
+    },
+
     async handleRtcSignal(msg) {
       try {
-        const pc = await this.createRtcPeer(msg.from, false, AUDIO.micStream);
+        const pc = await this.ensureRtcPeer(msg.from, AUDIO.micStream);
         if (msg.sdp) {
+          const isOffer = msg.sdp.type === 'offer';
+          const polite = this.myId > msg.from;
+          if (isOffer && pc.signalingState !== 'stable') {
+            if (!polite) return; // impolite peer ignores colliding offer
+            await pc.setLocalDescription({ type: 'rollback' });
+          }
           await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-          if (msg.sdp.type === 'offer') {
+          // Flush any ICE candidates queued before remoteDescription arrived
+          const queued = this.pendingIce[msg.from] || [];
+          this.pendingIce[msg.from] = [];
+          for (const cand of queued) {
+            try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+          }
+          if (isOffer) {
             const ans = await pc.createAnswer();
             await pc.setLocalDescription(ans);
             this.send('rtc_signal', { from: this.myId, to: msg.from, sdp: pc.localDescription });
           }
         } else if (msg.candidate) {
-          await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+          if (pc.remoteDescription && pc.remoteDescription.type) {
+            await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+          } else {
+            if (!this.pendingIce[msg.from]) this.pendingIce[msg.from] = [];
+            this.pendingIce[msg.from].push(msg.candidate);
+          }
         }
-      } catch (e) { /* ignore transient ICE races */ }
+      } catch (e) {}
     },
 
     stopVoicePeers() {
       Object.values(this.rtcPeers).forEach(pc => { try { pc.close(); } catch (e) {} });
       this.rtcPeers = {};
+      this.pendingIce = {};
+      this.vcTalkingPeers.clear();
       document.getElementById('remote-audio-sink').innerHTML = '';
+      AUDIO.updateMicUI();
     }
   };
 
@@ -1097,10 +1260,11 @@
     tex: {}, renderedW: 0, renderedC: 0,
 
     camMode: 'seat',
-    yaw: 0, pitch: 0.34, dist: 8.6,
-    targetYaw: 0, targetPitch: 0.34, targetDist: 8.6,
-    lookTarget: new THREE.Vector3(0, 0.48, -0.55),
-    targetLook: new THREE.Vector3(0, 0.48, -0.55),
+    fpYaw: 0, fpPitch: -0.34, targetFpYaw: 0, targetFpPitch: -0.34,
+    yaw: 0, pitch: 0.92, dist: 14.4,
+    targetYaw: 0, targetPitch: 0.92, targetDist: 14.4,
+    lookTarget: new THREE.Vector3(0, 0.25, 0),
+    targetLook: new THREE.Vector3(0, 0.25, 0),
     dragging: false, lastX: 0, lastY: 0, shakeTime: 0,
 
     init() {
@@ -1238,10 +1402,15 @@
         head.position.y = 1.04; head.castShadow = true;
         const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.29, 0.14, 16), new THREE.MeshStandardMaterial({ color: i === mySeatIdx ? 0x2a4f66 : 0x2e2620, roughness: 0.7 }));
         cap.position.y = 1.24;
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a120d });
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeMat); eyeL.position.set(-0.095, 1.07, 0.255);
+        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeMat); eyeR.position.set(0.095, 1.07, 0.255);
+        const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.25, 0.12), new THREE.MeshStandardMaterial({ color: 0x2d1b11, roughness: 0.75 }));
+        chairBack.position.set(0, 0.55, -0.58); chairBack.castShadow = true;
         const spRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24), new THREE.MeshBasicMaterial({ color: 0x6ce59c, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
         spRing.rotation.x = -Math.PI / 2; spRing.position.set(0, 0.04, 1.55);
 
-        g.add(torso, head, cap, spRing); g.userData = { spRing, dead: false };
+        g.add(torso, head, cap, eyeL, eyeR, chairBack, spRing); g.userData = { spRing, dead: false };
         this.tableGroup.add(g); this.seatMeshes.push(g);
 
         const bx = Math.cos(angle) * 3.85, bz = Math.sin(angle) * 3.85;
@@ -1331,22 +1500,47 @@
       document.getElementById('btn-cam-seat').classList.toggle('active', mode === 'seat');
       document.getElementById('btn-cam-board').classList.toggle('active', mode === 'board');
       document.getElementById('btn-cam-room').classList.toggle('active', mode === 'room');
-      if (mode === 'seat') { this.targetYaw = 0; this.targetPitch = 0.34; this.targetDist = 8.6; this.targetLook.set(0, 0.48, -0.55); }
+      const targetFov = mode === 'seat' ? 58 : 46;
+      if (this.camera && this.camera.fov !== targetFov) {
+        this.camera.fov = targetFov;
+        this.camera.updateProjectionMatrix();
+      }
+      // Hide your own avatar in 1st-Person POV so you look out from your own eyes
+      this.seatMeshes.forEach((m, i) => {
+        m.visible = !(mode === 'seat' && G.mode !== 'watch' && i === G.mySeatIdx);
+      });
+      if (mode === 'seat') { this.targetFpYaw = 0; this.targetFpPitch = -0.34; }
       else if (mode === 'board') { this.targetYaw = 0; this.targetPitch = 1.44; this.targetDist = 5.1; this.targetLook.set(0, 0.05, -0.05); }
       else if (mode === 'room') { this.targetYaw = 0.42; this.targetPitch = 0.92; this.targetDist = 14.4; this.targetLook.set(0, 0, 0); }
     },
 
     bindCameraControls(el) {
-      el.addEventListener('pointerdown', e => { this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY; AUDIO.init(); });
+      el.addEventListener('pointerdown', e => {
+        this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY;
+        AUDIO.init();
+        document.querySelectorAll('#remote-audio-sink audio').forEach(a => a.play().catch(() => {}));
+      });
       window.addEventListener('pointermove', e => {
         if (!this.dragging) return;
         const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
         this.lastX = e.clientX; this.lastY = e.clientY;
-        this.targetYaw -= dx * 0.0055;
-        this.targetPitch = Math.max(0.22, Math.min(1.48, this.targetPitch + dy * 0.0055));
+        if (this.camMode === 'seat') {
+          this.targetFpYaw = Math.max(-1.35, Math.min(1.35, this.targetFpYaw - dx * 0.0048));
+          this.targetFpPitch = Math.max(-0.85, Math.min(0.24, this.targetFpPitch - dy * 0.0042));
+        } else {
+          this.targetYaw -= dx * 0.0055;
+          this.targetPitch = Math.max(0.22, Math.min(1.48, this.targetPitch + dy * 0.0055));
+        }
       });
       window.addEventListener('pointerup', () => { this.dragging = false; });
-      el.addEventListener('wheel', e => { e.preventDefault(); this.targetDist = Math.max(4.4, Math.min(18.5, this.targetDist + e.deltaY * 0.008)); }, { passive: false });
+      el.addEventListener('wheel', e => {
+        e.preventDefault();
+        if (this.camMode === 'seat') {
+          this.targetFpPitch = Math.max(-0.85, Math.min(0.24, this.targetFpPitch - e.deltaY * 0.0007));
+        } else {
+          this.targetDist = Math.max(4.4, Math.min(18.5, this.targetDist + e.deltaY * 0.008));
+        }
+      }, { passive: false });
     },
 
     onResize() {
@@ -1358,6 +1552,8 @@
     animate() {
       requestAnimationFrame(() => this.animate());
       const t = performance.now() * 0.001;
+      this.fpYaw += (this.targetFpYaw - this.fpYaw) * 0.12;
+      this.fpPitch += (this.targetFpPitch - this.fpPitch) * 0.12;
       this.yaw += (this.targetYaw - this.yaw) * 0.08;
       this.pitch += (this.targetPitch - this.pitch) * 0.08;
       this.dist += (this.targetDist - this.dist) * 0.08;
@@ -1365,12 +1561,22 @@
 
       let sx = 0, sy = 0;
       if (this.shakeTime > 0) { this.shakeTime -= 0.016; const s = this.shakeTime * 0.24; sx = (Math.random() - 0.5) * s; sy = (Math.random() - 0.5) * s; }
-      this.camera.position.set(
-        this.lookTarget.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist + sx,
-        this.lookTarget.y + Math.sin(this.pitch) * this.dist + sy,
-        this.lookTarget.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist
-      );
-      this.camera.lookAt(this.lookTarget);
+      if (this.camMode === 'seat') {
+        // Seated 1st-person eye position right at your chair looking across the council table
+        const eyeX = sx, eyeY = 2.28 + Math.sin(t * 1.1) * 0.012 + sy, eyeZ = 5.55;
+        this.camera.position.set(eyeX, eyeY, eyeZ);
+        const dirX = Math.sin(this.fpYaw) * Math.cos(this.fpPitch);
+        const dirY = Math.sin(this.fpPitch);
+        const dirZ = -Math.cos(this.fpYaw) * Math.cos(this.fpPitch);
+        this.camera.lookAt(eyeX + dirX * 10, eyeY + dirY * 10, eyeZ + dirZ * 10);
+      } else {
+        this.camera.position.set(
+          this.lookTarget.x + Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist + sx,
+          this.lookTarget.y + Math.sin(this.pitch) * this.dist + sy,
+          this.lookTarget.z + Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist
+        );
+        this.camera.lookAt(this.lookTarget);
+      }
 
       if (this.trackerPawn.userData.targetX !== undefined) this.trackerPawn.position.x += (this.trackerPawn.userData.targetX - this.trackerPawn.position.x) * 0.14;
       if (this.secPlaque.userData.targetPos) this.secPlaque.position.lerp(this.secPlaque.userData.targetPos, 0.12);
@@ -1400,7 +1606,9 @@
         const dead = m.userData.dead;
         m.position.y += ((dead ? -0.65 : Math.sin(t * 1.6 + i) * 0.025) - m.position.y) * 0.1;
         m.rotation.x += ((dead ? -0.45 : 0) - m.rotation.x) * 0.1;
-        m.userData.spRing.material.opacity += (((G.speakingSeat === i) ? 0.72 : 0) - m.userData.spRing.material.opacity) * 0.18;
+        const pl = G.players[i];
+        const isVcTalking = pl && pl.peerId && NET.vcTalkingPeers.has(pl.peerId);
+        m.userData.spRing.material.opacity += (((G.speakingSeat === i || isVcTalking) ? 0.78 : 0) - m.userData.spRing.material.opacity) * 0.18;
       });
 
       this.renderer.render(this.scene, this.camera);
@@ -2712,9 +2920,20 @@
 
     showAction(title, desc, buttons, tip = '', allowHtmlDesc = false) {
       document.getElementById('action-heading').textContent = title;
+      const stepLabels = {
+        nomination: 'STEP 1 · NOMINATE', voting: 'STEP 2 · VOTE', vote_reveal: 'VOTE RESULT',
+        legislative_sec: 'STEP 3 · DISCARD', legislative_prem: 'STEP 3 · ENACT', veto_confirm: 'VETO',
+        claims_sec: 'STEP 4 · DEBRIEF', claims_prem: 'STEP 4 · DEBRIEF',
+        power: 'EXECUTIVE POWER', power_inv_declare: 'INVESTIGATION'
+      };
+      const subEl = document.getElementById('action-sub');
+      if (subEl) subEl.innerHTML = stepLabels[G.phase] ? `<span class="step-pill">${stepLabels[G.phase]}</span>` : '';
       const descEl = document.getElementById('action-desc');
       if (allowHtmlDesc) descEl.innerHTML = desc; else descEl.textContent = desc;
-      document.getElementById('action-tip').textContent = tip || 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
+      const defaultTip = SCENE.camMode === 'seat'
+        ? 'Drag to look around the table · Click any player to open their Dossier'
+        : 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
+      document.getElementById('action-tip').textContent = tip || defaultTip;
       const ctrl = document.getElementById('action-controls');
       ctrl.innerHTML = '';
       buttons.forEach(b => {
@@ -2760,7 +2979,8 @@
           (G.phase === 'power' && amSec && p.alive && i !== G.sec && (G.activePower !== 'investigate' || !p.investigated));
         const feuding = BRAIN.inActiveFeud(i);
 
-        el.className = 'seat-tag' + (!p.alive ? ' dead' : '') + (selectable ? ' selectable' : '') + (G.speakingSeat === i ? ' speaking' : '') + (feuding && p.alive ? ' feud' : '');
+        const isVcTalking = p.peerId && NET.vcTalkingPeers.has(p.peerId);
+        el.className = 'seat-tag' + (!p.alive ? ' dead' : '') + (selectable ? ' selectable' : '') + ((G.speakingSeat === i || isVcTalking) ? ' speaking' : '') + (feuding && p.alive ? ' feud' : '');
 
         let pills = '';
         if (i === G.mySeatIdx && G.mode !== 'watch') pills += `<span class="pill you">YOU</span>`;
@@ -2810,8 +3030,9 @@
       const w = window.innerWidth, h = window.innerHeight, v = new THREE.Vector3();
       SCENE.seatPositions.forEach((pos, i) => {
         const el = this.seatEls[i]; if (!el) return;
+        if (SCENE.camMode === 'seat' && G.mode !== 'watch' && i === G.mySeatIdx) { el.style.display = 'none'; return; }
         v.set(pos.x, 1.62, pos.z); v.project(SCENE.camera);
-        if (v.z > 1) { el.style.display = 'none'; return; }
+        if (v.z > 1 || v.x < -1.15 || v.x > 1.15 || v.y < -1.15 || v.y > 1.15) { el.style.display = 'none'; return; }
         el.style.display = 'block';
         el.style.left = Math.max(60, Math.min(w - 60, (v.x * 0.5 + 0.5) * w)) + 'px';
         el.style.top = Math.max(76, Math.min(h - 90, (-v.y * 0.5 + 0.5) * h)) + 'px';
@@ -2896,6 +3117,7 @@
     document.getElementById('panel-multi-entry').classList.toggle('hidden', !isMulti);
     document.getElementById('row-name-timer').classList.toggle('hidden', isWatch);
     document.getElementById('row-role-pref').classList.toggle('hidden', isWatch);
+    document.getElementById('btn-start-match').textContent = isWatch ? 'Watch Bots Play' : 'Play vs Bots';
   }
 
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => { SETUP.mode = c.dataset.mode; syncSetupUI(); }));
@@ -3005,10 +3227,11 @@
   document.getElementById('btn-cam-board').addEventListener('click', () => SCENE.setCameraPreset('board'));
   document.getElementById('btn-cam-room').addEventListener('click', () => SCENE.setCameraPreset('room'));
   document.getElementById('btn-mic').addEventListener('click', () => AUDIO.toggleMic());
+  document.getElementById('btn-lobby-mic').addEventListener('click', () => AUDIO.toggleMic());
 
   document.getElementById('btn-sfx').addEventListener('click', e => {
     AUDIO.enabled = !AUDIO.enabled;
-    e.target.textContent = AUDIO.enabled ? 'Audio: ON' : 'Audio: OFF';
+    e.target.textContent = AUDIO.enabled ? 'SFX: ON' : 'SFX: OFF';
     e.target.classList.toggle('active', AUDIO.enabled);
   });
   document.getElementById('btn-drawer').addEventListener('click', e => {
