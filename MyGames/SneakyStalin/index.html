@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v5.7</title>
+<title>Sneaky Stalin 3D — v5.8</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -369,6 +369,33 @@
     #role-popover { top: calc(var(--hud-top, 64px) + 64px); }
   }
 
+  .pub-rooms-box {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(217,180,108,0.22);
+    text-align: left;
+  }
+  .pub-rooms-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .pub-rooms-list { display: flex; flex-direction: column; gap: 6px; max-height: 190px; overflow-y: auto; }
+  .pub-room-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 9px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(217,180,108,0.25);
+  }
+  .pub-room-card.live { border-color: rgba(235, 180, 90, 0.45); background: rgba(217,180,108,0.06); }
+  .pub-room-info { min-width: 0; flex: 1; }
+  .pub-room-title { font-size: 12.5px; font-weight: 800; color: var(--cream); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pub-room-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .pub-room-empty { font-size: 11.5px; color: var(--muted); text-align: center; padding: 12px 8px; border: 1px dashed rgba(255,255,255,0.12); border-radius: 8px; }
+  .btn-kick { padding: 2px 7px !important; font-size: 10px !important; border-radius: 5px !important; background: rgba(160,35,25,0.35) !important; border-color: rgba(255,105,90,0.55) !important; color: #ffb4a8 !important; font-weight: 800; }
+  .btn-kick:hover { background: rgba(190,40,28,0.6) !important; }
+  .spec-list-box {
+    background: rgba(217,180,108,0.08); border: 1px solid rgba(217,180,108,0.28);
+    border-radius: 9px; padding: 7px 9px; margin-bottom: 9px;
+  }
+  .spec-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 0; font-size: 11px; color: var(--cream); }
+  .pill.revW { background: rgba(79,163,199,0.28); color: #9ce0ff; border: 1px solid rgba(110,205,245,0.5); }
+  .pill.revC { background: rgba(190,45,35,0.32); color: #ffb0a3; border: 1px solid rgba(255,115,95,0.55); }
+  .pill.revS { background: rgba(210,30,20,0.55); color: #ffe3de; border: 1px solid #ff7d6b; }
+
   #btn-mob-menu { display: none; font-size: 14px; padding: 4px 9px; font-weight: 900; }
   #btn-drawer-close { flex: 0 0 auto !important; width: 30px; padding: 4px 0 !important; font-weight: 900; color: #f5b7aa; border-color: rgba(255,120,100,0.35); }
   #mobile-menu-pop {
@@ -439,7 +466,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v5.7</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v5.8</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -542,7 +569,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v5.7</span></div>
+    <div><span class="ver-badge">v5.8</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -649,7 +676,16 @@
           <button class="primary" id="btn-create-room" style="width:100%;padding:11px;font-size:13.5px;">+ Create New Room &amp; Get Invite Code</button>
         </div>
         <div class="lobby-status" id="entry-online-status" style="margin-top:8px;margin-bottom:0;text-align:center;">
-          Connects live over Supabase Realtime · Empty seats fill with your singleplayer Bayesian AI.
+          All rooms are public &amp; viewable live · Empty seats fill with Bayesian AI.
+        </div>
+        <div class="pub-rooms-box">
+          <div class="pub-rooms-head">
+            <label class="setting-label" style="margin:0;">Public Rooms (Live)</label>
+            <button id="btn-refresh-rooms" style="padding:3px 8px;font-size:10.5px;">↻ Refresh</button>
+          </div>
+          <div class="pub-rooms-list" id="public-rooms-list">
+            <div class="pub-room-empty">Scanning for public rooms…</div>
+          </div>
         </div>
       </div>
 
@@ -663,7 +699,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.7</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.8</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -717,7 +753,8 @@
     <div id="go-reason" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></div>
     <div id="go-summary" style="font-size:11.5px;color:#cfc2ac;margin-bottom:12px;"></div>
     <div id="go-roles" style="margin-bottom:16px;font-size:12px;"></div>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="primary hidden" id="btn-rematch-lobby" style="flex:1;padding:10px;">Back to Room Lobby</button>
       <button class="primary" id="btn-play-again" style="flex:1;padding:10px;">Back to Title Screen</button>
       <button id="btn-inspect-board" style="padding:10px;">Inspect Table</button>
     </div>
@@ -1159,6 +1196,10 @@
         UI.renderSeatTags();
         return;
       }
+      if (NET.active && NET.isSpectator) {
+        UI.showToast('Voice chat is disabled while spectating.', 'sys');
+        return;
+      }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         this.updateMicUI('No Mic API');
         return;
@@ -1185,15 +1226,35 @@
   /* =========================================================================
      3. SUPABASE REALTIME MULTIPLAYER + WEBRTC TABLE VOICE (HOST / JOIN CODE)
      ========================================================================= */
+  function getPersistentPeerId() {
+    try {
+      let id = localStorage.getItem('ss3d_peer_id');
+      if (!id || !/^p_[a-z0-9]+$/i.test(id)) {
+        id = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem('ss3d_peer_id', id);
+      }
+      return id;
+    } catch (e) {
+      return 'p_' + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
   const NET = {
     sb: null,
     channel: null,
+    dirChannel: null,
+    dirSubscribed: false,
+    publicRooms: [],
     active: false,
     isHost: false,
+    isSpectator: false,
+    spectatorRevealRoles: false,
+    revealedSpectators: new Set(),
+    bannedIds: new Set(),
     roomCode: '',
-    myId: 'p_' + Math.random().toString(36).slice(2, 10),
+    myId: getPersistentPeerId(),
     myName: 'Comrade You',
-    peers: [], // [{ id, name, isHost, joinedAt }]
+    peers: [], // [{ id, name, isHost, joinedAt, spectator, vcActive }]
     lobbyCount: 7,
     lobbyTimer: 60,
     joinedAt: 0,
@@ -1240,6 +1301,10 @@
         await this.disconnect();
         this.roomCode = cleanCode;
         this.isHost = isHost;
+        this.isSpectator = false;
+        this.spectatorRevealRoles = false;
+        this.revealedSpectators = new Set();
+        if (isHost) this.bannedIds = new Set();
         this.active = true;
         this.peers = [];
 
@@ -1258,15 +1323,64 @@
           list.sort((a, b) => a.joinedAt - b.joinedAt);
           this.peers = list;
           // If original host left before match starts, earliest peer becomes host
-          if (list.length && !list.some(p => p.isHost) && list[0].id === this.myId) {
+          if (list.length && !list.some(p => p.isHost) && list[0].id === this.myId && !G.players.length) {
             this.isHost = true;
-            ch.track({ id: this.myId, name: this.myName, isHost: true, joinedAt: list[0].joinedAt });
+            this.updatePresence();
           }
           if (this.isHost) {
+            // Enforce permanent room ban list against anyone attempting to rejoin
+            list.forEach(p => {
+              if (p.id !== this.myId && this.bannedIds.has(p.id)) {
+                this.send('kick', { targetId: p.id, reason: 'You were kicked from this room and cannot rejoin.' });
+              }
+            });
             this.send('lobby_cfg', { count: this.lobbyCount, timer: this.lobbyTimer });
+            // If match is already live, sync state immediately for late joiners / spectators
+            if (G.mode === 'multi' && G.players.length > 0) {
+              G.broadcastState();
+            }
+            this.publishRoomDirectory();
           }
           this.renderLobby();
+          if (G.players.length > 0) UI.renderDrawer();
           this.syncVoiceMesh();
+        });
+
+        ch.on('broadcast', { event: 'join_hello' }, ({ payload }) => {
+          if (!this.isHost || !payload || !payload.id) return;
+          if (this.bannedIds.has(payload.id)) {
+            this.send('kick', { targetId: payload.id, reason: 'You were kicked from this room and cannot rejoin.' });
+            return;
+          }
+          if (G.mode === 'multi' && G.players.length > 0) {
+            G.broadcastState();
+          } else {
+            this.send('lobby_cfg', { count: this.lobbyCount, timer: this.lobbyTimer });
+          }
+          this.publishRoomDirectory();
+        });
+
+        ch.on('broadcast', { event: 'kick' }, ({ payload }) => {
+          if (!payload || payload.targetId !== this.myId) return;
+          this.handleBeingKicked(payload.reason || 'You were kicked from the room by the host.');
+        });
+
+        ch.on('broadcast', { event: 'spectator_reveal' }, ({ payload }) => {
+          if (!this.isHost || !payload || !payload.peerId) return;
+          if (this.bannedIds.has(payload.peerId)) return;
+          if (G.players.some(p => p.peerId === payload.peerId)) return;
+          this.revealedSpectators.add(payload.peerId);
+          G.broadcastState();
+        });
+
+        ch.on('broadcast', { event: 'takeover_bot' }, ({ payload }) => {
+          if (!this.isHost || !payload || !payload.peerId) return;
+          G.handleBotTakeover(payload.peerId, payload.name || 'Comrade', payload.seatIdx);
+        });
+
+        ch.on('broadcast', { event: 'return_lobby' }, () => {
+          if (this.isHost) return;
+          G.enterRoomLobbyFromMatch();
         });
 
         ch.on('broadcast', { event: 'lobby_cfg' }, ({ payload }) => {
@@ -1289,10 +1403,13 @@
           if (payload) G.showRemoteSpeech(payload.seat, payload.text);
         });
 
-        // WebRTC Voice Signaling (W3C Perfect Negotiation mesh + fresh rebuild on mic-on)
+        // WebRTC Voice Signaling (W3C Perfect Negotiation mesh + fresh rebuild on mic-on; disabled for spectators)
         ch.on('broadcast', { event: 'rtc_ready' }, ({ payload }) => {
+          if (this.isSpectator) return;
           if (!payload || payload.from === this.myId) return;
           if (payload.to && payload.to !== this.myId) return;
+          const remotePeer = this.peers.find(p => p.id === payload.from);
+          if (remotePeer && remotePeer.spectator) return;
           if (payload.fresh && this.rtcPeers[payload.from]) {
             try { this.rtcPeers[payload.from].close(); } catch (e) {}
             delete this.rtcPeers[payload.from];
@@ -1306,6 +1423,7 @@
           });
         });
         ch.on('broadcast', { event: 'rtc_signal' }, ({ payload }) => {
+          if (this.isSpectator) return;
           if (payload && payload.to === this.myId) this.handleRtcSignal(payload);
         });
         ch.on('broadcast', { event: 'vc_talk' }, ({ payload }) => {
@@ -1320,6 +1438,12 @@
             this.joinedAt = Date.now();
             await this.updatePresence();
             this.startVoiceHealthLoop();
+            if (this.isHost) {
+              await this.ensureDirectoryChannel();
+              this.publishRoomDirectory();
+            } else {
+              this.send('join_hello', { id: this.myId, name: this.myName });
+            }
             document.getElementById('view-entry').classList.add('hidden');
             document.getElementById('view-lobby').classList.remove('hidden');
             document.getElementById('lobby-code-display').textContent = this.roomCode;
@@ -1335,7 +1459,158 @@
       }
     },
 
+    async ensureDirectoryChannel() {
+      const sb = this.ensureClient();
+      if (this.dirChannel && this.dirSubscribed) return this.dirChannel;
+      if (this.dirChannel) {
+        try { await this.dirChannel.unsubscribe(); } catch (e) {}
+        this.dirChannel = null; this.dirSubscribed = false;
+      }
+      const dc = sb.channel('ss3d-public-directory', {
+        config: { presence: { key: 'dir_' + this.myId } }
+      });
+      this.dirChannel = dc;
+      dc.on('presence', { event: 'sync' }, () => {
+        const st = dc.presenceState();
+        const rooms = [];
+        Object.keys(st).forEach(k => {
+          const arr = st[k];
+          if (arr && arr.length && arr[0] && arr[0].type === 'room' && arr[0].code) {
+            rooms.push(arr[0]);
+          }
+        });
+        rooms.sort((a, b) => {
+          const order = { lobby: 0, in_progress: 1, gameover: 2 };
+          const oa = order[a.status] ?? 9, ob = order[b.status] ?? 9;
+          if (oa !== ob) return oa - ob;
+          return (b.updatedAt || 0) - (a.updatedAt || 0);
+        });
+        this.publicRooms = rooms;
+        this.renderPublicRooms();
+      });
+      await new Promise(resolve => {
+        dc.subscribe(st => {
+          if (st === 'SUBSCRIBED') { this.dirSubscribed = true; resolve(); }
+          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') { resolve(); }
+        });
+      });
+      return dc;
+    },
+
+    async publishRoomDirectory() {
+      if (!this.active || !this.isHost || !this.roomCode) return;
+      try {
+        await this.ensureDirectoryChannel();
+        if (!this.dirChannel || !this.dirSubscribed) return;
+        const inMatch = G.mode === 'multi' && G.players.length > 0;
+        const status = !inMatch ? 'lobby' : (G.winner ? 'gameover' : 'in_progress');
+        const spectators = this.peers.filter(p => p.spectator).length;
+        const humans = inMatch ? G.players.filter(p => p.isHuman).length : this.peers.length;
+        const maxSeats = inMatch ? G.players.length : Math.max(this.lobbyCount, this.peers.length);
+        const openBots = inMatch ? G.players.filter(p => !p.isHuman && p.alive).length : Math.max(0, maxSeats - humans);
+        await this.dirChannel.track({
+          type: 'room',
+          code: this.roomCode,
+          hostName: this.myName,
+          hostId: this.myId,
+          status,
+          humans,
+          maxSeats,
+          openBots,
+          spectators,
+          round: inMatch ? G.round : 0,
+          updatedAt: Date.now()
+        });
+      } catch (e) {}
+    },
+
+    async unpublishRoomDirectory() {
+      if (this.dirChannel && this.dirSubscribed) {
+        try { await this.dirChannel.untrack(); } catch (e) {}
+      }
+    },
+
+    renderPublicRooms() {
+      const box = document.getElementById('public-rooms-list');
+      if (!box) return;
+      if (!this.publicRooms.length) {
+        box.innerHTML = '<div class="pub-room-empty">No public rooms open right now. Create one above to host!</div>';
+        return;
+      }
+      box.innerHTML = this.publicRooms.map(r => {
+        const isLive = r.status === 'in_progress';
+        const isOver = r.status === 'gameover';
+        const pill = isLive
+          ? `<span class="pill sec">IN PROGRESS · R${r.round || 1}</span>`
+          : isOver ? `<span class="pill">FINISHING</span>` : `<span class="pill trust">OPEN LOBBY</span>`;
+        const meta = isLive
+          ? `${r.humans}/${r.maxSeats} humans · ${r.openBots} bot${r.openBots === 1 ? '' : 's'} open${r.spectators ? ` · ${r.spectators} watching` : ''}`
+          : `${r.humans}/${r.maxSeats} seated · Bots fill rest`;
+        const btnTxt = isLive ? 'Watch / Join' : 'Join';
+        return `<div class="pub-room-card ${isLive ? 'live' : ''}">
+          <div class="pub-room-info">
+            <div class="pub-room-title"><span>${r.hostName || 'Host'}'s Room</span><span class="pill">${r.code}</span>${pill}</div>
+            <div class="pub-room-meta">${meta}</div>
+          </div>
+          <button class="primary" data-join-pub="${r.code}" style="padding:6px 11px;font-size:11.5px;white-space:nowrap;">${btnTxt}</button>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('button[data-join-pub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AUDIO.init();
+          this.connectRoom(btn.getAttribute('data-join-pub'), false);
+        });
+      });
+    },
+
+    kickPeer(targetId) {
+      if (!this.active || !this.isHost || !targetId || targetId === this.myId) return;
+      this.bannedIds.add(targetId);
+      if (this.rtcPeers[targetId]) {
+        try { this.rtcPeers[targetId].close(); } catch (e) {}
+        delete this.rtcPeers[targetId]; delete this.rtcMeta[targetId]; delete this.pendingIce[targetId];
+        const el = document.getElementById('audio-' + targetId);
+        if (el) el.remove();
+      }
+      this.send('kick', { targetId, reason: 'You were kicked by the host and cannot rejoin this room.' });
+      // If kicked player is seated in an active match, hand their seat to Bayesian AI
+      const seated = G.players.find(p => p.peerId === targetId);
+      if (seated && G.mode === 'multi' && !G.winner) {
+        const kickedName = seated.name;
+        seated.isHuman = false;
+        seated.peerId = null;
+        seated.aiReplaced = true;
+        G.log(`🚫 ${kickedName} was kicked by the host — Bayesian AI took over the seat.`, 'C');
+        UI.showToast(`🚫 Kicked ${kickedName} — AI took over`, 'C');
+        if (G.phase === 'voting' && seated.alive && G.pendingHumanVotes[seated.idx] === undefined) {
+          G.pendingHumanVotes[seated.idx] = G.botVote(seated.idx, G.sec, G.prem);
+          G.checkAllVotesIn();
+        } else if (G.turnSeats && G.turnSeats.includes(seated.idx) && G.onTimeoutCallback) {
+          const cb = G.onTimeoutCallback; G.stopTurnTimer(); cb();
+        }
+        G.broadcastState();
+        UI.updateHUD();
+      } else {
+        const peer = this.peers.find(p => p.id === targetId);
+        UI.showToast(`🚫 Kicked ${peer ? peer.name : 'player'} from room`, 'C');
+      }
+      this.peers = this.peers.filter(p => p.id !== targetId);
+      this.renderLobby();
+      if (G.players.length > 0) UI.renderDrawer();
+      this.publishRoomDirectory();
+    },
+
+    async handleBeingKicked(reason) {
+      await returnToTitle();
+      SETUP.mode = 'multi';
+      syncSetupUI();
+      const st = document.getElementById('entry-online-status');
+      if (st) { st.textContent = reason; st.classList.add('err'); }
+      UI.showToast('🚫 ' + reason, 'C');
+    },
+
     async disconnect() {
+      await this.unpublishRoomDirectory();
       this.stopVoicePeers();
       if (this.channel) {
         try { await this.channel.unsubscribe(); } catch (e) {}
@@ -1343,6 +1618,10 @@
       }
       this.active = false;
       this.isHost = false;
+      this.isSpectator = false;
+      this.spectatorRevealRoles = false;
+      this.revealedSpectators = new Set();
+      this.bannedIds = new Set();
       this.roomCode = '';
       this.peers = [];
     },
@@ -1368,10 +1647,15 @@
         const p = this.peers[i];
         if (p) {
           const tag = p.isHost ? 'HOST' : p.id === this.myId ? 'YOU' : 'HUMAN';
-          return `<div class="lobby-seat human"><span>${i + 1}. <strong>${p.name}</strong></span><span class="pill trust">${tag}</span></div>`;
+          const kickBtn = (this.isHost && !p.isHost && p.id !== this.myId)
+            ? ` <button class="btn-kick" data-kick-peer="${p.id}" title="Kick & ban from this room">Kick</button>` : '';
+          return `<div class="lobby-seat human"><span>${i + 1}. <strong>${p.name}</strong></span><span style="display:flex;align-items:center;gap:4px;"><span class="pill trust">${tag}</span>${kickBtn}</span></div>`;
         }
         return `<div class="lobby-seat"><span>${i + 1}. Bot Fill</span><span class="pill">AI</span></div>`;
       }).join('');
+      grid.querySelectorAll('button[data-kick-peer]').forEach(btn => {
+        btn.addEventListener('click', () => this.kickPeer(btn.getAttribute('data-kick-peer')));
+      });
 
       if (this.isHost) {
         startBtn.disabled = humans < 1;
@@ -1392,7 +1676,8 @@
       try {
         await this.channel.track({
           id: this.myId, name: this.myName, isHost: this.isHost,
-          joinedAt: this.joinedAt || Date.now(), vcActive: !!AUDIO.micActive
+          spectator: !!this.isSpectator,
+          joinedAt: this.joinedAt || Date.now(), vcActive: this.isSpectator ? false : !!AUDIO.micActive
         });
       } catch (e) {}
     },
@@ -1406,8 +1691,9 @@
 
     async syncVoiceMesh() {
       if (!this.active) return;
+      if (this.isSpectator) { this.stopVoicePeers(); return; }
       const now = Date.now();
-      const activeIds = new Set(this.peers.map(p => p.id));
+      const activeIds = new Set(this.peers.filter(p => !p.spectator).map(p => p.id));
       Object.keys(this.rtcPeers).forEach(rid => {
         if (!activeIds.has(rid)) {
           try { this.rtcPeers[rid].close(); } catch (e) {}
@@ -1420,7 +1706,7 @@
       });
 
       for (const peer of this.peers) {
-        if (peer.id === this.myId) continue;
+        if (peer.id === this.myId || peer.spectator) continue;
         const needAudio = AUDIO.micActive || !!peer.vcActive;
         if (!needAudio) continue;
         let pc = this.rtcPeers[peer.id];
@@ -1452,7 +1738,7 @@
     },
 
     async rebuildVoiceMesh() {
-      if (!this.active) return;
+      if (!this.active || this.isSpectator) return;
       Object.values(this.rtcPeers).forEach(pc => { try { pc.close(); } catch (e) {} });
       this.rtcPeers = {};
       this.rtcMeta = {};
@@ -1472,7 +1758,7 @@
     async joinVoiceMesh(stream) {
       // Tear down old recvonly connections and build fresh sendrecv PeerConnections to avoid silent track upgrades
       for (const peer of this.peers) {
-        if (peer.id === this.myId) continue;
+        if (peer.id === this.myId || peer.spectator) continue;
         const oldPc = this.rtcPeers[peer.id];
         if (oldPc) {
           try { oldPc.close(); } catch (e) {}
@@ -1483,7 +1769,7 @@
       }
       this.send('rtc_ready', { from: this.myId, fresh: true });
       for (const peer of this.peers) {
-        if (peer.id === this.myId) continue;
+        if (peer.id === this.myId || peer.spectator) continue;
         const pc = await this.ensureRtcPeer(peer.id, stream);
         if (this.myId < peer.id) {
           await this.sendOfferTo(peer.id, pc);
@@ -3365,9 +3651,15 @@
           alive: p.alive, investigated: p.investigated, dossier: p.dossier,
           role: this.winner ? p.role : null // Reveal all roles only at game over
         })),
-        secretsByPeer
+        secretsByPeer,
+        spectatorRolesByPeer: (() => {
+          const out = {};
+          NET.revealedSpectators.forEach(pid => { out[pid] = this.players.map(p => p.role); });
+          return out;
+        })()
       };
       NET.send('state', snap);
+      NET.publishRoomDirectory();
     },
 
     applyRemoteSnapshot(snap) {
@@ -3392,8 +3684,10 @@
       BRAIN.feuds = snap.feuds || [];
       BRAIN.invDeclared = snap.invDeclared || {};
 
-      this.players = snap.players.map(p => {
-        const resolvedRole = p.role || (mySec && p.idx === mySec.seat ? mySec.role : null);
+      const wasSpectator = NET.isSpectator;
+      const specRoles = (!mySec && NET.spectatorRevealRoles && snap.spectatorRolesByPeer) ? snap.spectatorRolesByPeer[NET.myId] : null;
+      this.players = snap.players.map((p, idx) => {
+        const resolvedRole = p.role || (mySec && p.idx === mySec.seat ? mySec.role : null) || (specRoles ? specRoles[idx] : null);
         return {
           ...p,
           role: resolvedRole,
@@ -3401,15 +3695,50 @@
         };
       });
       if (mySec) {
+        NET.isSpectator = false;
+        NET.spectatorRevealRoles = false;
         this.mySeatIdx = mySec.seat;
         this.drawn = mySec.drawn || [];
         this.passed = mySec.passed || [];
         this.pendingPeek = mySec.peek || null;
         this.pendingInvTrueParty = mySec.invTrueParty || null;
         this.myAllies = mySec.allies || [];
+        if (wasSpectator) {
+          NET.updatePresence();
+          NET.syncVoiceMesh();
+          UI.showToast('Seat claimed! You are now playing.', 'W');
+        }
+      } else {
+        NET.isSpectator = true;
+        this.mySeatIdx = -1;
+        this.drawn = []; this.passed = []; this.pendingPeek = null; this.pendingInvTrueParty = null; this.myAllies = [];
+        if (!wasSpectator) {
+          if (AUDIO.micActive) AUDIO.toggleMic();
+          NET.stopVoicePeers();
+          NET.updatePresence();
+        }
       }
 
-      if (firstInit) this.enterMatchUI(this.players.length);
+      // Sync VC button visibility (strictly hidden for spectators)
+      const hideVc = NET.active && NET.isSpectator;
+      const bMic = document.getElementById('btn-mic');
+      const mMic = document.getElementById('mob-btn-mic');
+      const bRe = document.getElementById('btn-vc-reconnect');
+      const mRe = document.getElementById('mob-btn-vc-reconn');
+      if (bMic) bMic.classList.toggle('hidden', hideVc);
+      if (mMic) mMic.classList.toggle('hidden', hideVc);
+      if (bRe) bRe.classList.toggle('hidden', hideVc || !NET.active);
+      if (mRe) mRe.classList.toggle('hidden', hideVc || !NET.active);
+
+      if (firstInit) {
+        this.enterMatchUI(this.players.length);
+      } else if (wasSpectator && !NET.isSpectator) {
+        SCENE.rebuildMatchProps(this.players.length, this.mySeatIdx);
+        SCENE.setCameraPreset(SCENE.camMode || 'room');
+        UI.renderRolePopover();
+        document.getElementById('role-popover').classList.remove('hidden');
+        setTimeout(() => document.getElementById('role-popover').classList.add('hidden'), 5500);
+      }
 
       SCENE.syncEnactedCards(this.white, this.comm);
       SCENE.syncTableState();
@@ -3435,6 +3764,53 @@
       } else {
         NET.send('action', { peerId: NET.myId, seat: this.mySeatIdx, action, payload });
       }
+    },
+
+    handleBotTakeover(peerId, name, seatIdx) {
+      if (!this.isAuthoritative() || this.mode !== 'multi' || this.winner) return;
+      if (NET.bannedIds.has(peerId)) return;
+      if (NET.revealedSpectators.has(peerId)) return; // Anti-cheat: saw all roles
+      if (this.players.some(p => p.peerId === peerId)) return; // Already seated
+      const pl = this.players[seatIdx];
+      if (!pl || pl.isHuman || !pl.alive) return;
+      const oldName = pl.name;
+      pl.isHuman = true;
+      pl.peerId = peerId;
+      pl.name = String(name || 'Comrade').slice(0, 16);
+      pl.aiReplaced = false;
+      pl.consecutiveTimeouts = 0;
+      this.log(`🙋 ${pl.name} joined mid-game and took over ${oldName}'s seat!`, 'W');
+      UI.showToast(`🙋 ${pl.name} took over ${oldName}`, 'W');
+      UI.updateHUD();
+      this.broadcastState();
+    },
+
+    enterRoomLobbyFromMatch() {
+      this.clearTimers();
+      this.winner = null;
+      this.players = [];
+      this.phase = 'lobby';
+      AUDIO.deadMuted = false;
+      AUDIO.syncDeadMute();
+      NET.isSpectator = false;
+      NET.spectatorRevealRoles = false;
+      NET.revealedSpectators = new Set();
+      NET.updatePresence();
+      if (NET.isHost) NET.publishRoomDirectory();
+      document.getElementById('gameover-modal').classList.add('hidden');
+      document.getElementById('leave-modal').classList.add('hidden');
+      document.getElementById('role-popover').classList.add('hidden');
+      document.getElementById('turn-timer-hud').classList.add('hidden');
+      document.getElementById('event-toast').classList.add('hidden');
+      document.getElementById('gov-plaque').classList.add('hidden');
+      document.getElementById('top-bar').classList.add('hidden');
+      document.getElementById('action-dock').classList.add('hidden');
+      document.getElementById('side-drawer').classList.add('hidden');
+      document.getElementById('mobile-menu-pop').classList.add('hidden');
+      document.getElementById('view-entry').classList.add('hidden');
+      document.getElementById('view-lobby').classList.remove('hidden');
+      document.getElementById('setup-modal').classList.remove('hidden');
+      NET.renderLobby();
     },
 
     handleRemoteAction(msg) {
@@ -3483,6 +3859,36 @@
       const amHumanAlive = me && me.isHuman && me.alive;
       const secP = this.players[this.sec];
       const premP = this.prem !== null ? this.players[this.prem] : null;
+
+      if (NET.active && NET.isSpectator && !this.winner) {
+        const openBots = this.players.filter(p => !p.isHuman && p.alive);
+        const btns = [];
+        if (!NET.spectatorRevealRoles) {
+          btns.push({
+            label: '👁 See All Roles',
+            onClick: () => {
+              NET.spectatorRevealRoles = true;
+              NET.send('spectator_reveal', { peerId: NET.myId });
+              UI.showToast('All roles revealed (bot takeover locked for this match)', 'sys');
+              this.renderClientActionDock(votedSeats);
+            }
+          });
+          openBots.forEach(b => {
+            btns.push({
+              label: `🤖 Take Over ${b.name}`,
+              cls: 'primary',
+              onClick: () => NET.send('takeover_bot', { peerId: NET.myId, name: NET.myName, seatIdx: b.idx })
+            });
+          });
+        }
+        const desc = NET.spectatorRevealRoles
+          ? `Watching with ALL ROLES REVEALED (No VC). Bot takeover is locked this match — you'll join automatically when the host returns to the lobby.`
+          : (openBots.length
+              ? `Watching in ignorance (No VC). Take over any open bot seat below, reveal all roles, or wait for the next match.`
+              : `Watching in ignorance (No VC). No open bot seats right now — you can reveal all roles or wait for the next match.`);
+        UI.showAction(`👁 Spectating Room ${NET.roomCode} · R${this.round}`, desc, btns, 'Voice chat is off while spectating.');
+        return;
+      }
 
       if (this.phase === 'nom_persuade') {
         const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
@@ -4263,6 +4669,8 @@
         </div>`;
       }
       document.getElementById('go-roles').innerHTML = html;
+      const rematchBtn = document.getElementById('btn-rematch-lobby');
+      if (rematchBtn) rematchBtn.classList.toggle('hidden', !(NET.active && NET.isHost));
       document.getElementById('gameover-modal').classList.remove('hidden');
     },
 
@@ -4459,8 +4867,10 @@
     renderRolePopover() {
       const box = document.getElementById('role-popover');
       const me = G.players[G.mySeatIdx];
-      if (!me || G.mode === 'watch') {
-        box.innerHTML = `<strong style="color:var(--gold-bright);">Spectator Mode</strong><br/>Watching all ${G.players.length} bots play with live Bayesian odds &amp; dossiers.`;
+      if (!me || G.mode === 'watch' || NET.isSpectator) {
+        box.innerHTML = NET.isSpectator
+          ? `<strong style="color:var(--gold-bright);">Spectating Room ${NET.roomCode}</strong><br/>${NET.spectatorRevealRoles ? 'All roles are revealed on seat tags &amp; dossiers.' : 'Watching in ignorance. You can take over an open bot or reveal all roles in the bottom bar.'}`
+          : `<strong style="color:var(--gold-bright);">Spectator Mode</strong><br/>Watching all ${G.players.length} bots play with live Bayesian odds &amp; dossiers.`;
         return;
       }
       const roleTitle = me.role === 'W' ? '★ WHITE COUNCILOR' : me.role === 'S' ? '👤 SNEAKY STALIN' : '☭ COMMUNIST';
@@ -4576,6 +4986,9 @@
         if (feuding && p.alive) pills += `<span class="pill feud">FEUD</span>`;
         if (BRAIN.invDeclared[i]) pills += `<span class="pill ${BRAIN.invDeclared[i].party === 'W' ? 'invW' : 'invC'}">INV:${BRAIN.invDeclared[i].party}</span>`;
         if (allyIdxSet.has(i)) pills += `<span class="pill ally">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>`;
+        if (NET.active && NET.isSpectator && NET.spectatorRevealRoles && p.role) {
+          pills += p.role === 'S' ? `<span class="pill revS">👤 STALIN</span>` : p.role === 'C' ? `<span class="pill revC">☭ COMM</span>` : `<span class="pill revW">★ WHITE</span>`;
+        }
         if (G.marks[i] === 'sus') pills += `<span class="pill sus">SUS</span>`;
         if (G.marks[i] === 'trust') pills += `<span class="pill trust">TRUST</span>`;
 
@@ -4633,7 +5046,12 @@
       ).join('') || '<div style="color:var(--muted);">No events yet.</div>';
 
       const dosEl = document.getElementById('drawer-dossiers');
-      dosEl.innerHTML = G.players.map((p, i) => {
+      const specPeers = NET.active ? NET.peers.filter(sp => sp.spectator) : [];
+      const specHtml = specPeers.length ? `<div class="spec-list-box">
+        <div style="font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;">👁 Spectators Watching (${specPeers.length})</div>
+        ${specPeers.map(sp => `<div class="spec-row"><span>${sp.name}</span>${NET.isHost && sp.id !== NET.myId ? `<button class="btn-kick" data-kick-peer="${sp.id}">Kick</button>` : ''}</div>`).join('')}
+      </div>` : '';
+      dosEl.innerHTML = specHtml + G.players.map((p, i) => {
         const d = p.dossier || { govs: [], voteLog: [], votesYes: 0, votesNo: 0, szVotesYes: 0, vetoes: 0, investigations: [] };
         const badges = [];
         if (i === G.mySeatIdx && G.mode !== 'watch') badges.push('<span class="pill you">YOU</span>');
@@ -4643,6 +5061,9 @@
         if (BRAIN.inActiveFeud(i)) badges.push('<span class="pill feud">FEUD</span>');
         if (p.aiReplaced) badges.push('<span class="pill ai-sub">AI</span>');
         if (!p.alive) badges.push('<span class="pill dead">DEAD</span>');
+        if (NET.active && NET.isSpectator && NET.spectatorRevealRoles && p.role) {
+          badges.push(p.role === 'S' ? '<span class="pill revS">👤 STALIN</span>' : p.role === 'C' ? '<span class="pill revC">☭ COMM</span>' : '<span class="pill revW">★ WHITE</span>');
+        }
 
         const minVotes = (d.voteLog || []).filter(v => v.minority);
         const voteChips = minVotes.length
@@ -4659,6 +5080,7 @@
             ${i !== G.mySeatIdx ? `<div class="dossier-actions">
               <button class="${G.marks[i] === 'sus' ? 'danger' : ''}" data-mark="${i}:sus">SUS</button>
               <button class="${G.marks[i] === 'trust' ? 'yes' : ''}" data-mark="${i}:trust">TRUST</button>
+              ${NET.active && NET.isHost && p.isHuman && p.peerId && p.peerId !== NET.myId ? `<button class="btn-kick" data-kick-peer="${p.peerId}" title="Kick & ban from this room">Kick</button>` : ''}
             </div>` : ''}
           </div>
           <div class="dos-stats">
@@ -4677,6 +5099,9 @@
           const [idxStr, kind] = btn.getAttribute('data-mark').split(':');
           this.setMark(parseInt(idxStr, 10), kind);
         });
+      });
+      dosEl.querySelectorAll('button[data-kick-peer]').forEach(btn => {
+        btn.addEventListener('click', () => NET.kickPeer(btn.getAttribute('data-kick-peer')));
       });
 
       const brainEl = document.getElementById('drawer-brain');
@@ -4758,6 +5183,9 @@
     document.getElementById('row-presence').classList.toggle('hidden', isWatch);
     document.getElementById('row-view-style').classList.toggle('hidden', isWatch);
     document.getElementById('btn-start-match').textContent = isWatch ? 'Watch Bots Play' : (SETUP.view === '2d' ? 'Play Classic 2D' : 'Play vs Bots');
+    if (isMulti && !NET.active) {
+      NET.ensureDirectoryChannel().then(() => NET.renderPublicRooms()).catch(() => {});
+    }
   }
 
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => { SETUP.mode = c.dataset.mode; syncSetupUI(); }));
@@ -4875,6 +5303,16 @@
     document.getElementById('btn-mob-menu').classList.remove('active');
   };
   document.getElementById('btn-play-again').addEventListener('click', returnToTitle);
+  document.getElementById('btn-rematch-lobby').addEventListener('click', () => {
+    if (!NET.active || !NET.isHost) return;
+    NET.send('return_lobby', {});
+    G.enterRoomLobbyFromMatch();
+  });
+  document.getElementById('btn-refresh-rooms').addEventListener('click', () => {
+    const box = document.getElementById('public-rooms-list');
+    if (box) box.innerHTML = '<div class="pub-room-empty">Refreshing public rooms…</div>';
+    NET.ensureDirectoryChannel().then(() => NET.renderPublicRooms()).catch(() => {});
+  });
   document.getElementById('btn-new').addEventListener('click', () => {
     if (G.players.length && !G.winner) {
       document.getElementById('leave-modal').classList.remove('hidden');
