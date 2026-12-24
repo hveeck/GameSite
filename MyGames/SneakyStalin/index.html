@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v5.6</title>
+<title>Sneaky Stalin 3D — v5.7</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -28,7 +28,7 @@
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     user-select: none;
   }
-  #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
   #canvas-wrap:active { cursor: grabbing; }
   canvas { display: block; width: 100%; height: 100%; }
 
@@ -369,6 +369,55 @@
     #role-popover { top: calc(var(--hud-top, 64px) + 64px); }
   }
 
+  #btn-mob-menu { display: none; font-size: 14px; padding: 4px 9px; font-weight: 900; }
+  #btn-drawer-close { flex: 0 0 auto !important; width: 30px; padding: 4px 0 !important; font-weight: 900; color: #f5b7aa; border-color: rgba(255,120,100,0.35); }
+  #mobile-menu-pop {
+    position: fixed; top: calc(var(--hud-top, 50px) + 4px); right: 8px; z-index: 42;
+    width: min(300px, calc(100vw - 16px)); max-height: calc(100vh - 76px); overflow-y: auto;
+    background: rgba(18, 13, 10, 0.97); border: 1px solid var(--gold); border-radius: 12px;
+    padding: 10px; box-shadow: 0 14px 36px rgba(0,0,0,0.78); backdrop-filter: blur(10px);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .mob-menu-meta {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    padding: 7px 8px; border-radius: 8px; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(217,180,108,0.2); font-size: 11px; color: var(--cream);
+  }
+  .mob-menu-meta .mk { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; }
+  .mob-menu-meta .mv { font-weight: 800; color: var(--gold-bright); }
+  .mob-menu-sec { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-top: 2px; }
+  .mob-menu-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .mob-menu-row.two { grid-template-columns: repeat(2, 1fr); }
+  .mob-menu-row button, #mobile-menu-pop > button { padding: 8px 6px; font-size: 12px; font-weight: 700; }
+
+  body.is-mobile #top-bar {
+    top: 0; left: 0; right: 0; padding: 5px 7px; gap: 4px;
+    flex-wrap: nowrap; overflow: hidden; justify-content: space-between;
+  }
+  body.is-mobile #top-bar .hud-group { flex-wrap: nowrap; gap: 4px; min-width: 0; }
+  body.is-mobile #top-bar .mob-hide { display: none !important; }
+  body.is-mobile #top-bar .stat-chip { padding: 3px 6px; font-size: 11px; white-space: nowrap; }
+  body.is-mobile #top-bar button { padding: 5px 8px; font-size: 11.5px; white-space: nowrap; }
+  body.is-mobile #btn-mob-menu { display: inline-flex; align-items: center; justify-content: center; }
+  body.is-mobile #gov-plaque { display: none !important; }
+  body.is-mobile #side-drawer {
+    top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 60vh; z-index: 38;
+    border-radius: 14px;
+  }
+  body.is-mobile #side-drawer.collapsed { transform: translateY(calc(100% + 26px)); }
+  body.is-mobile #action-dock {
+    bottom: 8px; width: calc(100vw - 16px); max-width: 520px; padding: 9px 10px;
+    max-height: 44vh; overflow-y: auto;
+  }
+  body.is-mobile #action-controls { gap: 6px; }
+  body.is-mobile #action-controls button { padding: 8px 10px; font-size: 12px; }
+  body.is-mobile .seat-tag { min-width: 72px; padding: 3px 6px; border-radius: 8px; }
+  body.is-mobile .seat-name { font-size: 10.5px; }
+  body.is-mobile .seat-sub { font-size: 9px; }
+  body.is-mobile .seat-vote-stamp { font-size: 9.5px; padding: 1px 6px; }
+  body.is-mobile #role-popover { top: calc(var(--hud-top, 48px) + 6px); left: 8px; right: 8px; width: auto; max-width: none; }
+  body.is-mobile #turn-timer-hud { top: calc(var(--hud-top, 48px) + 4px); right: 8px; padding: 5px 9px; }
+
   @media (max-width: 640px) {
     .mode-grid { grid-template-columns: 1fr; }
     .lobby-seat-grid { grid-template-columns: 1fr; }
@@ -389,29 +438,54 @@
 <!-- Top HUD -->
 <div id="top-bar" class="hidden">
   <div class="hud-group">
-    <span class="brand">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver" id="hud-version">v5.6</span>
-    <span class="stat-chip code hidden" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
-    <span class="stat-chip phase" id="hud-phase">R1</span>
+    <span class="brand mob-hide">☭ Sneaky Stalin</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v5.7</span>
+    <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
+    <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
     <span class="stat-chip comm" id="hud-comm">☭ 0/6</span>
-    <span class="stat-chip" id="hud-deck">Deck 17</span>
-    <span class="stat-chip white" id="hud-w-claimed" title="White policies claimed seen by Secretaries (current deck cycle / total)">★ Seen: 0</span>
+    <span class="stat-chip mob-hide" id="hud-deck">Deck 17</span>
+    <span class="stat-chip white mob-hide" id="hud-w-claimed" title="White policies claimed seen by Secretaries (current deck cycle / total)">★ Seen: 0</span>
     <span class="stat-chip" id="hud-tracker">Tracker 0/3</span>
-    <span class="stat-chip sz hidden" id="hud-sz">STALIN ZONE</span>
-    <span class="stat-chip timer hidden" id="hud-timer">⏱ 40s</span>
+    <span class="stat-chip sz hidden mob-hide" id="hud-sz">STALIN ZONE</span>
+    <span class="stat-chip timer hidden mob-hide" id="hud-timer">⏱ 40s</span>
   </div>
   <div class="hud-group">
-    <button id="btn-role" title="Peek at your secret dossier">My Role</button>
-    <button id="btn-cam-seat" title="First-person seat view (click again to recenter)">1st-Person</button>
-    <button id="btn-cam-board" title="Overhead view of policy boards">Board</button>
-    <button id="btn-cam-room" class="active" title="Wide room orbit view">Orbit</button>
-    <button id="btn-pause" class="hidden" title="Host-only: pause or resume the turn clock for discussion">⏸ Pause</button>
-    <button id="btn-mic" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
-    <button id="btn-vc-reconnect" class="hidden" title="Force-rebuild all voice connections">↻ VC</button>
-    <button id="btn-drawer" class="active">Dossiers</button>
-    <button id="btn-new" title="Leave & Return to Title Screen">Menu</button>
+    <button id="btn-role" title="Peek at your secret dossier"><span class="mob-hide">My </span>Role</button>
+    <button id="btn-cam-seat" class="mob-hide" title="First-person seat view (click again to recenter)">1st-Person</button>
+    <button id="btn-cam-board" class="mob-hide" title="Overhead view of policy boards">Board</button>
+    <button id="btn-cam-room" class="active mob-hide" title="Wide room orbit view">Orbit</button>
+    <button id="btn-pause" class="hidden mob-hide" title="Host-only: pause or resume the turn clock for discussion">⏸ Pause</button>
+    <button id="btn-mic" class="mob-hide" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
+    <button id="btn-vc-reconnect" class="hidden mob-hide" title="Force-rebuild all voice connections">↻ VC</button>
+    <button id="btn-drawer">Dossiers</button>
+    <button id="btn-new" class="mob-hide" title="Leave & Return to Title Screen">Menu</button>
+    <button id="btn-mob-menu" title="Camera, voice, status & menu" aria-label="Menu">☰</button>
   </div>
+</div>
+
+<!-- Mobile Dropdown Menu -->
+<div id="mobile-menu-pop" class="hidden">
+  <div class="mob-menu-meta">
+    <div><span class="mk">Phase</span><span class="mv" id="mob-meta-phase">R1</span></div>
+    <div><span class="mk">Deck / ★ Seen</span><span class="mv" id="mob-meta-deck">17 · ★ 0</span></div>
+    <div><span class="mk">Secretary</span><span class="mv" id="mob-meta-sec">—</span></div>
+    <div><span class="mk">Premier</span><span class="mv" id="mob-meta-prem">Choosing…</span></div>
+    <div id="mob-meta-room-wrap" class="hidden" style="grid-column:1/-1;"><span class="mk">Room Code (tap to copy)</span><span class="mv" id="mob-meta-room" style="cursor:pointer;">-----</span></div>
+  </div>
+  <div class="mob-menu-sec">Camera View</div>
+  <div class="mob-menu-row">
+    <button id="mob-cam-room" class="active">Orbit</button>
+    <button id="mob-cam-seat">1st-Person</button>
+    <button id="mob-cam-board">Board</button>
+  </div>
+  <div class="mob-menu-sec">Table Controls</div>
+  <div class="mob-menu-row two">
+    <button id="mob-btn-mic">🎙 VC: Off</button>
+    <button id="mob-btn-vc-reconn" class="hidden">↻ Rebuild VC</button>
+    <button id="mob-btn-pause" class="hidden">⏸ Pause</button>
+  </div>
+  <button id="mob-btn-menu" style="border-color:rgba(255,120,100,0.45);color:#ffb3a7;">Leave to Title Menu</button>
 </div>
 
 <!-- Floating On-Screen Turn Timer -->
@@ -450,11 +524,12 @@
 </div>
 
 <!-- Right Drawer: Council Log, Player Dossiers, and (Spectate-only) AI Brain -->
-<div id="side-drawer" class="hidden">
+<div id="side-drawer" class="hidden collapsed">
   <div class="drawer-tabs">
     <button id="tab-log" class="active">Council Log</button>
     <button id="tab-dossiers">Dossiers</button>
     <button id="tab-brain" class="hidden">AI Brain</button>
+    <button id="btn-drawer-close" title="Close panel" aria-label="Close">✕</button>
   </div>
   <div class="drawer-body" id="drawer-log"></div>
   <div class="drawer-body hidden" id="drawer-dossiers"></div>
@@ -467,7 +542,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v5.6</span></div>
+    <div><span class="ver-badge">v5.7</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -588,7 +663,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.6</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.7</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -667,6 +742,24 @@
 <script>
 (() => {
   'use strict';
+
+  function detectMobile() {
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const uaMob = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    return !!(coarse || uaMob || window.innerWidth <= 820);
+  }
+  function applyResponsiveClass() {
+    const isMob = detectMobile();
+    document.body.classList.toggle('is-mobile', isMob);
+    document.body.classList.toggle('is-portrait', window.innerHeight > window.innerWidth);
+    const tip = document.getElementById('action-tip');
+    if (tip) {
+      tip.textContent = isMob
+        ? 'Swipe to look · Pinch to zoom · Tap any seat for Dossier'
+        : 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
+    }
+  }
+  applyResponsiveClass();
 
   /* =========================================================================
      0. SUPABASE CONFIG & SAFE STORAGE
@@ -1585,7 +1678,8 @@
     init() {
       const wrap = document.getElementById('canvas-wrap');
       this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const isMobInit = detectMobile();
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobInit ? 1.5 : 2));
       this.renderer.setSize(window.innerWidth, window.innerHeight);
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1612,7 +1706,8 @@
       this.scene.add(new THREE.AmbientLight(0xffe4c4, 0.48));
       const overhead = new THREE.SpotLight(0xffdfb0, 1.85, 34, Math.PI / 2.5, 0.48, 1.1);
       overhead.position.set(0, 10.5, 0.5); overhead.castShadow = true;
-      overhead.shadow.mapSize.width = 1024; overhead.shadow.mapSize.height = 1024; overhead.shadow.bias = -0.0005;
+      const smSize = isMobInit ? 512 : 1024;
+      overhead.shadow.mapSize.width = smSize; overhead.shadow.mapSize.height = smSize; overhead.shadow.bias = -0.0005;
       this.scene.add(overhead);
 
       const rimLight = new THREE.PointLight(0xd9683b, 0.55, 22); rimLight.position.set(-7, 4.5, -6); this.scene.add(rimLight);
@@ -2042,7 +2137,14 @@
       document.getElementById('btn-cam-seat').classList.toggle('active', mode === 'seat');
       document.getElementById('btn-cam-board').classList.toggle('active', mode === 'board');
       document.getElementById('btn-cam-room').classList.toggle('active', mode === 'room');
-      const targetFov = mode === 'seat' ? 58 : 46;
+      const mSeat = document.getElementById('mob-cam-seat');
+      const mBoard = document.getElementById('mob-cam-board');
+      const mRoom = document.getElementById('mob-cam-room');
+      if (mSeat) mSeat.classList.toggle('active', mode === 'seat');
+      if (mBoard) mBoard.classList.toggle('active', mode === 'board');
+      if (mRoom) mRoom.classList.toggle('active', mode === 'room');
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const targetFov = mode === 'seat' ? (isPortrait ? 66 : 58) : (isPortrait ? 68 : 56);
       if (this.camera && this.camera.fov !== targetFov) {
         this.camera.fov = targetFov;
         this.camera.updateProjectionMatrix();
@@ -2054,54 +2156,105 @@
         m.visible = !(mode === 'seat' && G.mode !== 'watch' && i === G.mySeatIdx);
       });
       if (mode === 'seat') { this.targetFpYaw = 0; this.targetFpPitch = -0.34; }
-      else if (mode === 'board') { this.targetYaw = 0; this.targetPitch = 1.44; this.targetDist = 5.3; this.targetLook.set(0, 0.05, -0.05); }
-      else if (mode === 'room') { this.targetYaw = 0.0; this.targetPitch = 0.84; this.targetDist = 17.8; this.targetLook.set(0, -0.35, 0.35); }
+      else if (mode === 'board') { this.targetYaw = 0; this.targetPitch = 1.44; this.targetDist = isPortrait ? 7.4 : 5.3; this.targetLook.set(0, 0.05, -0.05); }
+      else if (mode === 'room') { this.targetYaw = 0.0; this.targetPitch = isPortrait ? 0.88 : 0.84; this.targetDist = isPortrait ? 19.2 : 16.0; this.targetLook.set(0, isPortrait ? -0.55 : -0.35, 0.35); }
     },
 
     bindCameraControls(el) {
+      this.activePointers = new Map();
+      this.lastPinchDist = null;
+      const pinchDist = () => {
+        const pts = Array.from(this.activePointers.values());
+        if (pts.length < 2) return null;
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      };
       el.addEventListener('pointerdown', e => {
-        this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY;
+        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.activePointers.size === 1) {
+          this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY;
+          this.lastPinchDist = null;
+        } else if (this.activePointers.size >= 2) {
+          this.dragging = false;
+          this.lastPinchDist = pinchDist();
+        }
         AUDIO.init();
         document.querySelectorAll('#remote-audio-sink audio').forEach(a => a.play().catch(() => {}));
       });
       window.addEventListener('pointermove', e => {
+        if (!this.activePointers.has(e.pointerId)) return;
+        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.activePointers.size >= 2) {
+          const d = pinchDist();
+          if (d !== null && this.lastPinchDist !== null) {
+            const delta = d - this.lastPinchDist;
+            if (this.camMode === 'seat') {
+              const nextFov = Math.max(40, Math.min(78, this.camera.fov - delta * 0.09));
+              if (nextFov !== this.camera.fov) { this.camera.fov = nextFov; this.camera.updateProjectionMatrix(); }
+            } else {
+              this.targetDist = Math.max(4.4, Math.min(26.0, this.targetDist - delta * 0.055));
+            }
+          }
+          this.lastPinchDist = d;
+          return;
+        }
         if (!this.dragging) return;
         const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
         this.lastX = e.clientX; this.lastY = e.clientY;
+        const mob = document.body.classList.contains('is-mobile');
         if (this.camMode === 'seat') {
-          this.targetFpYaw = Math.max(-1.35, Math.min(1.35, this.targetFpYaw - dx * 0.0048));
-          this.targetFpPitch = Math.max(-0.85, Math.min(0.24, this.targetFpPitch - dy * 0.0042));
+          this.targetFpYaw = Math.max(-1.45, Math.min(1.45, this.targetFpYaw - dx * (mob ? 0.0145 : 0.0105)));
+          this.targetFpPitch = Math.max(-0.85, Math.min(0.28, this.targetFpPitch - dy * (mob ? 0.0125 : 0.0088)));
         } else {
-          this.targetYaw -= dx * 0.0055;
-          this.targetPitch = Math.max(0.22, Math.min(1.48, this.targetPitch + dy * 0.0055));
+          this.targetYaw -= dx * (mob ? 0.0155 : 0.0115);
+          this.targetPitch = Math.max(0.22, Math.min(1.48, this.targetPitch + dy * (mob ? 0.0135 : 0.010)));
         }
       });
-      window.addEventListener('pointerup', () => { this.dragging = false; });
+      const endPointer = e => {
+        this.activePointers.delete(e.pointerId);
+        if (this.activePointers.size === 1) {
+          const rem = Array.from(this.activePointers.values())[0];
+          this.dragging = true; this.lastX = rem.x; this.lastY = rem.y;
+          this.lastPinchDist = null;
+        } else if (this.activePointers.size === 0) {
+          this.dragging = false; this.lastPinchDist = null;
+        }
+      };
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
       el.addEventListener('wheel', e => {
         e.preventDefault();
         if (this.camMode === 'seat') {
-          this.targetFpPitch = Math.max(-0.85, Math.min(0.24, this.targetFpPitch - e.deltaY * 0.0007));
+          this.targetFpPitch = Math.max(-0.85, Math.min(0.28, this.targetFpPitch - e.deltaY * 0.0018));
         } else {
-          this.targetDist = Math.max(4.4, Math.min(24.0, this.targetDist + e.deltaY * 0.008));
+          this.targetDist = Math.max(4.4, Math.min(26.0, this.targetDist + e.deltaY * 0.022));
         }
       }, { passive: false });
     },
 
     onResize() {
+      applyResponsiveClass();
+      const isPortrait = window.innerHeight > window.innerWidth;
+      const targetFov = this.camMode === 'seat' ? (isPortrait ? 66 : 58) : (isPortrait ? 68 : 56);
+      if (this.camera.fov !== targetFov) this.camera.fov = targetFov;
       this.camera.aspect = window.innerWidth / window.innerHeight;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
+      const bar = document.getElementById('top-bar');
+      if (bar && !bar.classList.contains('hidden')) {
+        const topPx = Math.max(42, Math.ceil(bar.getBoundingClientRect().bottom + 6));
+        document.documentElement.style.setProperty('--hud-top', topPx + 'px');
+      }
     },
 
     animate() {
       requestAnimationFrame(() => this.animate());
       const t = performance.now() * 0.001;
-      this.fpYaw += (this.targetFpYaw - this.fpYaw) * 0.12;
-      this.fpPitch += (this.targetFpPitch - this.fpPitch) * 0.12;
-      this.yaw += (this.targetYaw - this.yaw) * 0.08;
-      this.pitch += (this.targetPitch - this.pitch) * 0.08;
-      this.dist += (this.targetDist - this.dist) * 0.08;
-      this.lookTarget.lerp(this.targetLook, 0.08);
+      this.fpYaw += (this.targetFpYaw - this.fpYaw) * 0.24;
+      this.fpPitch += (this.targetFpPitch - this.fpPitch) * 0.24;
+      this.yaw += (this.targetYaw - this.yaw) * 0.22;
+      this.pitch += (this.targetPitch - this.pitch) * 0.22;
+      this.dist += (this.targetDist - this.dist) * 0.22;
+      this.lookTarget.lerp(this.targetLook, 0.22);
 
       let sx = 0, sy = 0;
       if (this.shakeTime > 0) { this.shakeTime -= 0.016; const s = this.shakeTime * 0.24; sx = (Math.random() - 0.5) * s; sy = (Math.random() - 0.5) * s; }
@@ -3114,7 +3267,12 @@
       document.getElementById('top-bar').classList.remove('hidden');
       document.getElementById('gov-plaque').classList.remove('hidden');
       document.getElementById('action-dock').classList.remove('hidden');
-      document.getElementById('side-drawer').classList.remove('hidden');
+      const drawerEl = document.getElementById('side-drawer');
+      drawerEl.classList.remove('hidden');
+      drawerEl.classList.add('collapsed');
+      document.getElementById('btn-drawer').classList.remove('active');
+      document.getElementById('mobile-menu-pop').classList.add('hidden');
+      document.getElementById('btn-mob-menu').classList.remove('active');
       requestAnimationFrame(() => {
         const bar = document.getElementById('top-bar');
         if (bar) {
@@ -3136,10 +3294,24 @@
       tb.classList.toggle('hidden', !showBrain);
       tb.textContent = this.mode === 'watch' ? 'AI Brain' : 'AI Stats';
       document.getElementById('btn-vc-reconnect').classList.toggle('hidden', !NET.active);
+      const mobVcRe = document.getElementById('mob-btn-vc-reconn');
+      if (mobVcRe) mobVcRe.classList.toggle('hidden', !NET.active);
       const pBtn = document.getElementById('btn-pause');
+      const mobPBtn = document.getElementById('mob-btn-pause');
+      const showPause = !!(NET.active && NET.isHost);
       if (pBtn) {
-        pBtn.classList.toggle('hidden', !(NET.active && NET.isHost));
+        pBtn.classList.toggle('hidden', !showPause);
         pBtn.textContent = '⏸ Pause'; pBtn.classList.remove('active');
+      }
+      if (mobPBtn) {
+        mobPBtn.classList.toggle('hidden', !showPause);
+        mobPBtn.textContent = '⏸ Pause'; mobPBtn.classList.remove('active');
+      }
+      const mobRoomWrap = document.getElementById('mob-meta-room-wrap');
+      const mobRoomEl = document.getElementById('mob-meta-room');
+      if (mobRoomWrap && mobRoomEl) {
+        if (NET.active && NET.roomCode) { mobRoomEl.textContent = NET.roomCode; mobRoomWrap.classList.remove('hidden'); }
+        else { mobRoomWrap.classList.add('hidden'); }
       }
       SCENE.setCameraPreset('room');
       UI.switchDrawerTab(this.mode === 'watch' ? 'brain' : 'dossiers');
@@ -4254,7 +4426,7 @@
       document.getElementById('hud-comm').textContent = `☭ ${G.comm}/6`;
       document.getElementById('hud-deck').textContent = `Deck ${G.deckCount !== undefined ? G.deckCount : G.deck.length}`;
       document.getElementById('hud-w-claimed').textContent = `★ Seen: ${G.whiteClaimedSeen || 0}`;
-      document.getElementById('hud-tracker').textContent = `Tracker ${G.tracker}/3`;
+      document.getElementById('hud-tracker').textContent = document.body.classList.contains('is-mobile') ? `T ${G.tracker}/3` : `Tracker ${G.tracker}/3`;
       document.getElementById('hud-sz').classList.toggle('hidden', G.comm < 3);
 
       const secP = G.players[G.sec];
@@ -4265,6 +4437,20 @@
       if (gSec) gSec.textContent = secP ? secP.name : '—';
       if (gPrem) gPrem.textContent = premP ? premP.name : 'Choosing…';
       if (gW) gW.textContent = `${G.whiteClaimedSeen || 0} (Cycle ${G.whiteClaimedCycle || 0}/6)`;
+      const mPhase = document.getElementById('mob-meta-phase');
+      const mDeck = document.getElementById('mob-meta-deck');
+      const mSec = document.getElementById('mob-meta-sec');
+      const mPrem = document.getElementById('mob-meta-prem');
+      if (mPhase) mPhase.textContent = `R${G.round} · ${G.phase.replace(/_/g, ' ').toUpperCase()}`;
+      if (mDeck) mDeck.textContent = `${G.deckCount !== undefined ? G.deckCount : G.deck.length} · ★ ${G.whiteClaimedSeen || 0}`;
+      if (mSec) mSec.textContent = secP ? secP.name : '—';
+      if (mPrem) mPrem.textContent = premP ? premP.name : 'Choosing…';
+      const pDesk = document.getElementById('btn-pause');
+      const pMob = document.getElementById('mob-btn-pause');
+      if (pDesk && pMob) { pMob.textContent = pDesk.textContent; pMob.classList.toggle('active', pDesk.classList.contains('active')); }
+      const micDesk = document.getElementById('mic-label');
+      const micMob = document.getElementById('mob-btn-mic');
+      if (micDesk && micMob) { micMob.textContent = '🎙 ' + micDesk.textContent; }
 
       this.renderSeatTags();
       this.renderDrawer();
@@ -4685,6 +4871,8 @@
     document.getElementById('top-bar').classList.add('hidden');
     document.getElementById('action-dock').classList.add('hidden');
     document.getElementById('side-drawer').classList.add('hidden');
+    document.getElementById('mobile-menu-pop').classList.add('hidden');
+    document.getElementById('btn-mob-menu').classList.remove('active');
   };
   document.getElementById('btn-play-again').addEventListener('click', returnToTitle);
   document.getElementById('btn-new').addEventListener('click', () => {
@@ -4710,6 +4898,64 @@
     const d = document.getElementById('side-drawer');
     d.classList.toggle('collapsed');
     e.target.classList.toggle('active', !d.classList.contains('collapsed'));
+    document.getElementById('mobile-menu-pop').classList.add('hidden');
+    document.getElementById('btn-mob-menu').classList.remove('active');
+  });
+  document.getElementById('btn-drawer-close').addEventListener('click', () => {
+    document.getElementById('side-drawer').classList.add('collapsed');
+    document.getElementById('btn-drawer').classList.remove('active');
+  });
+  const closeMobMenu = () => {
+    document.getElementById('mobile-menu-pop').classList.add('hidden');
+    document.getElementById('btn-mob-menu').classList.remove('active');
+  };
+  document.getElementById('btn-mob-menu').addEventListener('click', e => {
+    e.stopPropagation();
+    const pop = document.getElementById('mobile-menu-pop');
+    const willOpen = pop.classList.contains('hidden');
+    pop.classList.toggle('hidden', !willOpen);
+    document.getElementById('btn-mob-menu').classList.toggle('active', willOpen);
+    if (willOpen) {
+      const micDesk = document.getElementById('mic-label');
+      const micMob = document.getElementById('mob-btn-mic');
+      if (micDesk && micMob) micMob.textContent = '🎙 ' + micDesk.textContent;
+      const pDesk = document.getElementById('btn-pause');
+      const pMob = document.getElementById('mob-btn-pause');
+      if (pDesk && pMob) { pMob.textContent = pDesk.textContent; pMob.classList.toggle('active', pDesk.classList.contains('active')); }
+    }
+  });
+  document.getElementById('mob-cam-room').addEventListener('click', () => { SCENE.setCameraPreset('room'); closeMobMenu(); });
+  document.getElementById('mob-cam-seat').addEventListener('click', () => { SCENE.setCameraPreset('seat'); closeMobMenu(); });
+  document.getElementById('mob-cam-board').addEventListener('click', () => { SCENE.setCameraPreset('board'); closeMobMenu(); });
+  document.getElementById('mob-btn-mic').addEventListener('click', () => {
+    AUDIO.toggleMic();
+    setTimeout(() => {
+      const micDesk = document.getElementById('mic-label');
+      const micMob = document.getElementById('mob-btn-mic');
+      if (micDesk && micMob) micMob.textContent = '🎙 ' + micDesk.textContent;
+    }, 120);
+  });
+  document.getElementById('mob-btn-vc-reconn').addEventListener('click', () => { NET.rebuildVoiceMesh(); closeMobMenu(); });
+  document.getElementById('mob-btn-pause').addEventListener('click', () => {
+    G.toggleMultiplayerPause();
+    setTimeout(() => {
+      const pDesk = document.getElementById('btn-pause');
+      const pMob = document.getElementById('mob-btn-pause');
+      if (pDesk && pMob) { pMob.textContent = pDesk.textContent; pMob.classList.toggle('active', pDesk.classList.contains('active')); }
+    }, 80);
+  });
+  document.getElementById('mob-btn-menu').addEventListener('click', () => {
+    closeMobMenu();
+    document.getElementById('btn-new').click();
+  });
+  document.getElementById('mob-meta-room').addEventListener('click', () => {
+    document.getElementById('hud-room-code').click();
+  });
+  document.addEventListener('click', e => {
+    const pop = document.getElementById('mobile-menu-pop');
+    if (!pop.classList.contains('hidden') && !pop.contains(e.target) && e.target.id !== 'btn-mob-menu') {
+      closeMobMenu();
+    }
   });
   document.getElementById('tab-log').addEventListener('click', () => UI.switchDrawerTab('log'));
   document.getElementById('tab-dossiers').addEventListener('click', () => UI.switchDrawerTab('dossiers'));
