@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v5.4</title>
+<title>Sneaky Stalin 3D — v5.5</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -390,7 +390,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver" id="hud-version">v5.4</span>
+    <span class="stat-chip ver" id="hud-version">v5.5</span>
     <span class="stat-chip code hidden" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -403,9 +403,10 @@
   </div>
   <div class="hud-group">
     <button id="btn-role" title="Peek at your secret dossier">My Role</button>
-    <button id="btn-cam-seat" class="active" title="First-person seat view (click again to recenter)">1st-Person</button>
+    <button id="btn-cam-seat" title="First-person seat view (click again to recenter)">1st-Person</button>
     <button id="btn-cam-board" title="Overhead view of policy boards">Board</button>
-    <button id="btn-cam-room" title="Wide room orbit view">Orbit</button>
+    <button id="btn-cam-room" class="active" title="Wide room orbit view">Orbit</button>
+    <button id="btn-pause" class="hidden" title="Host-only: pause or resume the turn clock for discussion">⏸ Pause</button>
     <button id="btn-mic" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
     <button id="btn-vc-reconnect" class="hidden" title="Force-rebuild all voice connections">↻ VC</button>
     <button id="btn-drawer" class="active">Dossiers</button>
@@ -466,7 +467,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v5.4</span></div>
+    <div><span class="ver-badge">v5.5</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -522,6 +523,15 @@
           </div>
         </div>
 
+        <div class="setting-row" id="row-diff">
+          <label class="setting-label">Bot Intelligence</label>
+          <div class="pill-row" id="diff-pills">
+            <button class="pill-btn" data-diff="beginner">Beginners</button>
+            <button class="pill-btn selected" data-diff="advanced">Game Theory</button>
+            <button class="pill-btn" data-diff="random">Mixed</button>
+          </div>
+        </div>
+
         <div class="setting-row" id="row-presence">
           <label class="setting-label">Table Presence (Trust &amp; Persuasion)</label>
           <div class="pill-row" id="presence-pills">
@@ -533,8 +543,8 @@
         <div class="setting-row">
           <label class="setting-label">Table Pacing</label>
           <div class="pill-row" id="speed-pills">
-            <button class="pill-btn selected" data-speed="normal">Normal (Readable Talk)</button>
-            <button class="pill-btn" data-speed="fast">Fast Rounds</button>
+            <button class="pill-btn selected" data-speed="normal">Slow (Readable)</button>
+            <button class="pill-btn" data-speed="fast">Fast (Snappy)</button>
           </div>
         </div>
 
@@ -578,7 +588,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.4</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.5</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -677,6 +687,7 @@
     role: 'random',
     timer: 0,
     speed: 'normal',
+    diff: loadPref('diff', 'advanced'),
     presence: loadPref('presence', 'normie'),
     view: '3d'
   };
@@ -1563,7 +1574,7 @@
     seatMeshes: [], seatPositions: [], ballotMeshes: [], enactedCardMeshes: [], flyingCards: [],
     tex: {}, renderedW: 0, renderedC: 0,
 
-    camMode: 'seat',
+    camMode: 'room',
     fpYaw: 0, fpPitch: -0.34, targetFpYaw: 0, targetFpPitch: -0.34,
     yaw: 0, pitch: 0.92, dist: 14.4,
     targetYaw: 0, targetPitch: 0.92, targetDist: 14.4,
@@ -1703,24 +1714,245 @@
         g.position.set(x, 0, z);
         // Pure Y-axis yaw toward center avoids Three.js lookAt() Euler x=pi/z=pi flip!
         g.rotation.set(0, Math.atan2(-x, -z), 0);
+        const plName = (G.players[i] && G.players[i].name) || ('P' + i);
+        let seed = (i + 1) * 2654435761;
+        for (let ci = 0; ci < plName.length; ci++) seed = ((seed ^ plName.charCodeAt(ci)) * 16777619) >>> 0;
+        const rnd = (n) => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed % n; };
+        const isFem = /^(anya|katya|olga|natasha|elena|sonya|maria|svetlana|irina|nadia|vera|tanya|mila|daria)/i.test(plName);
+
+        // --- Grounded Soviet Council Chair (floor is y = -2.2, table top is y = 0) ---
+        const chairGroup = new THREE.Group();
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x342014, roughness: 0.72, metalness: 0.06 });
+        const cushMat = new THREE.MeshStandardMaterial({ color: 0x4b1d19, roughness: 0.85 });
+        const seatFrame = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.10, 0.88), woodMat);
+        seatFrame.position.set(0, -0.86, -0.14); seatFrame.castShadow = true; seatFrame.receiveShadow = true;
+        const seatCush = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.09, 0.78), cushMat);
+        seatCush.position.set(0, -0.78, -0.12); seatCush.castShadow = true;
+        chairGroup.add(seatFrame, seatCush);
+
+        // 4 sturdy legs reaching the floor (y = -2.2) + cross stretchers
+        const legGeo = new THREE.BoxGeometry(0.085, 1.36, 0.085);
+        [[-0.42, -0.51], [0.42, -0.51], [-0.42, 0.24], [0.42, 0.24]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(legGeo, woodMat);
+          leg.position.set(lx, -1.52, lz); leg.castShadow = true;
+          chairGroup.add(leg);
+        });
+        const stretchL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.76), woodMat);
+        stretchL.position.set(-0.42, -1.78, -0.14);
+        const stretchR = stretchL.clone(); stretchR.position.x = 0.42;
+        const stretchB = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.055, 0.055), woodMat);
+        stretchB.position.set(0, -1.78, -0.51);
+        chairGroup.add(stretchL, stretchR, stretchB);
+
+        // Connected backrest posts + upholstered back panel rising cleanly from seat
+        const backPostGeo = new THREE.BoxGeometry(0.085, 1.72, 0.09);
+        const postL = new THREE.Mesh(backPostGeo, woodMat); postL.position.set(-0.42, 0.04, -0.54); postL.castShadow = true;
+        const postR = postL.clone(); postR.position.x = 0.42;
+        const backRailTop = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.11, 0.10), woodMat);
+        backRailTop.position.set(0, 0.88, -0.54);
+        const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.48, 0.09), cushMat);
+        backPanel.position.set(0, 0.08, -0.52); backPanel.castShadow = true;
+        chairGroup.add(postL, postR, backRailTop, backPanel);
+
+        // Armrests with front supports connecting to seat
+        [-0.45, 0.45].forEach(ax => {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.07, 0.74), woodMat);
+          arm.position.set(ax, -0.34, -0.18); arm.castShadow = true;
+          const sup = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.48, 0.07), woodMat);
+          sup.position.set(ax, -0.58, 0.14);
+          chairGroup.add(arm, sup);
+        });
+
+        // --- Distinct Seated Player Avatar ---
         const bodyGroup = new THREE.Group();
-        const hueColor = new THREE.Color().setHSL((i * 0.11 + 0.05) % 1, 0.25, 0.26);
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.52, 1.05, 16), new THREE.MeshStandardMaterial({ color: hueColor, roughness: 0.8 }));
-        torso.position.y = 0.25; torso.castShadow = true;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 14), new THREE.MeshStandardMaterial({ color: 0xd8b498, roughness: 0.65 }));
-        head.position.y = 1.04; head.castShadow = true;
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.29, 0.14, 16), new THREE.MeshStandardMaterial({ color: i === mySeatIdx ? 0x2a4f66 : 0x2e2620, roughness: 0.7 }));
-        cap.position.y = 1.24;
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1a120d });
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeMat); eyeL.position.set(-0.095, 1.07, 0.255);
-        const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), eyeMat); eyeR.position.set(0.095, 1.07, 0.255);
-        bodyGroup.add(torso, head, cap, eyeL, eyeR);
-        const chairBack = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.25, 0.12), new THREE.MeshStandardMaterial({ color: 0x2d1b11, roughness: 0.75 }));
-        chairBack.position.set(0, 0.55, -0.58); chairBack.castShadow = true;
+        const skinPal = ['#ebd0b9', '#dfb796', '#d2a17c', '#f2d9c5', '#c5926c'];
+        const coatPal = [0x2b3a34, 0x3b2c26, 0x263447, 0x452727, 0x383a2c, 0x2c2836, 0x423526, 0x213538, 0x4a2f36, 0x2f3136];
+        const hairPal = [0x1c1410, 0x3d281a, 0x5c3c24, 0x7a6550, 0x9c968e, 0x2a1d15, 0x8a4b2a];
+        const skinHex = skinPal[rnd(skinPal.length)];
+        const coatHex = coatPal[(i + rnd(3)) % coatPal.length];
+        const hairHex = hairPal[rnd(hairPal.length)];
+        const outfitStyle = rnd(3); // 0: tunic w/ buttons, 1: coat w/ lapel & tie, 2: coat w/ scarf
+        const exprType = rnd(4);    // 0: stoic, 1: furrowed, 2: smirk, 3: raised brow
+        const hairStyle = isFem ? rnd(3) : rnd(5);
+        const facialHair = isFem ? 0 : rnd(5); // 0: none, 1: handlebar stache, 2: chevron stache, 3: goatee, 4: full beard
+        const hasGlasses = rnd(10) < 3;
+        const hasHat = !isFem && rnd(10) < 3 ? (rnd(2) + 1) : (isFem && rnd(10) < 2 ? 3 : 0); // 1: officer cap, 2: ushanka, 3: beret
+
+        const coatMat = new THREE.MeshStandardMaterial({ color: coatHex, roughness: 0.78 });
+        const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e1a18, roughness: 0.82 });
+        const accentMat = new THREE.MeshStandardMaterial({ color: i === mySeatIdx ? 0x3b6f8c : (rnd(2) ? 0x8c241b : 0xb58f45), roughness: 0.65 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairHex, roughness: 0.85 });
+
+        // Seated hips & thighs resting solidly on seat cushion
+        const hips = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.24, 0.56), darkMat);
+        hips.position.set(0, -0.62, -0.10); hips.castShadow = true;
+        const thighL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.55, 10), darkMat);
+        thighL.rotation.x = Math.PI / 2; thighL.position.set(-0.18, -0.64, 0.22);
+        const thighR = thighL.clone(); thighR.position.x = 0.18;
+        bodyGroup.add(hips, thighL, thighR);
+
+        // Torso & shoulders
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(isFem ? 0.30 : 0.36, isFem ? 0.34 : 0.40, 0.96, 16), coatMat);
+        torso.position.set(0, -0.04, -0.12); torso.castShadow = true;
+        const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(isFem ? 0.15 : 0.18, 12, 10), coatMat);
+        shoulderL.position.set(isFem ? -0.32 : -0.38, 0.34, -0.12);
+        const shoulderR = shoulderL.clone(); shoulderR.position.x = -shoulderL.position.x;
+        // Arms angled forward toward the table
+        const armGeo = new THREE.CylinderGeometry(0.095, 0.085, 0.68, 10);
+        const armL = new THREE.Mesh(armGeo, coatMat); armL.position.set(-0.38, 0.02, 0.06); armL.rotation.x = 0.58; armL.rotation.z = -0.12;
+        const armR = new THREE.Mesh(armGeo, coatMat); armR.position.set(0.38, 0.02, 0.06); armR.rotation.x = 0.58; armR.rotation.z = 0.12;
+        bodyGroup.add(torso, shoulderL, shoulderR, armL, armR);
+
+        // Outfit details
+        if (outfitStyle === 0) {
+          // Military tunic with brass buttons & epaulettes
+          const brassM = new THREE.MeshStandardMaterial({ color: 0xd4ad5c, roughness: 0.35, metalness: 0.7 });
+          [-0.12, 0.06, 0.24].forEach(by => {
+            const btn = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), brassM);
+            btn.position.set(0, by, 0.23); bodyGroup.add(btn);
+          });
+          [-0.35, 0.35].forEach(ex => {
+            const ep = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.035, 0.09), brassM);
+            ep.position.set(ex, 0.47, -0.12); bodyGroup.add(ep);
+          });
+        } else if (outfitStyle === 1) {
+          // Shirt + tie / lapels
+          const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.38, 0.06), new THREE.MeshStandardMaterial({ color: 0xe6dfd3, roughness: 0.7 }));
+          shirt.position.set(0, 0.24, 0.21);
+          const tie = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.34, 0.07), accentMat);
+          tie.position.set(0, 0.18, 0.225);
+          bodyGroup.add(shirt, tie);
+        } else {
+          // Scarf / collar wrap
+          const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.065, 8, 18), accentMat);
+          scarf.rotation.x = Math.PI / 2; scarf.position.set(0, 0.45, -0.06);
+          bodyGroup.add(scarf);
+        }
+
+        // Neck + procedural expressive face texture on head
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.18, 10), new THREE.MeshStandardMaterial({ color: skinHex, roughness: 0.65 }));
+        neck.position.set(0, 0.50, -0.08);
+        const fCan = document.createElement('canvas'); fCan.width = 256; fCan.height = 128;
+        const fx = fCan.getContext('2d');
+        fx.fillStyle = skinHex; fx.fillRect(0, 0, 256, 128);
+        // Subtle cheeks
+        fx.fillStyle = isFem ? 'rgba(195,90,85,0.22)' : 'rgba(165,85,70,0.12)';
+        fx.beginPath(); fx.arc(98, 76, 12, 0, Math.PI * 2); fx.arc(158, 76, 12, 0, Math.PI * 2); fx.fill();
+        // Eyes (front of sphere maps around x=128 when head rotated y = -Math.PI/2)
+        const eyeCol = ['#241a14', '#2a4152', '#3a4a2e', '#3d281c'][rnd(4)];
+        [106, 150].forEach(ex => {
+          fx.fillStyle = '#f5f0e8'; fx.beginPath(); fx.ellipse(ex, 60, 8, 5.5, 0, 0, Math.PI * 2); fx.fill();
+          fx.fillStyle = eyeCol; fx.beginPath(); fx.arc(ex, 60, 4.2, 0, Math.PI * 2); fx.fill();
+          fx.fillStyle = '#100c0a'; fx.beginPath(); fx.arc(ex, 60, 2.1, 0, Math.PI * 2); fx.fill();
+          fx.fillStyle = '#ffffff'; fx.beginPath(); fx.arc(ex + 1.5, 58.5, 1.1, 0, Math.PI * 2); fx.fill();
+        });
+        // Eyebrows (expression-driven)
+        fx.strokeStyle = '#' + hairHex.toString(16).padStart(6, '0'); fx.lineWidth = isFem ? 2.6 : 3.8; fx.lineCap = 'round';
+        fx.beginPath();
+        if (exprType === 1) { fx.moveTo(96, 48); fx.lineTo(116, 53); fx.moveTo(160, 48); fx.lineTo(140, 53); }
+        else if (exprType === 3) { fx.moveTo(96, 50); fx.lineTo(116, 48); fx.moveTo(140, 46); fx.lineTo(160, 43); }
+        else { fx.moveTo(96, 50); fx.lineTo(116, 49); fx.moveTo(140, 49); fx.lineTo(160, 50); }
+        fx.stroke();
+        // Nose shadow
+        fx.strokeStyle = 'rgba(70,40,25,0.35)'; fx.lineWidth = 2;
+        fx.beginPath(); fx.moveTo(128, 62); fx.lineTo(125, 76); fx.lineTo(131, 77); fx.stroke();
+        // Mouth (expression-driven)
+        fx.strokeStyle = isFem ? '#9c4242' : '#5e3229'; fx.lineWidth = isFem ? 3.2 : 2.6;
+        fx.beginPath();
+        if (exprType === 2) { fx.moveTo(116, 89); fx.quadraticCurveTo(130, 94, 143, 85); }
+        else if (exprType === 1) { fx.moveTo(116, 91); fx.quadraticCurveTo(128, 86, 140, 91); }
+        else { fx.moveTo(117, 89); fx.lineTo(139, 89); }
+        fx.stroke();
+        const faceTex = new THREE.CanvasTexture(fCan);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16), new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.62 }));
+        head.position.set(0, 0.80, -0.06); head.rotation.y = -Math.PI / 2; head.castShadow = true;
+        bodyGroup.add(neck, head);
+
+        // Hairstyles
+        if (isFem) {
+          const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.285, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+          topHair.position.set(0, 0.82, -0.08);
+          bodyGroup.add(topHair);
+          if (hairStyle === 0) {
+            // Bob / shoulder hair
+            const sideL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.42, 10), hairMat); sideL.position.set(-0.22, 0.66, -0.10);
+            const sideR = sideL.clone(); sideR.position.x = 0.22;
+            const backH = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.14), hairMat); backH.position.set(0, 0.65, -0.27);
+            bodyGroup.add(sideL, sideR, backH);
+          } else {
+            // Updo bun
+            const bun = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), hairMat);
+            bun.position.set(0, 0.90, -0.34);
+            bodyGroup.add(bun);
+          }
+        } else if (hairStyle !== 4) {
+          // Non-bald male hair
+          const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.282, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+          hairCap.position.set(0, 0.83, -0.08);
+          bodyGroup.add(hairCap);
+          if (hairStyle === 1) {
+            const pompadour = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.24), hairMat);
+            pompadour.position.set(0, 1.05, 0.02); bodyGroup.add(pompadour);
+          }
+        } else {
+          // Receding / bald with side hair ring
+          const fringe = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 8, 16, Math.PI * 1.25), hairMat);
+          fringe.rotation.x = Math.PI / 2; fringe.rotation.z = Math.PI * 0.37; fringe.position.set(0, 0.82, -0.08);
+          bodyGroup.add(fringe);
+        }
+
+        // Facial hair (male)
+        if (facialHair === 1 || facialHair === 2) {
+          // Handlebar or chevron mustache
+          const stache = new THREE.Mesh(new THREE.BoxGeometry(facialHair === 1 ? 0.21 : 0.15, 0.048, 0.06), hairMat);
+          stache.position.set(0, 0.72, 0.20);
+          bodyGroup.add(stache);
+        } else if (facialHair === 3) {
+          // Goatee
+          const goatee = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.11, 8), hairMat);
+          goatee.rotation.x = Math.PI; goatee.position.set(0, 0.62, 0.16);
+          bodyGroup.add(goatee);
+        } else if (facialHair === 4) {
+          // Full trimmed beard
+          const beard = new THREE.Mesh(new THREE.SphereGeometry(0.23, 14, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), hairMat);
+          beard.position.set(0, 0.73, -0.02);
+          bodyGroup.add(beard);
+        }
+
+        // Wire-rim glasses
+        if (hasGlasses) {
+          const glassMat = new THREE.MeshStandardMaterial({ color: 0xc9a86a, metalness: 0.8, roughness: 0.25 });
+          [-0.085, 0.085].forEach(gx => {
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.009, 8, 16), glassMat);
+            rim.position.set(gx, 0.81, 0.215); bodyGroup.add(rim);
+          });
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.012), glassMat);
+          bridge.position.set(0, 0.81, 0.215); bodyGroup.add(bridge);
+        }
+
+        // Hats (only on some players)
+        if (hasHat === 1) {
+          const capMat = new THREE.MeshStandardMaterial({ color: i === mySeatIdx ? 0x2a4f66 : 0x2f3b2e, roughness: 0.7 });
+          const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.25, 0.13, 16), capMat); crown.position.set(0, 1.07, -0.06);
+          const visor = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.025, 14, 1, false, -0.9, 1.8), darkMat); visor.position.set(0, 1.00, 0.06);
+          bodyGroup.add(crown, visor);
+        } else if (hasHat === 2) {
+          // Soviet ushanka fur hat
+          const furMat = new THREE.MeshStandardMaterial({ color: 0x3a322c, roughness: 0.95 });
+          const ush = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.29, 0.22, 16), furMat); ush.position.set(0, 1.05, -0.07);
+          const flapL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.16), furMat); flapL.position.set(-0.28, 0.92, -0.07);
+          const flapR = flapL.clone(); flapR.position.x = 0.28;
+          bodyGroup.add(ush, flapL, flapR);
+        } else if (hasHat === 3) {
+          const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.24, 0.09, 16), accentMat);
+          beret.position.set(0.04, 1.04, -0.08); beret.rotation.z = -0.18;
+          bodyGroup.add(beret);
+        }
+
         const spRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 24), new THREE.MeshBasicMaterial({ color: 0x6ce59c, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
         spRing.rotation.x = -Math.PI / 2; spRing.position.set(0, 0.04, 1.55);
 
-        g.add(bodyGroup, chairBack, spRing); g.userData = { bodyGroup, spRing, dead: false };
+        g.add(chairGroup, bodyGroup, spRing); g.userData = { bodyGroup, spRing, dead: false };
         this.tableGroup.add(g); this.seatMeshes.push(g);
 
         const bx = Math.cos(angle) * 3.85, bz = Math.sin(angle) * 3.85;
@@ -2251,7 +2483,7 @@
         else if (O.V34) O.V34.presence = g3d.presence === 'boss' ? 'boss' : 'normie';
         O.simSetup(g3d.players.length);
         og.mode = g3d.mode === 'watch' ? 'watch' : 'bots';
-        og.botDifficulty = 'advanced';
+        og.botDifficulty = g3d.botDifficulty || 'advanced';
         og.playerCount = g3d.players.length;
         og.roles = g3d.players.map(p => this.mapRole(p.role));
         og.humanPlayerIndex = g3d.mode === 'watch' ? -1 : g3d.mySeatIdx;
@@ -2566,8 +2798,9 @@
     phase: 'setup', drawn: [], passed: [], enacted: null,
     secClaim: null, premClaim: null, votes: [], lastVotes: [], lastVoteRound: 0,
     whiteClaimedSeen: 0, whiteClaimedCycle: 0, pendingHumanVotes: {},
-    presence: 'normie', lastConflict: false, showSoloStats: false,
+    presence: 'normie', botDifficulty: 'advanced', lastConflict: false, showSoloStats: false,
     persuasionBias: 0, persuadeSpeaker: -1, persuadedThisVote: false,
+    nomPersuadeTarget: null, nomPersuadeSpeaker: -1,
     execPersuadeTarget: null, execPersuadeSpeaker: -1, activePower: null,
     pendingPeek: null, pendingInvTarget: null, pendingInvTrueParty: null,
     speakingSeat: -1, speeches: {}, marks: {}, logs: [],
@@ -2663,6 +2896,7 @@
       if (this.turnSeconds > 0 && this.turnRemaining > 0 && !this.winner) {
         this.clientTimerInterval = setInterval(() => {
           if (this.winner) { clearInterval(this.clientTimerInterval); this.clientTimerInterval = null; return; }
+          if (this.paused) return;
           this.turnRemaining = Math.max(0, this.turnRemaining - 1);
           this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
           if (this.turnRemaining <= 0) { clearInterval(this.clientTimerInterval); this.clientTimerInterval = null; }
@@ -2689,8 +2923,8 @@
       box.classList.remove('hidden');
       box.classList.toggle('warn', isLow);
 
-      document.getElementById('timer-hud-label').textContent = this.getTurnTimerLabel();
-      document.getElementById('timer-hud-clock').textContent = formatted;
+      document.getElementById('timer-hud-label').textContent = this.paused ? '⏸ PAUSED BY HOST' : this.getTurnTimerLabel();
+      document.getElementById('timer-hud-clock').textContent = this.paused ? `⏸ ${formatted}` : formatted;
       const hudFill = document.getElementById('timer-hud-fill');
       hudFill.style.width = pct + '%';
       hudFill.classList.toggle('low', isLow);
@@ -2710,14 +2944,31 @@
     },
 
     instant(fn) {
-      // Readable buffer beats so humans can follow bot moves (crisp when Fast is chosen)
-      const delay = this.fast ? 140 : (this.mode === 'watch' ? 650 : 750);
+      // Clear contrast between Fast (snappy) and Slow (relaxed & readable)
+      const delay = this.fast ? 150 : (this.mode === 'watch' ? 1200 : 1550);
       this.timers.push(setTimeout(() => { if (this.paused) { this.pendingStep = fn; return; } fn(); }, delay));
     },
 
     later(fn, ms) {
-      const delay = this.fast ? Math.max(120, Math.floor(ms * 0.35)) : ms;
+      const delay = this.fast ? Math.max(110, Math.floor(ms * 0.22)) : Math.floor(ms * 1.35);
       this.timers.push(setTimeout(() => { if (this.paused) { this.pendingStep = fn; return; } fn(); }, delay));
+    },
+
+    toggleMultiplayerPause() {
+      if (!NET.active || !NET.isHost || this.winner) return;
+      this.paused = !this.paused;
+      const btn = document.getElementById('btn-pause');
+      if (btn) {
+        btn.textContent = this.paused ? '▶ Resume' : '⏸ Pause';
+        btn.classList.toggle('active', this.paused);
+      }
+      if (!this.paused && this.pendingStep) {
+        const fn = this.pendingStep; this.pendingStep = null; fn();
+      }
+      this.renderTimerVisual(this.turnRemaining, this.turnSeconds);
+      UI.showToast(this.paused ? '⏸ Clock Paused by Host for Discussion' : '▶ Clock Resumed by Host', 'sys');
+      this.log(this.paused ? '⏸ Host paused the turn clock for discussion.' : '▶ Host resumed the turn clock.', 'sys');
+      this.broadcastState();
     },
 
 
@@ -2746,6 +2997,7 @@
       this.clearTimers();
       this.paused = false;
       this.presence = (!onlinePeers && SETUP.presence === 'boss') ? 'boss' : 'normie';
+      this.botDifficulty = (!onlinePeers && SETUP.diff) ? SETUP.diff : 'advanced';
       this.showSoloStats = (!onlinePeers && SETUP.mode === 'watch');
       this.lastConflict = false;
 
@@ -2840,6 +3092,12 @@
       tb.classList.toggle('hidden', !showBrain);
       tb.textContent = this.mode === 'watch' ? 'AI Brain' : 'AI Stats';
       document.getElementById('btn-vc-reconnect').classList.toggle('hidden', !NET.active);
+      const pBtn = document.getElementById('btn-pause');
+      if (pBtn) {
+        pBtn.classList.toggle('hidden', !(NET.active && NET.isHost));
+        pBtn.textContent = '⏸ Pause'; pBtn.classList.remove('active');
+      }
+      SCENE.setCameraPreset('room');
       UI.switchDrawerTab(this.mode === 'watch' ? 'brain' : 'dossiers');
       UI.renderRolePopover();
       if (this.mode !== 'watch') {
@@ -2882,7 +3140,7 @@
         whiteClaimedCycle: this.whiteClaimedCycle || 0,
         votedSeats: Object.keys(this.pendingHumanVotes).map(Number),
         activePower: this.activePower, pendingInvTarget: this.pendingInvTarget,
-        turnSeconds: this.turnSeconds, turnRemaining: this.turnRemaining, turnSeats: this.turnSeats,
+        paused: !!this.paused, turnSeconds: this.turnSeconds, turnRemaining: this.turnRemaining, turnSeats: this.turnSeats,
         cns: Array.from(BRAIN.cns), feuds: BRAIN.feuds, invDeclared: BRAIN.invDeclared,
         logs: this.logs.slice(0, 45),
         winner: this.winner, winReason: this.winReason,
@@ -2899,7 +3157,7 @@
     applyRemoteSnapshot(snap) {
       const firstInit = this.players.length !== snap.players.length || document.getElementById('top-bar').classList.contains('hidden');
       const mySec = snap.secretsByPeer ? snap.secretsByPeer[NET.myId] : null;
-      this.mode = 'multi';
+      this.mode = 'multi'; this.paused = !!snap.paused;
       this.round = snap.round; this.white = snap.white; this.comm = snap.comm; this.tracker = snap.tracker;
       this.deckCount = snap.deckCount; this.discardCount = snap.discardCount;
       this.sec = snap.sec; this.prem = snap.prem; this.lastSec = snap.lastSec; this.lastPrem = snap.lastPrem;
@@ -2972,6 +3230,8 @@
 
       if (msg.action === 'nominate' && this.phase === 'nomination' && seat === this.sec && this.isEligiblePremier(msg.payload)) {
         this.selectPremier(msg.payload);
+      } else if (msg.action === 'nom_persuade' && this.phase === 'nom_persuade') {
+        this.applyNomPersuasion(seat, msg.payload);
       } else if (msg.action === 'vote' && this.phase === 'voting') {
         this.pendingHumanVotes[seat] = !!msg.payload;
         this.checkAllHumansVoted();
@@ -3008,7 +3268,23 @@
       const secP = this.players[this.sec];
       const premP = this.prem !== null ? this.players[this.prem] : null;
 
-      if (this.phase === 'nomination') {
+      if (this.phase === 'nom_persuade') {
+        const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
+        if (amHumanAlive) {
+          const btns = elig.map(p => ({
+            label: `Suggest: ${p.name}`,
+            onClick: () => this.submitMyAction('nom_persuade', p.idx)
+          }));
+          btns.push({ label: 'Stay Silent', cls: 'primary', onClick: () => this.submitMyAction('nom_persuade', null) });
+          UI.showAction(
+            `Persuade Nomination — Lobby ${secP.name}`,
+            `Secretary ${secP.name} is picking a Premier. Suggest a candidate (they may or may not listen based on how much they trust you):`,
+            btns, '', false, true
+          );
+        } else {
+          UI.showAction(`${secP.name} is Nominating…`, `Secretary ${secP.name} is choosing a Premier.`, []);
+        }
+      } else if (this.phase === 'nomination') {
         if (amHumanAlive && this.mySeatIdx === this.sec) {
           const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
           UI.showAction('Your Turn — Nominate a Premier', 'Click a glowing seat around the table or pick below.',
@@ -3174,8 +3450,10 @@
     },
 
     showRemoteSpeech(idx, text) {
+      // Suppress bot chat bubbles in Multiplayer so human VC/table stays uncluttered
+      if (NET.active && this.players[idx] && !this.players[idx].isHuman) return;
       this.speakingSeat = idx;
-      const dur = this.fast ? 1700 : 3200;
+      const dur = this.fast ? 1100 : 3400;
       this.speeches[idx] = { text, until: performance.now() + dur };
       AUDIO.playSeatVoice(idx, idx + 1);
       UI.renderSeatTags();
@@ -3209,6 +3487,10 @@
       const secP = this.players[this.sec];
       if (secP.isHuman) {
         this.startTurnTimer(this.sec, () => this.selectPremier(this.botChoosePremier(this.sec)));
+      } else if (this.mode === 'single' && this.players[this.mySeatIdx]?.alive) {
+        this.phase = 'nom_persuade'; this.phaseLocked = false;
+        this.nomPersuadeTarget = null; this.nomPersuadeSpeaker = -1;
+        UI.updateHUD(); this.renderClientActionDock();
       } else {
         this.instant(() => {
           const pick = this.botChoosePremier(this.sec);
@@ -3216,6 +3498,43 @@
           this.selectPremier(pick);
         });
       }
+    },
+
+    applyNomPersuasion(seatIdx, targetIdx) {
+      if (this.phase !== 'nom_persuade' || this.phaseLocked) return;
+      this.phaseLocked = true;
+      this.nomPersuadeSpeaker = seatIdx;
+      this.nomPersuadeTarget = (typeof targetIdx === 'number' && this.isEligiblePremier(targetIdx)) ? targetIdx : null;
+      if (this.nomPersuadeTarget !== null) {
+        const secP = this.players[this.sec], tgtP = this.players[this.nomPersuadeTarget];
+        const msg = `${secP.name}, nominate ${tgtP.name} for Premier!`;
+        this.speak(seatIdx, msg);
+        this.log(`${this.players[seatIdx].name} urged ${secP.name} to nominate ${tgtP.name}.`, 'sys');
+      }
+      this.phase = 'nomination'; this.phaseLocked = false;
+      this.renderClientActionDock();
+      this.instant(() => {
+        const basePick = this.botChoosePremier(this.sec);
+        let finalPick = basePick;
+        const lobbied = this.nomPersuadeTarget, speaker = this.nomPersuadeSpeaker;
+        this.nomPersuadeTarget = null; this.nomPersuadeSpeaker = -1;
+        if (lobbied !== null && lobbied !== basePick && this.isEligiblePremier(lobbied)) {
+          const secP = this.players[this.sec], tgtP = this.players[lobbied];
+          const trust = ORIG_AI.humanTrustWeight(this, this.sec, speaker);
+          // Communists won't give up a Stalin-zone Stalin nomination
+          const keepStalinWin = secP.role !== 'W' && this.comm >= 3 && this.players[basePick]?.role === 'S';
+          const swayChance = keepStalinWin ? 0.05 : Math.max(0.05, Math.min(0.85, (trust - 0.16) * 1.1));
+          if (Math.random() < swayChance) {
+            finalPick = lobbied;
+            this.speak(this.sec, `Fair point, ${this.players[speaker].name} — I nominate ${tgtP.name} for Premier.`);
+          } else {
+            this.speak(this.sec, `I hear you, ${this.players[speaker].name}, but I'm nominating ${this.players[basePick].name}.`);
+          }
+        } else {
+          this.speak(this.sec, `I nominate ${this.players[finalPick].name} for Premier.`);
+        }
+        this.selectPremier(finalPick);
+      });
     },
 
     selectPremier(premIdx) {
@@ -3631,15 +3950,52 @@
     showGameOverModal() {
       document.getElementById('go-title').textContent = this.winner === 'W' ? '★ WHITES WIN' : '☭ COMMUNISTS WIN';
       document.getElementById('go-reason').textContent = this.winReason;
-      document.getElementById('go-summary').textContent = `Rounds: ${this.round} · Policies: ★ ${this.white} / ☭ ${this.comm} · Card Feuds: ${BRAIN.feuds.length}`;
-      document.getElementById('go-roles').innerHTML = this.players.map(p => {
+      const diffLbl = this.botDifficulty === 'beginner' ? 'Beginners' : this.botDifficulty === 'random' ? 'Mixed' : 'Game Theory';
+      const presLbl = this.presence === 'boss' ? 'Boss' : 'Normie';
+      const extraMeta = this.mode === 'single' ? ` · AI: ${diffLbl} (${presLbl}) · ★ Seen: ${this.whiteClaimedSeen}` : ` · ★ Seen: ${this.whiteClaimedSeen}`;
+      document.getElementById('go-summary').textContent = `Rounds: ${this.round} · Policies: ★ ${this.white} / ☭ ${this.comm} · Feuds: ${BRAIN.feuds.length}${extraMeta}`;
+
+      const hasOrig = ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView;
+      const pubOrig = hasOrig ? ORIG_AI.eng.brainView(-1) : null;
+      const pubV = BRAIN.pub ? BRAIN.view(-1) : null;
+
+      let html = this.players.map((p, i) => {
         const tag = p.role === 'S' ? '👤 STALIN' : p.role === 'C' ? '☭ COMMUNIST' : '★ WHITE';
         const col = p.role === 'W' ? '#8ad6f5' : '#ff9484';
-        return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
-          <span>${p.name}${p.alive ? '' : ' (Executed)'}${p.aiReplaced ? ' (AI Takeover)' : ''}</span>
-          <strong style="color:${col};">${tag}</strong>
+        const d = p.dossier || { govs: [], voteLog: [] };
+        const minV = (d.voteLog || []).filter(v => v.minority).length;
+        const sus = pubOrig && pubOrig.F ? Math.round(pubOrig.F[i] * 100) : (pubV ? Math.round(pubV[i].pE * 100) : 0);
+        const statSub = (this.mode === 'single' || this.mode === 'watch')
+          ? `<div style="font-size:10.5px;color:var(--muted);margin-top:2px;">Govs: ${d.govs.length} · Minority Votes: ${minV} · Final AI Sus: ${sus}%</div>`
+          : '';
+        return `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+          <div style="display:flex;justify-content:space-between;">
+            <span><strong>${p.name}</strong>${i === this.mySeatIdx && this.mode !== 'watch' ? ' (You)' : ''}${p.alive ? '' : ' · Executed'}${p.aiReplaced ? ' · AI' : ''}</span>
+            <strong style="color:${col};">${tag}</strong>
+          </div>
+          ${statSub}
         </div>`;
       }).join('');
+
+      if ((this.mode === 'single' || this.mode === 'watch') && hasOrig) {
+        const botLines = this.players.filter(p => !p.isHuman).map(bot => {
+          const bv = ORIG_AI.eng.brainView(bot.idx);
+          if (!bv || !bv.F) return '';
+          const others = this.players.filter(o => o.idx !== bot.idx);
+          others.sort((a, b) => bv.F[a.idx] - bv.F[b.idx]);
+          const tr = others[0], su = others[others.length - 1];
+          const youT = this.mode === 'single' && this.mySeatIdx >= 0
+            ? ` · Trust You: <strong>${Math.round(ORIG_AI.humanTrustWeight(this, bot.idx, this.mySeatIdx) * 100)}%</strong>` : '';
+          return `<div style="font-size:10.5px;color:#d6c8b0;padding:3px 0;">
+            <strong style="color:var(--gold-bright);">${bot.name}</strong>: Trusted <span style="color:#8ce8a8;">${tr.name}</span> (${Math.round((1 - bv.F[tr.idx]) * 100)}%) · Suspected <span style="color:#ff9482;">${su.name}</span> (${Math.round(bv.F[su.idx] * 100)}%)${youT}
+          </div>`;
+        }).join('');
+        html += `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(217,180,108,0.28);text-align:left;">
+          <div style="font-size:11px;font-weight:800;color:var(--gold);margin-bottom:4px;">FINAL AI TRUST &amp; SUSPICION STATS</div>
+          ${botLines}
+        </div>`;
+      }
+      document.getElementById('go-roles').innerHTML = html;
       document.getElementById('gameover-modal').classList.remove('hidden');
     },
 
@@ -4107,6 +4463,7 @@
     document.querySelectorAll('#role-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.role === SETUP.role));
     document.querySelectorAll('#timer-pills .pill-btn').forEach(b => b.classList.toggle('selected', parseInt(b.dataset.timer, 10) === SETUP.timer));
     document.querySelectorAll('#speed-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.speed === SETUP.speed));
+    document.querySelectorAll('#diff-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.diff === SETUP.diff));
     document.querySelectorAll('#presence-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.presence === SETUP.presence));
     document.querySelectorAll('#view-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.view === SETUP.view));
 
@@ -4116,6 +4473,7 @@
     document.getElementById('panel-multi-entry').classList.toggle('hidden', !isMulti);
     document.getElementById('row-name-timer').classList.toggle('hidden', isWatch);
     document.getElementById('row-role-pref').classList.toggle('hidden', isWatch);
+    document.getElementById('row-diff').classList.toggle('hidden', isWatch);
     document.getElementById('row-presence').classList.toggle('hidden', isWatch);
     document.getElementById('row-view-style').classList.toggle('hidden', isWatch);
     document.getElementById('btn-start-match').textContent = isWatch ? 'Watch Bots Play' : (SETUP.view === '2d' ? 'Play Classic 2D' : 'Play vs Bots');
@@ -4126,6 +4484,7 @@
   document.querySelectorAll('#role-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.role = b.dataset.role; syncSetupUI(); }));
   document.querySelectorAll('#timer-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.timer = parseInt(b.dataset.timer, 10); syncSetupUI(); }));
   document.querySelectorAll('#speed-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.speed = b.dataset.speed; syncSetupUI(); }));
+  document.querySelectorAll('#diff-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.diff = b.dataset.diff; savePref('diff', SETUP.diff); syncSetupUI(); }));
   document.querySelectorAll('#presence-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.presence = b.dataset.presence; savePref('presence', SETUP.presence); syncSetupUI(); }));
   document.querySelectorAll('#view-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.view = b.dataset.view; syncSetupUI(); }));
 
@@ -4204,7 +4563,9 @@
 
   document.getElementById('btn-start-match').addEventListener('click', () => {
     if (SETUP.mode === 'single' && SETUP.view === '2d') {
-      try { window.location.assign('./classic.html'); } catch (e) {}
+      const nm = encodeURIComponent((document.getElementById('inp-name').value || 'Comrade You').trim());
+      const q = `?autostart=1&count=${SETUP.count}&role=${SETUP.role}&diff=${SETUP.diff}&presence=${SETUP.presence}&name=${nm}`;
+      try { window.location.assign('./classic.html' + q); } catch (e) {}
       return;
     }
     AUDIO.init(); AUDIO.playFoley('gavel');
@@ -4246,6 +4607,7 @@
   document.getElementById('btn-cam-seat').addEventListener('click', () => SCENE.setCameraPreset('seat'));
   document.getElementById('btn-cam-board').addEventListener('click', () => SCENE.setCameraPreset('board'));
   document.getElementById('btn-cam-room').addEventListener('click', () => SCENE.setCameraPreset('room'));
+  document.getElementById('btn-pause').addEventListener('click', () => G.toggleMultiplayerPause());
   document.getElementById('btn-mic').addEventListener('click', () => AUDIO.toggleMic());
   document.getElementById('btn-vc-reconnect').addEventListener('click', () => NET.rebuildVoiceMesh());
   document.getElementById('btn-lobby-mic').addEventListener('click', () => AUDIO.toggleMic());

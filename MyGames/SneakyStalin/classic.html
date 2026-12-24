@@ -199,3 +199,15 @@
 <script src="game.js?v=1.5"></script>
 </body>
 </html>
+<script>
+window.addEventListener('load', function(){
+  var q = new URLSearchParams(location.search);
+  if (q.get('autostart') !== '1' || typeof startGame !== 'function') return;
+  game.mode = 'bots';
+  var c = parseInt(q.get('count'), 10); if (c >= 5 && c <= 10) game.playerCount = c;
+  var r = q.get('role'); game.rolePreference = r === 'W' ? 'white' : r === 'C' ? 'communist' : r === 'S' ? 'stalin' : 'random';
+  var d = q.get('diff'); if (d) game.botDifficulty = d;
+  if (typeof v34SetPresence === 'function') v34SetPresence(q.get('presence') === 'boss' ? 'boss' : 'normie');
+  startGame();
+});
+</script>
