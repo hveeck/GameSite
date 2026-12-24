@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v5.5</title>
+<title>Sneaky Stalin 3D — v5.6</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -390,7 +390,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver" id="hud-version">v5.5</span>
+    <span class="stat-chip ver" id="hud-version">v5.6</span>
     <span class="stat-chip code hidden" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -467,7 +467,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v5.5</span></div>
+    <div><span class="ver-badge">v5.6</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -588,7 +588,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.5</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.6</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -2459,6 +2459,8 @@
             get V34(){ return window.V34 || (typeof V34 !== 'undefined' ? V34 : null); },
             get v34SetPresence(){ return window.v34SetPresence || (typeof v34SetPresence === 'function' ? v34SetPresence : null); },
             get getHumanCredibility(){ return window.getHumanCredibility || (typeof getHumanCredibility === 'function' ? getHumanCredibility : null); },
+            get generateDynamicPersuasionOptions(){ return window.generateDynamicPersuasionOptions || (typeof generateDynamicPersuasionOptions === 'function' ? generateDynamicPersuasionOptions : null); },
+            get roundPersuasionModifier(){ return window.roundPersuasionModifier || (typeof roundPersuasionModifier !== 'undefined' ? roundPersuasionModifier : null); },
             simSetup
           };`
         );
@@ -2730,6 +2732,46 @@
       return null;
     },
 
+    clearPersuasion() {
+      try {
+        const rpm = this.eng && this.eng.roundPersuasionModifier;
+        if (rpm) { rpm.active = false; rpm.text = ''; rpm.botModifiers = {}; }
+      } catch (e) {}
+    },
+
+    getPersuasionOptions(g3d) {
+      if (!this.ready || !this.eng || !this.eng.generateDynamicPersuasionOptions) return [];
+      try {
+        this.sync(g3d);
+        const opts = this.eng.generateDynamicPersuasionOptions() || [];
+        return opts.slice(0, 6);
+      } catch (e) { return []; }
+    },
+
+    deliverPersuasion(g3d, arg, speakerIdx) {
+      if (!this.ready || !this.eng || !arg) return;
+      try {
+        this.sync(g3d);
+        const rpm = this.eng.roundPersuasionModifier;
+        if (!rpm) return;
+        rpm.active = true;
+        rpm.speakerName = g3d.players[speakerIdx]?.name || 'You';
+        rpm.text = arg.text;
+        rpm.stance = arg.stance;
+        rpm.botModifiers = {};
+        const og = this.eng.game;
+        let isSound = true;
+        try { if (typeof arg.evalLogic === 'function') isSound = !!arg.evalLogic(og); } catch (e) {}
+        const baseBonus = isSound ? 1.5 : -0.8;
+        g3d.players.forEach((p, bIdx) => {
+          if (!p.alive || bIdx === speakerIdx) return;
+          const trust = this.humanTrustWeight(g3d, bIdx, speakerIdx);
+          const impact = (baseBonus * (p.persuadability || 0.6)) + (trust - 0.5) * 3.0;
+          rpm.botModifiers[bIdx] = arg.stance === 'ja' ? impact : -impact;
+        });
+      } catch (e) {}
+    },
+
     humanTrustWeight(g3d, botIdx, speakerIdx) {
       let trust = 0.5;
       try {
@@ -2799,7 +2841,9 @@
     secClaim: null, premClaim: null, votes: [], lastVotes: [], lastVoteRound: 0,
     whiteClaimedSeen: 0, whiteClaimedCycle: 0, pendingHumanVotes: {},
     presence: 'normie', botDifficulty: 'advanced', lastConflict: false, showSoloStats: false,
-    persuasionBias: 0, persuadeSpeaker: -1, persuadedThisVote: false,
+    persuasionBias: 0, persuadeSpeaker: -1, persuadedThisVote: false, persuadeSpeechText: '',
+    uiNomSuggestOpen: false, uiVoteDiscussOpen: false, uiExecSuggestOpen: false,
+    cachedPersuasionOpts: [],
     nomPersuadeTarget: null, nomPersuadeSpeaker: -1,
     execPersuadeTarget: null, execPersuadeSpeaker: -1, activePower: null,
     pendingPeek: null, pendingInvTarget: null, pendingInvTrueParty: null,
@@ -3271,16 +3315,27 @@
       if (this.phase === 'nom_persuade') {
         const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
         if (amHumanAlive) {
-          const btns = elig.map(p => ({
-            label: `Suggest: ${p.name}`,
-            onClick: () => this.submitMyAction('nom_persuade', p.idx)
-          }));
-          btns.push({ label: 'Stay Silent', cls: 'primary', onClick: () => this.submitMyAction('nom_persuade', null) });
-          UI.showAction(
-            `Persuade Nomination — Lobby ${secP.name}`,
-            `Secretary ${secP.name} is picking a Premier. Suggest a candidate (they may or may not listen based on how much they trust you):`,
-            btns, '', false, true
-          );
+          if (!this.uiNomSuggestOpen) {
+            UI.showAction(
+              `Secretary ${secP.name} to Nominate`,
+              `Let ${secP.name} nominate and move straight to the vote, or suggest a Premier first:`,
+              [
+                { label: 'Continue to Vote →', cls: 'primary', onClick: () => this.submitMyAction('nom_persuade', null) },
+                { label: '🗣️ Suggest Premier', onClick: () => { this.uiNomSuggestOpen = true; this.renderClientActionDock(); } }
+              ], '', false, true
+            );
+          } else {
+            const btns = elig.map(p => ({
+              label: p.name,
+              onClick: () => { this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', p.idx); }
+            }));
+            btns.push({ label: '← Back', onClick: () => { this.uiNomSuggestOpen = false; this.renderClientActionDock(); } });
+            UI.showAction(
+              `Suggest Premier to ${secP.name}`,
+              `Pick who to urge ${secP.name} to nominate (they decide based on how much they trust you):`,
+              btns, '', false, true
+            );
+          }
         } else {
           UI.showAction(`${secP.name} is Nominating…`, `Secretary ${secP.name} is choosing a Premier.`, []);
         }
@@ -3303,17 +3358,34 @@
           const stalinWarn = this.comm >= 3
             ? (BRAIN.cns.has(this.prem) ? ` ✅ ${premP.name} is Confirmed Not Stalin (CNS).` : ` ⚠️ STALIN ZONE: Electing Stalin loses immediately!`)
             : '';
-          const btns = [
-            { label: 'ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
-            { label: 'НЕТ (NO)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
-          ];
-          if (!this.persuadedThisVote) {
-            btns.push(
-              { label: 'Persuade: Support', onClick: () => this.submitMyAction('persuade', 1) },
-              { label: 'Persuade: Block', onClick: () => this.submitMyAction('persuade', -1) }
-            );
+          if (this.uiVoteDiscussOpen && !this.persuadedThisVote) {
+            const opts = ORIG_AI.getPersuasionOptions(this);
+            this.cachedPersuasionOpts = opts;
+            const listBtns = opts.length
+              ? opts.map((arg, idx) => ({
+                  label: `${arg.stance === 'ja' ? '👍 Urge ДА' : '👎 Urge НЕТ'}: ${arg.text.length > 78 ? arg.text.slice(0, 75) + '…' : arg.text}`,
+                  cls: arg.stance === 'ja' ? 'yes' : 'danger',
+                  onClick: () => this.submitMyAction('persuade', { stance: arg.stance, text: arg.text, argIdx: idx })
+                }))
+              : [
+                  { label: `👍 Urge ДА: ${premP.name} is a solid pick.`, cls: 'yes', onClick: () => this.submitMyAction('persuade', 1) },
+                  { label: `👎 Urge НЕТ: Don't trust ${secP.name} & ${premP.name}.`, cls: 'danger', onClick: () => this.submitMyAction('persuade', -1) }
+                ];
+            listBtns.push({ label: '← Cancel / Vote Directly', onClick: () => { this.uiVoteDiscussOpen = false; this.renderClientActionDock(votedSeats); } });
+            UI.showAction('Address the Comrades', 'Choose an argument tailored to the current board:', listBtns, '', false, true);
+          } else {
+            const btns = [
+              { label: '👍 ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
+              { label: '👎 НЕТ (NO)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
+            ];
+            if (!this.persuadedThisVote) {
+              btns.push({ label: '🗣️ Address Comrades', onClick: () => { this.uiVoteDiscussOpen = true; this.renderClientActionDock(votedSeats); } });
+            }
+            const spokeNote = this.persuadedThisVote && this.persuadeSpeechText
+              ? ` You spoke: "${this.persuadeSpeechText.slice(0, 90)}${this.persuadeSpeechText.length > 90 ? '…' : ''}"`
+              : '';
+            UI.showAction(`Vote: ${secP.name} (Sec) & ${premP.name} (Prem)`, `Cast your ballot for this government.${stalinWarn}${spokeNote}`, btns, '', false, true);
           }
-          UI.showAction(`Vote: ${secP.name} (Sec) & ${premP.name} (Prem)`, `Cast your ballot for this government.${stalinWarn}`, btns);
         } else {
           UI.showAction('Council Voting', alreadyVoted ? 'Ballot submitted. Waiting for remaining players…' : `Ballots being cast for ${secP.name} & ${premP?.name}.`, []);
         }
@@ -3401,17 +3473,28 @@
       } else if (this.phase === 'power_exec_persuade') {
         const targets = this.players.filter(p => p.alive && p.idx !== this.sec);
         if (amHumanAlive) {
-          const btns = targets.map(t => ({
-            label: `Lobby: Shoot ${t.name}`,
-            cls: 'danger',
-            onClick: () => this.submitMyAction('exec_persuade', t.idx)
-          }));
-          btns.push({ label: 'Stay Silent', onClick: () => this.submitMyAction('exec_persuade', null) });
-          UI.showAction(
-            `Persuade Execution — Lobby ${secP.name}`,
-            `${secP.name} is choosing who to execute. Urge a target (your sway depends on how much ${secP.name} trusts you):`,
-            btns, '', false, true
-          );
+          if (!this.uiExecSuggestOpen) {
+            UI.showAction(
+              `Execution — Secretary ${secP.name}`,
+              `Let ${secP.name} execute their own target, or urge a target first:`,
+              [
+                { label: 'Continue to Execution →', cls: 'primary', onClick: () => this.submitMyAction('exec_persuade', null) },
+                { label: '🗣️ Suggest Target', cls: 'danger', onClick: () => { this.uiExecSuggestOpen = true; this.renderClientActionDock(); } }
+              ], '', false, true
+            );
+          } else {
+            const btns = targets.map(t => ({
+              label: `Shoot ${t.name}`,
+              cls: 'danger',
+              onClick: () => { this.uiExecSuggestOpen = false; this.submitMyAction('exec_persuade', t.idx); }
+            }));
+            btns.push({ label: '← Back', onClick: () => { this.uiExecSuggestOpen = false; this.renderClientActionDock(); } });
+            UI.showAction(
+              `Suggest Execution Target to ${secP.name}`,
+              `Pick who to urge ${secP.name} to execute:`,
+              btns, '', false, true
+            );
+          }
         } else {
           UI.showAction('Executive Power: Execution', `Secretary ${secP.name} is listening to the table before shooting…`, []);
         }
@@ -3479,7 +3562,7 @@
       if (this.winner || !this.isAuthoritative()) return;
       this.phase = 'nomination'; this.phaseLocked = false;
       this.prem = null; this.votes = []; this.pendingHumanVotes = {};
-      this.persuasionBias = 0; this.persuadeSpeaker = -1; this.persuadedThisVote = false;
+      this.persuasionBias = 0; this.persuadeSpeaker = -1; this.persuadedThisVote = false; this.persuadeSpeechText = ''; this.uiNomSuggestOpen = false; this.uiVoteDiscussOpen = false; this.uiExecSuggestOpen = false; ORIG_AI.clearPersuasion();
       this.deckCount = this.deck.length; this.discardCount = this.discard.length;
       SCENE.hideBallots(); SCENE.syncTableState(); AUDIO.playFoley('gavel');
       UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
@@ -3560,17 +3643,29 @@
       }
     },
 
-    applyPersuasion(seatIdx, dir) {
+    applyPersuasion(seatIdx, payload) {
       this.persuadedThisVote = true;
       this.persuadeSpeaker = seatIdx;
+      this.uiVoteDiscussOpen = false;
+      let dir = 1, msg = '';
+      if (payload && typeof payload === 'object') {
+        dir = payload.stance === 'nein' ? -1 : 1;
+        msg = payload.text || '';
+        const arg = (typeof payload.argIdx === 'number' && this.cachedPersuasionOpts[payload.argIdx]) || { stance: dir > 0 ? 'ja' : 'nein', text: msg };
+        ORIG_AI.deliverPersuasion(this, arg, seatIdx);
+      } else {
+        dir = payload > 0 ? 1 : -1;
+        msg = dir > 0
+          ? `Let's vote ДА — ${this.players[this.prem].name} is a solid pick.`
+          : `Vote НЕТ! I don't trust ${this.players[this.sec].name} & ${this.players[this.prem].name}.`;
+        ORIG_AI.deliverPersuasion(this, { stance: dir > 0 ? 'ja' : 'nein', text: msg }, seatIdx);
+      }
+      this.persuadeSpeechText = msg;
       const refBot = this.sec === seatIdx ? (seatIdx + 1) % this.players.length : this.sec;
       const avgTrust = ORIG_AI.humanTrustWeight(this, refBot, seatIdx);
-      this.persuasionBias = dir * 0.55 * avgTrust;
-      const msg = dir > 0
-        ? `Let's vote ДА — ${this.players[this.prem].name} is a solid pick.`
-        : `Vote НЕТ! I don't trust ${this.players[this.sec].name} & ${this.players[this.prem].name}.`;
+      this.persuasionBias = dir * 0.48 * avgTrust;
       this.speak(seatIdx, msg);
-      this.log(`${this.players[seatIdx].name} addressed the council: "${msg}"`, 'sys');
+      this.log(`${this.players[seatIdx].name} addressed the comrades: "${msg}"`, 'sys');
       this.renderClientActionDock(Object.keys(this.pendingHumanVotes).map(Number));
       this.broadcastState();
     },
@@ -3873,7 +3968,7 @@
         this.startTurnTimer(this.sec, () => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)));
       } else if (pw === 'execution' && this.mode !== 'watch' && this.players.some(p => p.isHuman && p.alive)) {
         this.phase = 'power_exec_persuade'; this.phaseLocked = false;
-        this.execPersuadeTarget = null; this.execPersuadeSpeaker = -1;
+        this.execPersuadeTarget = null; this.execPersuadeSpeaker = -1; this.uiExecSuggestOpen = false;
         UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
         const aliveHumans = this.players.filter(p => p.isHuman && p.alive).map(p => p.idx);
         this.startTurnTimer(aliveHumans, () => this.applyExecPersuasion(aliveHumans[0], null));
