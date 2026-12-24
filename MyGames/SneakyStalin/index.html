@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v5.8</title>
+<title>Sneaky Stalin 3D — v5.9</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -466,7 +466,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v5.8</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v5.9</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -569,7 +569,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v5.8</span></div>
+    <div><span class="ver-badge">v5.9</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -699,7 +699,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.8</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.9</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -3843,7 +3843,8 @@
         this.afterSecClaim(msg.payload);
       } else if (msg.action === 'prem_claim' && this.phase === 'claims_prem' && seat === this.prem) {
         this.finishAllClaims(this.secClaim, msg.payload);
-      } else if (msg.action === 'peek_done' && this.phase === 'power' && this.activePower === 'peek' && seat === this.sec) {
+      } else if (msg.action === 'peek_done' && this.phase === 'power' && this.activePower === 'peek' && seat === this.sec && !this.phaseLocked) {
+        this.phaseLocked = true; this.stopTurnTimer();
         this.log(`${pl.name} peeked at the top 3 policies.`, 'sys');
         this.advanceSecretary(); this.startNomination();
       } else if (msg.action === 'power_target' && this.phase === 'power' && seat === this.sec) {
@@ -4138,6 +4139,7 @@
 
     startNomination() {
       if (this.winner || !this.isAuthoritative()) return;
+      this.stopTurnTimer();
       this.phase = 'nomination'; this.phaseLocked = false;
       this.prem = null; this.votes = []; this.pendingHumanVotes = {};
       this.persuasionBias = 0; this.persuadeSpeaker = -1; this.persuadedThisVote = false; this.persuadeSpeechText = ''; this.uiNomSuggestOpen = false; this.uiVoteDiscussOpen = false; this.uiExecSuggestOpen = false; ORIG_AI.clearPersuasion();
@@ -4410,7 +4412,8 @@
     },
 
     completeVeto(accepted) {
-      this.stopTurnTimer();
+      if (this.phase !== 'veto_confirm' || this.phaseLocked) return;
+      this.phaseLocked = true; this.stopTurnTimer();
       if (accepted) {
         this.discard.push(...this.passed); this.tracker++;
         this.players[this.sec].dossier.vetoes++; this.players[this.prem].dossier.vetoes++;
@@ -4422,7 +4425,7 @@
         if (this.tracker >= 3) return this.triggerChaos();
         this.later(() => { this.advanceSecretary(); this.startNomination(); }, 500);
       } else {
-        this.phase = 'legislative_prem';
+        this.phase = 'legislative_prem'; this.phaseLocked = false;
         this.speak(this.sec, 'Veto rejected! Enact a policy.');
         this.log(`Veto rejected by ${this.players[this.sec].name}. Premier must enact.`, 'C');
         this.renderClientActionDock(); this.broadcastState();
@@ -4469,6 +4472,7 @@
     },
 
     afterSecClaim(sClaim) {
+      if (this.phase !== 'claims_sec' || this.phaseLocked) return;
       this.stopTurnTimer();
       // Enforce Whites always tell the truth
       if (this.players[this.sec] && this.players[this.sec].role === 'W' && this.drawn.length) {
@@ -4492,7 +4496,8 @@
     },
 
     finishAllClaims(sClaim, pClaim) {
-      this.stopTurnTimer();
+      if (this.phase !== 'claims_prem' || this.phaseLocked) return;
+      this.phaseLocked = true; this.phase = 'claims_done'; this.stopTurnTimer();
       if (this.players[this.prem] && this.players[this.prem].role === 'W' && this.passed.length) {
         const tw = this.passed.filter(c => c === 'W').length;
         pClaim = tw === 2 ? '2W' : tw === 1 ? '1W1C' : '2C';
@@ -4599,7 +4604,9 @@
     },
 
     finishInvestigation(declared) {
-      this.stopTurnTimer();
+      if (this.phase !== 'power_inv_declare' && this.phase !== 'power') return;
+      if (this.phase === 'power_inv_declare' && this.phaseLocked) return;
+      this.phaseLocked = true; this.phase = 'power_done'; this.stopTurnTimer();
       const secP = this.players[this.sec], tgt = this.players[this.pendingInvTarget];
       if (secP && secP.role === 'W' && this.pendingInvTrueParty) declared = this.pendingInvTrueParty;
       BRAIN.observeInvestigation(this.sec, this.pendingInvTarget, declared, this.pendingInvTrueParty);
