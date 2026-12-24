@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v5.2</title>
+<title>Sneaky Stalin 3D — v5.3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -151,17 +151,17 @@
   }
 
   #top-bar {
-    position: fixed; top: 8px; left: 10px; right: 10px; z-index: 35;
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    pointer-events: none; flex-wrap: wrap;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 35;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px); box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    pointer-events: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
   }
+  #top-bar::-webkit-scrollbar { display: none; }
   .hud-group {
-    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 11px; padding: 5px 8px; backdrop-filter: blur(8px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.45); pointer-events: auto;
+    display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0;
   }
-  #top-bar button { padding: 4px 8px; font-size: 11.5px; }
+  #top-bar button { padding: 3px 7px; font-size: 11px; white-space: nowrap; }
   .brand { font-weight: 800; letter-spacing: 1px; font-size: 13px; color: var(--gold-bright); text-transform: uppercase; }
   .stat-chip {
     font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
@@ -372,8 +372,8 @@
   @media (max-width: 640px) {
     .mode-grid { grid-template-columns: 1fr; }
     .lobby-seat-grid { grid-template-columns: 1fr; }
-    #top-bar { top: 6px; left: 6px; right: 6px; }
-    .hud-group { padding: 4px 7px; gap: 4px; }
+    #top-bar { top: 0; left: 0; right: 0; padding: 4px 6px; }
+    .hud-group { gap: 3px; }
     #action-dock { bottom: 8px; padding: 10px; }
     .policy-card-btn { width: 94px; height: 64px; font-size: 11px; }
     #side-drawer { width: 270px; }
@@ -390,7 +390,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver" id="hud-version">v5.2</span>
+    <span class="stat-chip ver" id="hud-version">v5.3</span>
     <span class="stat-chip code hidden" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -403,12 +403,11 @@
   </div>
   <div class="hud-group">
     <button id="btn-role" title="Peek at your secret dossier">My Role</button>
-    <button id="btn-pause" title="Pause or resume bot turns">Pause</button>
     <button id="btn-cam-seat" class="active" title="First-person seat view (click again to recenter)">1st-Person</button>
     <button id="btn-cam-board" title="Overhead view of policy boards">Board</button>
     <button id="btn-cam-room" title="Wide room orbit view">Orbit</button>
     <button id="btn-mic" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
-    <button id="btn-sfx" class="active" title="Toggle SFX & table voices">SFX: ON</button>
+    <button id="btn-vc-reconnect" class="hidden" title="Force-rebuild all voice connections">↻ VC</button>
     <button id="btn-drawer" class="active">Dossiers</button>
     <button id="btn-new" title="Leave & Return to Title Screen">Menu</button>
   </div>
@@ -467,7 +466,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v5.2 · Original v55 AI &amp; 1st-Person POV</span></div>
+    <div><span class="ver-badge">v5.3 · Exact Pre-Dec 10 v55 AI &amp; 1st-Person POV</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -556,13 +555,16 @@
       <div id="row-local-start">
         <button class="primary" id="btn-start-match" style="width:100%;padding:12px;font-size:14px;">Play vs Bots</button>
       </div>
+      <div style="margin-top:10px;text-align:center;">
+        <button id="btn-classic-2d" style="background:transparent;border:1px solid rgba(217,180,108,0.3);color:var(--gold);font-size:11.5px;padding:5px 12px;border-radius:7px;" title="Open the original pre-Dec 10 2D version (classic.html)">Play Classic 2D Version →</button>
+      </div>
     </div>
 
     <!-- Online Waiting Room View (after Creating or Joining a Room Code) -->
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.2</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v5.3</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
@@ -1167,10 +1169,16 @@
           if (payload) G.showRemoteSpeech(payload.seat, payload.text);
         });
 
-        // WebRTC Voice Signaling (W3C Perfect Negotiation mesh + live speaking state)
+        // WebRTC Voice Signaling (W3C Perfect Negotiation mesh + fresh rebuild on mic-on)
         ch.on('broadcast', { event: 'rtc_ready' }, ({ payload }) => {
           if (!payload || payload.from === this.myId) return;
           if (payload.to && payload.to !== this.myId) return;
+          if (payload.fresh && this.rtcPeers[payload.from]) {
+            try { this.rtcPeers[payload.from].close(); } catch (e) {}
+            delete this.rtcPeers[payload.from];
+            delete this.rtcMeta[payload.from];
+            delete this.pendingIce[payload.from];
+          }
           this.ensureRtcPeer(payload.from, AUDIO.micStream).then(pc => {
             if (pc && this.myId < payload.from && pc.signalingState === 'stable') {
               this.sendOfferTo(payload.from, pc);
@@ -1315,14 +1323,52 @@
       AUDIO.syncDeadMute();
     },
 
+    unlockRemoteAudio() {
+      const sink = document.getElementById('remote-audio-sink');
+      if (!sink) return;
+      sink.querySelectorAll('audio').forEach(el => {
+        if (el.paused && el.srcObject) el.play().catch(() => {});
+      });
+    },
+
+    async rebuildVoiceMesh() {
+      if (!this.active) return;
+      Object.values(this.rtcPeers).forEach(pc => { try { pc.close(); } catch (e) {} });
+      this.rtcPeers = {};
+      this.rtcMeta = {};
+      this.pendingIce = {};
+      const sink = document.getElementById('remote-audio-sink');
+      if (sink) sink.innerHTML = '';
+      if (AUDIO.micStream) {
+        await this.joinVoiceMesh(AUDIO.micStream);
+      } else {
+        this.send('rtc_ready', { from: this.myId, fresh: true });
+        await this.syncVoiceMesh();
+      }
+      AUDIO.updateMicUI();
+      if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Rebuilding voice connections…', 'sys');
+    },
+
     async joinVoiceMesh(stream) {
+      // Tear down old recvonly connections and build fresh sendrecv PeerConnections to avoid silent track upgrades
+      for (const peer of this.peers) {
+        if (peer.id === this.myId) continue;
+        const oldPc = this.rtcPeers[peer.id];
+        if (oldPc) {
+          try { oldPc.close(); } catch (e) {}
+          delete this.rtcPeers[peer.id];
+          delete this.rtcMeta[peer.id];
+          delete this.pendingIce[peer.id];
+        }
+      }
+      this.send('rtc_ready', { from: this.myId, fresh: true });
       for (const peer of this.peers) {
         if (peer.id === this.myId) continue;
         const pc = await this.ensureRtcPeer(peer.id, stream);
-        // Always renegotiate cleanly when upgrading from recvonly -> sendrecv so remote peer receives our audio!
-        await this.sendOfferTo(peer.id, pc);
+        if (this.myId < peer.id) {
+          await this.sendOfferTo(peer.id, pc);
+        }
       }
-      this.send('rtc_ready', { from: this.myId });
       AUDIO.syncDeadMute();
     },
 
@@ -1397,6 +1443,13 @@
           }
           const remoteStream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
           el.srcObject = remoteStream;
+          el.onloadedmetadata = () => { el.play().catch(() => {}); };
+          if (e.track) {
+            e.track.onunmute = () => {
+              el.srcObject = remoteStream;
+              el.play().catch(() => {});
+            };
+          }
           AUDIO.syncDeadMute();
           el.play().catch(() => {});
           AUDIO.updateMicUI();
@@ -2086,7 +2139,21 @@
         const bin = atob(el.textContent.trim());
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const gjs = new TextDecoder('utf-8').decode(bytes);
+        let gjs = new TextDecoder('utf-8').decode(bytes);
+        // 1) Keep game.js's 4 runtime hot-patches inside our sandbox closure instead of globalThis
+        gjs = gjs.replace(/\(new Function\('return '\s*\+\s*(.+?)\)\)\(\)/g, "eval('(' + ($1) + ')')");
+        // 2) Bind every window.<prop> that matches a top-level function/var in game.js so v25-v55 patches stay synced
+        const winProps = new Set();
+        const wpRe = /\bwindow\.([A-Za-z_$][A-Za-z0-9_$]*)/g;
+        let wm;
+        while ((wm = wpRe.exec(gjs)) !== null) winProps.add(wm[1]);
+        const decls = new Set();
+        const dRe = /^\s*(?:function|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)/gm;
+        let dm;
+        while ((dm = dRe.exec(gjs)) !== null) decls.add(dm[1]);
+        const bindLines = [...winProps].filter(k => decls.has(k) && !['window','self','document','localStorage','navigator','setTimeout','clearTimeout','setInterval','clearInterval','requestAnimationFrame'].includes(k))
+          .map(k => `try{Object.defineProperty(window,${JSON.stringify(k)},{configurable:true,enumerable:true,get(){return ${k};},set(v){${k}=v;}});}catch(_e){}`);
+        const bindPre = bindLines.join('\n') + '\n';
         const dummyEl = () => ({
           style: {}, innerHTML: '', textContent: '', value: '', checked: false, disabled: false,
           classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } },
@@ -2117,16 +2184,30 @@
         const fn = new Function(
           'window', 'self', 'document', 'localStorage', 'navigator', 'SIM_MODE',
           'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame',
-          gjs + `\n;return {
+          bindPre + gjs + `\n;return {
             get game(){ return game; },
             get BRAIN(){ return BRAIN; },
             UNIQUE_BOT_ROSTER,
-            brainInit, brainObserveGovernment, brainObserveVotes, brainObserveCNS,
-            brainObserveExecution, brainObserveAudit, brainObserveInvestigation, brainPrivateInvestigate,
-            brainView, pickNomination, botDecideVote, pickPresidentDiscardIdx, pickChancellorEnactIdx,
-            botWantsVeto, botPresidentConsents, brainPresClaim, brainChancClaim,
-            brainPickInvestigation, pickExecutionTarget,
-            ss44RecordMutualVeto: typeof ss44RecordMutualVeto === 'function' ? ss44RecordMutualVeto : null,
+            get brainInit(){ return window.brainInit || brainInit; },
+            get brainObserveGovernment(){ return window.brainObserveGovernment || brainObserveGovernment; },
+            get brainObserveVotes(){ return window.brainObserveVotes || brainObserveVotes; },
+            get brainObserveCNS(){ return window.brainObserveCNS || brainObserveCNS; },
+            get brainObserveExecution(){ return window.brainObserveExecution || brainObserveExecution; },
+            get brainObserveAudit(){ return window.brainObserveAudit || brainObserveAudit; },
+            get brainObserveInvestigation(){ return window.brainObserveInvestigation || brainObserveInvestigation; },
+            get brainPrivateInvestigate(){ return window.brainPrivateInvestigate || brainPrivateInvestigate; },
+            get brainView(){ return window.brainView || brainView; },
+            get pickNomination(){ return window.pickNomination || pickNomination; },
+            get botDecideVote(){ return window.botDecideVote || botDecideVote; },
+            get pickPresidentDiscardIdx(){ return window.pickPresidentDiscardIdx || pickPresidentDiscardIdx; },
+            get pickChancellorEnactIdx(){ return window.pickChancellorEnactIdx || pickChancellorEnactIdx; },
+            get botWantsVeto(){ return window.botWantsVeto || botWantsVeto; },
+            get botPresidentConsents(){ return window.botPresidentConsents || botPresidentConsents; },
+            get brainPresClaim(){ return window.brainPresClaim || brainPresClaim; },
+            get brainChancClaim(){ return window.brainChancClaim || brainChancClaim; },
+            get brainPickInvestigation(){ return window.brainPickInvestigation || brainPickInvestigation; },
+            get pickExecutionTarget(){ return window.pickExecutionTarget || pickExecutionTarget; },
+            get ss44RecordMutualVeto(){ return window.ss44RecordMutualVeto || (typeof ss44RecordMutualVeto === 'function' ? ss44RecordMutualVeto : null); },
             simSetup
           };`
         );
@@ -2223,8 +2304,9 @@
         og.votes = {};
         g3d.players.forEach((p, i) => {
           if (p.alive && g3d.votes[i] !== undefined) {
-            og.votes[i] = g3d.votes[i] ? 'ja' : 'nein';
-            if (og.playerRecords[i]) og.playerRecords[i].votes.push({ round: g3d.round, pres: g3d.sec, chanc: g3d.prem, vote: og.votes[i], sz: g3d.comm >= 3 });
+            const yes = !!g3d.votes[i];
+            og.votes[i] = yes;
+            if (og.playerRecords[i]) og.playerRecords[i].votes.push({ round: g3d.round, pres: g3d.sec, chanc: g3d.prem, vote: yes, sz: g3d.comm >= 3 });
           }
         });
         this.eng.brainObserveVotes(g3d.sec, g3d.prem);
@@ -2244,15 +2326,27 @@
       try {
         this.sync(g3d);
         const og = this.eng.game;
-        const presDem = sClaim === '3W' ? 3 : sClaim === '1C2W' ? 2 : sClaim === '2C1W' ? 1 : 0;
-        const chancDem = pClaim === '2W' ? 2 : pClaim === '1W1C' ? 1 : 0;
-        const presPassW = (enacted === 'W') ? true : (presDem >= 1);
-        const cl = { presDem, presPassW, chancDem, conflict: !!conflict, conflictPair: conflict ? [sec, prem] : null };
-        if (conflict) og.disputes.push({ pres: sec, chanc: prem, round: g3d.round });
-        og.policyHistory.push({ round: g3d.round, pres: sec, chanc: prem, enacted: this.mapCard(enacted), presDem, chancDem, conflict: !!conflict });
-        if (og.playerRecords[sec]) og.playerRecords[sec].governments.push({ role:'pres', partner:prem, enacted:this.mapCard(enacted), claim:sClaim, conflict:!!conflict });
-        if (og.playerRecords[prem]) og.playerRecords[prem].governments.push({ role:'chanc', partner:sec, enacted:this.mapCard(enacted), claim:pClaim, conflict:!!conflict });
-        this.eng.brainObserveGovernment(sec, prem, this.mapCard(enacted), cl);
+        const cd = sClaim === '3W' ? 3 : sClaim === '1C2W' ? 2 : sClaim === '2C1W' ? 1 : 0;
+        const t2 = (enacted === 'C' && pClaim === '2C');
+        const pa = enacted === 'W' ? (cd >= 2 ? 2 : 1) : (cd >= 2 ? 2 : (cd === 1 ? 1 : 0));
+        const pf = pa >= 1;
+        const truthA = (g3d.passed || []).filter(c => c === 'W').length;
+        const cl = { cd, pf, pa, t2, truthA };
+        const pol = this.mapCard(enacted);
+        og.policyHistory.push({ president: sec, chancellor: prem, policy: pol, round: g3d.round });
+        if (og.playerRecords[sec]) og.playerRecords[sec].governments.unshift({ round: g3d.round, role: 'Secretary', partner: prem, enacted: pol, claim: sClaim });
+        if (og.playerRecords[prem]) og.playerRecords[prem].governments.unshift({ round: g3d.round, role: 'Premier', partner: sec, enacted: pol, claim: pClaim });
+        if (og.deckCycle) {
+          og.deckCycle.claimedDemSeen = (og.deckCycle.claimedDemSeen || 0) + cd;
+          og.deckCycle.presDraws = og.deckCycle.presDraws || [];
+          og.deckCycle.presDraws.push({ pres: sec, actualDem: (g3d.drawn || []).filter(c => c === 'W').length, claimedDem: cd });
+        }
+        if (conflict) {
+          og.disputes.push({ p1: sec, p2: prem, reason: 'Contradiction: Secretary claims passed White choice, Premier claims received 2 Communists', type: 'choice_denial', round: g3d.round });
+          if (og.playerRecords[sec]) og.playerRecords[sec].disputes.push({ opponent: prem, reason: 'Contradiction', type: 'choice_denial' });
+          if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
+        }
+        this.eng.brainObserveGovernment(sec, prem, pol, cl);
       } catch (e) {}
     },
 
@@ -2260,8 +2354,7 @@
       if (!this.ready) return;
       try {
         this.sync(g3d);
-        const w = (g3d.passed || []).filter(c => c === 'W').length;
-        if (this.eng.ss44RecordMutualVeto) this.eng.ss44RecordMutualVeto(sec, prem, w, 2 - w);
+        if (this.eng.ss44RecordMutualVeto) this.eng.ss44RecordMutualVeto(sec, prem, g3d.white, g3d.comm);
       } catch (e) {}
     },
 
@@ -2269,8 +2362,21 @@
       if (!this.ready) return;
       try {
         this.sync(g3d);
-        const dTeam = declared === 'W' ? 'white' : 'communist';
+        const og = this.eng.game;
+        const dTeam = declared === 'W' ? 'White' : 'Communist';
         const tTeam = trueParty === 'W' ? 'white' : 'communist';
+        og.investigated = og.investigated || {};
+        og.investigated[target] = true;
+        og.botInvestigations = og.botInvestigations || {};
+        if (!og.botInvestigations[sec]) og.botInvestigations[sec] = {};
+        og.botInvestigations[sec][target] = (trueParty === 'W' ? 'White' : 'Communist');
+        if (og.playerRecords[sec]) og.playerRecords[sec].investigationsDone.push({ target, declared: dTeam });
+        if (og.playerRecords[target]) og.playerRecords[target].investigationsReceived.push({ by: sec, declared: dTeam });
+        if (dTeam === 'Communist') {
+          og.disputes.push({ p1: sec, p2: target, reason: 'Investigation: accused Communist', type: 'investigation', round: g3d.round });
+          if (og.playerRecords[sec]) og.playerRecords[sec].disputes.push({ opponent: target, reason: 'Investigation: accused Communist', type: 'investigation' });
+          if (og.playerRecords[target]) og.playerRecords[target].disputes.push({ opponent: sec, reason: 'Investigation: accused Communist', type: 'investigation' });
+        }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
       } catch (e) {}
@@ -2364,7 +2470,7 @@
         const presClaimedPf = g3d.secClaim !== '3C';
         const res = this.eng.brainChancClaim(premIdx, g3d.sec, this.mapCard(enacted), cPassed, dPassed, presClaimedPf);
         if (res) {
-          if (enacted === 'W') return res.t2 ? '2W' : '1W1C';
+          if (enacted === 'W') return dPassed === 2 ? '2W' : '1W1C';
           return res.t2 ? '2C' : '1W1C';
         }
       } catch (e) {}
@@ -2559,14 +2665,7 @@
       this.timers.push(setTimeout(() => { if (this.paused) { this.pendingStep = fn; return; } fn(); }, delay));
     },
 
-    togglePause() {
-      if (NET.active && !NET.isHost) return;
-      this.paused = !this.paused;
-      const btn = document.getElementById('btn-pause');
-      btn.textContent = this.paused ? 'Resume' : 'Pause';
-      btn.classList.toggle('active', this.paused);
-      if (!this.paused && this.pendingStep) { const fn = this.pendingStep; this.pendingStep = null; fn(); }
-    },
+
 
     buildDeck() {
       const d = [];
@@ -2591,8 +2690,6 @@
     startMatch(onlinePeers = null) {
       this.clearTimers();
       this.paused = false;
-      document.getElementById('btn-pause').textContent = 'Pause';
-      document.getElementById('btn-pause').classList.remove('active');
 
       const isOnline = Array.isArray(onlinePeers) && onlinePeers.length > 0;
       const name = document.getElementById('inp-name').value.trim() || 'Comrade You';
@@ -2667,7 +2764,7 @@
       requestAnimationFrame(() => {
         const bar = document.getElementById('top-bar');
         if (bar) {
-          const topPx = Math.max(58, Math.ceil(bar.getBoundingClientRect().bottom + 8));
+          const topPx = Math.max(44, Math.ceil(bar.getBoundingClientRect().bottom + 6));
           document.documentElement.style.setProperty('--hud-top', topPx + 'px');
         }
       });
@@ -2682,7 +2779,7 @@
 
       const showBrain = this.mode === 'watch';
       document.getElementById('tab-brain').classList.toggle('hidden', !showBrain);
-      document.getElementById('btn-pause').classList.toggle('hidden', NET.active && !NET.isHost);
+      document.getElementById('btn-vc-reconnect').classList.toggle('hidden', !NET.active);
       UI.switchDrawerTab(showBrain ? 'brain' : 'dossiers');
       UI.renderRolePopover();
       if (this.mode !== 'watch') {
@@ -3100,11 +3197,17 @@
       const inSZ = this.comm >= 3;
       this.lastVotes = this.votes.slice();
       this.lastVoteRound = this.round;
+      const aliveV = this.alivePlayers();
+      const jaCount = aliveV.filter(p => this.votes[p.idx]).length;
+      const neinCount = aliveV.length - jaCount;
+      const minoritySide = jaCount > neinCount ? false : (neinCount > jaCount ? true : null);
       this.players.forEach(p => {
         if (!p.alive || this.votes[p.idx] === undefined) return;
         if (!p.dossier.voteLog) p.dossier.voteLog = [];
-        p.dossier.voteLog.push({ round: this.round, yes: !!this.votes[p.idx], sz: inSZ });
-        if (this.votes[p.idx]) { p.dossier.votesYes++; if (inSZ) p.dossier.szVotesYes++; }
+        const vYes = !!this.votes[p.idx];
+        const isMinority = minoritySide !== null && vYes === minoritySide;
+        p.dossier.voteLog.push({ round: this.round, yes: vYes, sz: inSZ, minority: isMinority });
+        if (vYes) { p.dossier.votesYes++; if (inSZ) p.dossier.szVotesYes++; }
         else p.dossier.votesNo++;
       });
 
@@ -3768,9 +3871,10 @@
         if (p.aiReplaced) badges.push('<span class="pill ai-sub">AI</span>');
         if (!p.alive) badges.push('<span class="pill dead">DEAD</span>');
 
-        const voteChips = (d.voteLog && d.voteLog.length)
-          ? `<div class="dos-votes">${d.voteLog.slice(-8).map(v => `<span class="dos-vchip ${v.yes ? 'ja' : 'nein'}">R${v.round}:${v.yes ? 'ДА' : 'НЕТ'}${v.sz ? '*' : ''}</span>`).join('')}</div>`
-          : '';
+        const minVotes = (d.voteLog || []).filter(v => v.minority);
+        const voteChips = minVotes.length
+          ? `<div class="dos-votes"><span style="font-size:10px;color:var(--muted);font-weight:700;margin-right:2px;">Minority:</span>${minVotes.slice(-8).map(v => `<span class="dos-vchip ${v.yes ? 'ja' : 'nein'}">R${v.round}:${v.yes ? 'ДА' : 'НЕТ'}${v.sz ? '*' : ''}</span>`).join('')}</div>`
+          : (d.voteLog && d.voteLog.length ? `<div class="dos-votes"><span style="font-size:10px;color:var(--muted);">No minority votes</span></div>` : '');
         const govSummary = d.govs.length
           ? d.govs.map(g => `<div class="dos-gov-row ${g.enacted}${g.conflict ? ' feud' : ''}"><strong>R${g.round} ${g.role}</strong> w/ ${g.partner} → ${g.enacted === 'W' ? '★ White' : '☭ Comm'} · Claimed <strong>${g.claim}</strong>${g.conflict ? ' <span style="color:#ff8c7a;font-weight:800;">⚠ FEUD</span>' : ''}</div>`).join('')
           : '<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">No governments served yet.</div>';
@@ -3954,19 +4058,13 @@
   document.getElementById('btn-confirm-leave').addEventListener('click', returnToTitle);
   document.getElementById('btn-inspect-board').addEventListener('click', () => document.getElementById('gameover-modal').classList.add('hidden'));
 
-  document.getElementById('btn-pause').addEventListener('click', () => G.togglePause());
   document.getElementById('btn-role').addEventListener('click', () => document.getElementById('role-popover').classList.toggle('hidden'));
   document.getElementById('btn-cam-seat').addEventListener('click', () => SCENE.setCameraPreset('seat'));
   document.getElementById('btn-cam-board').addEventListener('click', () => SCENE.setCameraPreset('board'));
   document.getElementById('btn-cam-room').addEventListener('click', () => SCENE.setCameraPreset('room'));
   document.getElementById('btn-mic').addEventListener('click', () => AUDIO.toggleMic());
+  document.getElementById('btn-vc-reconnect').addEventListener('click', () => NET.rebuildVoiceMesh());
   document.getElementById('btn-lobby-mic').addEventListener('click', () => AUDIO.toggleMic());
-
-  document.getElementById('btn-sfx').addEventListener('click', e => {
-    AUDIO.enabled = !AUDIO.enabled;
-    e.target.textContent = AUDIO.enabled ? 'SFX: ON' : 'SFX: OFF';
-    e.target.classList.toggle('active', AUDIO.enabled);
-  });
   document.getElementById('btn-drawer').addEventListener('click', e => {
     const d = document.getElementById('side-drawer');
     d.classList.toggle('collapsed');
@@ -3975,6 +4073,12 @@
   document.getElementById('tab-log').addEventListener('click', () => UI.switchDrawerTab('log'));
   document.getElementById('tab-dossiers').addEventListener('click', () => UI.switchDrawerTab('dossiers'));
   document.getElementById('tab-brain').addEventListener('click', () => UI.switchDrawerTab('brain'));
+  document.getElementById('btn-classic-2d').addEventListener('click', () => {
+    try { window.location.assign('./classic.html'); } catch (e) {}
+  });
+  ['click', 'touchstart', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, () => NET.unlockRemoteAudio(), { passive: true });
+  });
 })();
 </script>
 </body>
