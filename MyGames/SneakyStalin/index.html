@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v2.6</title>
+<title>SNEAKY STALIN 3D — v2.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -188,50 +188,144 @@
   }
   #role-reveal-overlay {
     position: fixed; inset: 0; z-index: 62; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(14, 9, 7, 0.72), rgba(5, 3, 2, 0.90));
-    backdrop-filter: blur(5px); cursor: pointer;
-    animation: rrFadeIn 0.35s ease-out forwards;
+    background: radial-gradient(circle at center, rgba(12, 8, 6, 0.58), rgba(4, 2, 2, 0.88));
+    backdrop-filter: blur(4px);
+    animation: rrFadeIn 0.45s ease-out forwards;
   }
   #role-reveal-overlay.hidden { display: none !important; }
-  .rr-dossier {
-    width: min(380px, calc(100vw - 32px)); padding: 26px 24px 20px; text-align: center;
-    background: linear-gradient(180deg, #1b1410, #110c09);
-    border: 2px solid var(--gold); box-shadow: 0 0 0 1px rgba(217,180,108,0.28), 0 24px 64px rgba(0,0,0,0.88);
-    position: relative; animation: rrUnfold 0.48s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+  .rr-stage {
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    margin-top: 76px;
   }
-  .rr-dossier.role-W { border-top: 4px solid #6abae0; }
-  .rr-dossier.role-C { border-top: 4px solid #d94136; }
-  .rr-dossier.role-S { border-top: 4px solid #ff2d20; background: linear-gradient(180deg, #290e0c, #120807); }
+  .rr-env-wrap {
+    position: relative; width: min(370px, calc(100vw - 28px)); height: 242px;
+    perspective: 1100px;
+  }
+  .rr-env-back {
+    position: absolute; inset: 0; border-radius: 3px;
+    background: linear-gradient(160deg, #b8955b, #8e6d3b);
+    border: 1px solid #6b4f26; box-shadow: 0 26px 64px rgba(0,0,0,0.88);
+  }
+  .rr-card-ornate {
+    position: absolute; left: 16px; right: 16px; top: -68px; min-height: 288px;
+    padding: 8px; border-radius: 3px; z-index: 2;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.82);
+    transform: translateY(96px) scale(0.94); opacity: 0;
+    transition: transform 1.25s cubic-bezier(0.18, 0.86, 0.28, 1), opacity 0.65s ease;
+  }
+  .rr-env-wrap.opened .rr-card-ornate {
+    transform: translateY(-64px) scale(1); opacity: 1;
+  }
+  .rr-card-ornate.role-W {
+    background: linear-gradient(155deg, #163147, #0b1926 55%, #12283a);
+    border: 2px solid #d9b46c;
+  }
+  .rr-card-ornate.role-C {
+    background: linear-gradient(155deg, #541410, #240706 55%, #3d0d0a);
+    border: 2px solid #d9b46c;
+  }
+  .rr-card-ornate.role-S {
+    background: linear-gradient(155deg, #300807, #100303 55%, #4a0a08);
+    border: 2px solid #ff5c4a;
+    box-shadow: 0 0 36px rgba(210, 32, 24, 0.45), 0 18px 42px rgba(0,0,0,0.9);
+  }
+  .rr-card-inner {
+    position: relative; padding: 16px 18px 14px; text-align: center;
+    border: 1px solid rgba(232, 196, 118, 0.48);
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0 4px, transparent 4px 8px);
+  }
+  .rr-card-corner {
+    position: absolute; width: 12px; height: 12px; border: 2px solid #e6c274;
+  }
+  .rr-card-corner.tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
+  .rr-card-corner.tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
+  .rr-card-corner.bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
+  .rr-card-corner.br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
   .rr-stamp-top {
-    font-family: var(--font-display); font-size: 10.5px; letter-spacing: 2.6px; color: var(--gold);
-    border-bottom: 1px solid rgba(217,180,108,0.26); padding-bottom: 8px; margin-bottom: 16px;
+    font-family: var(--font-display); font-size: 9.5px; letter-spacing: 2.2px; color: #e2be70;
+    border-bottom: 1px solid rgba(217,180,108,0.28); padding-bottom: 6px; margin-bottom: 12px;
   }
   .rr-seal {
-    width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+    width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 32px; font-weight: 900; border: 2px solid var(--gold-bright);
-    box-shadow: 0 6px 22px rgba(0,0,0,0.65), inset 0 0 12px rgba(0,0,0,0.45);
-    animation: rrSealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    font-size: 36px; font-weight: 900; border: 2px solid #f2d084;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.68), inset 0 0 14px rgba(0,0,0,0.45);
   }
-  .rr-dossier.role-W .rr-seal { background: radial-gradient(circle, #2a6382, #132d3d); color: #d8f2ff; }
-  .rr-dossier.role-C .rr-seal, .rr-dossier.role-S .rr-seal { background: radial-gradient(circle, #9c1f17, #4a0d0a); color: #ffd97a; }
+  .rr-card-ornate.role-W .rr-seal { background: radial-gradient(circle, #2d6f94, #102a3b); color: #e4f7ff; }
+  .rr-card-ornate.role-C .rr-seal, .rr-card-ornate.role-S .rr-seal { background: radial-gradient(circle, #a81e16, #470a08); color: #ffe08a; }
   .rr-role-title {
-    font-family: var(--font-serif); font-size: 30px; font-weight: 900; letter-spacing: 4px;
-    text-transform: uppercase; margin-bottom: 8px;
+    font-family: var(--font-serif); font-size: 32px; font-weight: 900; letter-spacing: 5px;
+    text-transform: uppercase; margin-bottom: 6px;
   }
-  .rr-dossier.role-W .rr-role-title { color: #8ad6f5; }
-  .rr-dossier.role-C .rr-role-title { color: #ff8c7a; }
-  .rr-dossier.role-S .rr-role-title { color: #ff4f42; text-shadow: 0 0 18px rgba(255,60,40,0.45); }
-  .rr-role-sub { font-size: 12.5px; color: #ddd0b8; line-height: 1.45; margin-bottom: 12px; }
+  .rr-card-ornate.role-W .rr-role-title { color: #9ce0ff; text-shadow: 0 2px 14px rgba(80,175,230,0.4); }
+  .rr-card-ornate.role-C .rr-role-title { color: #ff9c8a; text-shadow: 0 2px 14px rgba(220,60,45,0.4); }
+  .rr-card-ornate.role-S .rr-role-title { color: #ff4a3d; text-shadow: 0 0 22px rgba(255,48,36,0.62); }
+  .rr-role-divider {
+    width: 72px; height: 2px; margin: 0 auto 10px;
+    background: linear-gradient(90deg, transparent, #e6c274, transparent);
+  }
+  .rr-role-sub { font-size: 12px; color: #e8dcc4; line-height: 1.45; margin-bottom: 10px; }
   .rr-allies {
-    padding: 8px 10px; margin: 0 0 12px; background: rgba(140, 26, 20, 0.28);
-    border: 1px solid rgba(224, 82, 66, 0.45); font-size: 11.5px; color: #ffd4cc;
-    letter-spacing: 0.4px; text-transform: uppercase;
+    padding: 7px 10px; background: rgba(130, 20, 16, 0.42);
+    border: 1px solid rgba(235, 92, 74, 0.55); font-size: 11px; color: #ffe0d8;
+    letter-spacing: 0.6px; text-transform: uppercase;
   }
-  .rr-dismiss { font-size: 10px; letter-spacing: 1.8px; color: rgba(217,180,108,0.65); margin-top: 4px; }
+  .rr-env-front {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 3px;
+    background: linear-gradient(175deg, #dcc08b 0%, #c8a66c 52%, #b59054 100%);
+    clip-path: polygon(0 16%, 50% 48%, 100% 16%, 100% 100%, 0 100%);
+    border-bottom: 2px solid #7d5d2f;
+    box-shadow: inset 0 -10px 24px rgba(68, 44, 16, 0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 18px;
+  }
+  .rr-env-stamp {
+    font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: 3px;
+    color: rgba(154, 24, 18, 0.72); border: 2px solid rgba(154, 24, 18, 0.64);
+    padding: 2px 10px; transform: rotate(-4deg);
+  }
+  .rr-env-clasp {
+    position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f0cf80, #8a6424);
+    border: 2px solid #593d12; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .rr-env-flap {
+    position: absolute; top: 0; left: 0; right: 0; height: 54%; z-index: 4;
+    transform-origin: top center; transform: rotateX(0deg);
+    transition: transform 0.92s cubic-bezier(0.32, 0.04, 0.22, 1), z-index 0.1s linear 0.35s;
+    background: linear-gradient(180deg, #e5cb96, #c9a76e);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px;
+  }
+  .rr-env-wrap.opening .rr-env-flap {
+    transform: rotateX(-176deg); z-index: 1;
+  }
+  .rr-flap-seal {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, #b01e18, #5c0c09);
+    color: #ffd97a; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #e0a850; box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+  }
+  .rr-footer { width: min(360px, calc(100vw - 32px)); text-align: center; }
+  .rr-timer-track {
+    width: 100%; height: 4px; background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(217,180,108,0.28); overflow: hidden; margin-bottom: 6px;
+  }
+  .rr-timer-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #c93b2b, #e8c474);
+    transition: width 0.2s linear;
+  }
+  .rr-meta-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--font-display); font-size: 11px; letter-spacing: 1.6px; color: #dfd0b4;
+  }
+  #rr-vc-note {
+    color: #ff9c8a; border: 1px solid rgba(224,82,66,0.55);
+    background: rgba(120,20,16,0.35); padding: 1px 6px; font-size: 10px;
+  }
   @keyframes rrFadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes rrUnfold { from { opacity: 0; transform: translateY(22px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  @keyframes rrSealPop { 0% { transform: scale(1.35) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
   #policy-flash {
     position: fixed; inset: 0; pointer-events: none; z-index: 42; opacity: 0;
     transition: opacity 0.12s ease-out;
@@ -654,7 +748,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v2.6 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v2.8 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -783,7 +877,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v2.6</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v2.8</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -896,7 +990,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v2.6</span></div>
+    <div><span class="ver-badge">v2.8</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -1017,7 +1111,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.6</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.8</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1068,14 +1162,37 @@
 
 <!-- Game Over Modal -->
 <div id="policy-flash"></div>
-<div id="role-reveal-overlay" class="hidden" title="Click to dismiss">
-  <div class="rr-dossier" id="rr-card">
-    <div class="rr-stamp-top">TOP SECRET · PERSONAL DOSSIER</div>
-    <div class="rr-seal" id="rr-seal">★</div>
-    <div class="rr-role-title" id="rr-role-title">WHITE</div>
-    <div class="rr-role-sub" id="rr-role-sub">Enact 5 White policies or eliminate Stalin.</div>
-    <div class="rr-allies hidden" id="rr-allies"></div>
-    <div class="rr-dismiss">CLICK ANYWHERE TO CONTINUE</div>
+<div id="role-reveal-overlay" class="hidden">
+  <div class="rr-stage">
+    <div class="rr-env-wrap" id="rr-env-wrap">
+      <div class="rr-env-back"></div>
+      <div class="rr-card-ornate" id="rr-card">
+        <div class="rr-card-inner">
+          <div class="rr-card-corner tl"></div><div class="rr-card-corner tr"></div>
+          <div class="rr-card-corner bl"></div><div class="rr-card-corner br"></div>
+          <div class="rr-stamp-top">СОВЕРШЕННО СЕКРЕТНО · DOSSIER</div>
+          <div class="rr-seal" id="rr-seal">★</div>
+          <div class="rr-role-title" id="rr-role-title">WHITE</div>
+          <div class="rr-role-divider"></div>
+          <div class="rr-role-sub" id="rr-role-sub">Enact 5 White policies or eliminate Stalin.</div>
+          <div class="rr-allies hidden" id="rr-allies"></div>
+        </div>
+      </div>
+      <div class="rr-env-front">
+        <div class="rr-env-stamp">TOP SECRET</div>
+        <div class="rr-env-clasp"></div>
+      </div>
+      <div class="rr-env-flap" id="rr-env-flap">
+        <div class="rr-flap-seal">☭</div>
+      </div>
+    </div>
+    <div class="rr-footer">
+      <div class="rr-timer-track"><div class="rr-timer-fill" id="rr-timer-fill"></div></div>
+      <div class="rr-meta-row">
+        <span id="rr-countdown">MEMORIZE YOUR IDENTITY · 10S</span>
+        <span id="rr-vc-note" class="hidden">VC MUTED</span>
+      </div>
+    </div>
   </div>
 </div>
 <div class="modal-backdrop hidden" id="gameover-modal">
@@ -2597,24 +2714,71 @@
           const cg = ctx.createGain(); cg.gain.setValueAtTime(0.11, now + delay); cg.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.032);
           cl.connect(cf); cf.connect(cg); cg.connect(bus); cl.start(now + delay);
         });
+      } else if (type === 'execDraw') {
+        // Heavy wooden chair scraping back on hall floor + crisp metallic revolver cock
+        const scr = mkNoise(0.34, 0.08);
+        const sf = ctx.createBiquadFilter(); sf.type = 'bandpass'; sf.Q.value = 2.6;
+        sf.frequency.setValueAtTime(240, now); sf.frequency.linearRampToValueAtTime(155, now + 0.32);
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(0.001, now); sg.gain.linearRampToValueAtTime(0.14, now + 0.06);
+        sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        scr.connect(sf); sf.connect(sg); sg.connect(bus); scr.start(now);
+
+        // Two-click metallic hammer cock
+        [0.44, 0.53].forEach((d, idx) => {
+          const ck = mkNoise(0.024, 0.006);
+          const cf = ctx.createBiquadFilter(); cf.type = 'bandpass'; cf.Q.value = 3.2; cf.frequency.value = idx === 0 ? 1850 : 2450;
+          const cg = ctx.createGain();
+          cg.gain.setValueAtTime(0.15, now + d); cg.gain.exponentialRampToValueAtTime(0.001, now + d + 0.024);
+          ck.connect(cf); cf.connect(cg); cg.connect(bus); ck.start(now + d);
+        });
+      } else if (type === 'execSwell') {
+        // Intense 1.12s rising dramatic Soviet orchestral string/brass & timpani swell right before the shot
+        const dur = 1.12;
+        [110.0, 164.81, 220.0, 261.63, 311.13].forEach((f, i) => {
+          const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = i < 2 ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(f * 0.96, now);
+          o.frequency.exponentialRampToValueAtTime(f * (i === 4 ? 1.14 : 1.04), now + dur);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(240 + i * 70, now);
+          flt.frequency.exponentialRampToValueAtTime(1950 + i * 180, now + dur);
+          g.gain.setValueAtTime(0.003, now);
+          g.gain.exponentialRampToValueAtTime(0.095 / (1 + i * 0.18), now + dur * 0.96);
+          g.gain.linearRampToValueAtTime(0.0008, now + dur + 0.03);
+          o.connect(flt); flt.connect(g); g.connect(bus);
+          o.start(now); o.stop(now + dur + 0.05);
+        });
+        // Rising timpani roll into dead-silence cut
+        for (let k = 0; k < 10; k++) {
+          const dt = k * 0.105;
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(72 + k * 2.2, now + dt);
+          o.frequency.exponentialRampToValueAtTime(42, now + dt + 0.11);
+          const amp = 0.035 + (k / 9) * 0.16;
+          g.gain.setValueAtTime(amp, now + dt);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.12);
+          o.connect(g); g.connect(bus); o.start(now + dt); o.stop(now + dt + 0.13);
+        }
       } else if (type === 'execute') {
-        // Muffled vintage hammer click + heavy dark chamber thump
-        const cock = mkNoise(0.022, 0.007);
-        const ckF = ctx.createBiquadFilter(); ckF.type = 'bandpass'; ckF.frequency.value = 1400;
-        const ckG = ctx.createGain(); ckG.gain.setValueAtTime(0.11, now); ckG.gain.exponentialRampToValueAtTime(0.001, now + 0.022);
-        cock.connect(ckF); ckF.connect(ckG); ckG.connect(bus); cock.start(now);
-
-        const shotT = now + 0.095;
+        // Thunderous vintage revolver gunshot + dark hall echo
         const boom = ctx.createOscillator(), bg = ctx.createGain();
-        boom.type = 'sine'; boom.frequency.setValueAtTime(118, shotT); boom.frequency.exponentialRampToValueAtTime(24, shotT + 0.28);
-        bg.gain.setValueAtTime(0.36, shotT); bg.gain.exponentialRampToValueAtTime(0.001, shotT + 0.32);
-        boom.connect(bg); bg.connect(bus); boom.start(shotT); boom.stop(shotT + 0.34);
+        boom.type = 'sine'; boom.frequency.setValueAtTime(145, now); boom.frequency.exponentialRampToValueAtTime(22, now + 0.36);
+        bg.gain.setValueAtTime(0.46, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        boom.connect(bg); bg.connect(bus); boom.start(now); boom.stop(now + 0.44);
 
-        const blast = mkNoise(0.58, 0.12);
+        const crack = mkNoise(0.14, 0.025);
+        const crF = ctx.createBiquadFilter(); crF.type = 'bandpass'; crF.frequency.value = 1650; crF.Q.value = 0.8;
+        const crG = ctx.createGain(); crG.gain.setValueAtTime(0.34, now); crG.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        crack.connect(crF); crF.connect(crG); crG.connect(bus); crack.start(now);
+
+        const blast = mkNoise(1.05, 0.22);
         const bf = ctx.createBiquadFilter(); bf.type = 'lowpass';
-        bf.frequency.setValueAtTime(760, shotT); bf.frequency.exponentialRampToValueAtTime(140, shotT + 0.52);
-        const blg = ctx.createGain(); blg.gain.setValueAtTime(0.30, shotT); blg.gain.exponentialRampToValueAtTime(0.001, shotT + 0.58);
-        blast.connect(bf); bf.connect(blg); blg.connect(bus); blast.start(shotT);
+        bf.frequency.setValueAtTime(1180, now); bf.frequency.exponentialRampToValueAtTime(115, now + 0.98);
+        const blg = ctx.createGain();
+        blg.gain.setValueAtTime(0.32, now); blg.gain.exponentialRampToValueAtTime(0.001, now + 1.02);
+        blast.connect(bf); bf.connect(blg); blg.connect(bus); blast.start(now);
       } else if (type === 'winW') {
         // Imperial White Victory: warm ceremonial timpani + vintage brass fanfare + chime
         const timp = ctx.createOscillator(), tg = ctx.createGain();
@@ -2713,7 +2877,7 @@
     syncDeadMute() {
       const inActiveMatch = G.players && G.players.length > 0 && !G.winner;
       const me = inActiveMatch && G.mode !== 'watch' ? G.players[G.mySeatIdx] : null;
-      const shouldDeadMute = !!(me && !me.alive);
+      const shouldDeadMute = !!(me && !me.alive) || !!this.openingRevealMuted;
       if (shouldDeadMute !== this.deadMuted) {
         this.deadMuted = shouldDeadMute;
         if (this.micStream) {
@@ -2730,7 +2894,7 @@
       document.querySelectorAll('#remote-audio-sink audio').forEach(el => {
         const rid = el.id.replace(/^audio-/, '');
         const rp = inActiveMatch ? G.players.find(p => p.peerId === rid) : null;
-        el.muted = !!(rp && !rp.alive);
+        el.muted = !!this.openingRevealMuted || !!(rp && !rp.alive);
       });
       this.updateMicUI();
     },
@@ -3600,7 +3764,7 @@
     seatMeshes: [], seatPositions: [], ballotMeshes: [], enactedCardMeshes: [], flyingCards: [],
     tex: {}, renderedW: 0, renderedC: 0,
 
-    camMode: 'room',
+    camMode: 'seat',
     fpYaw: 0, fpPitch: -0.34, targetFpYaw: 0, targetFpPitch: -0.34,
     yaw: 0, pitch: 0.92, dist: 14.4,
     targetYaw: 0, targetPitch: 0.92, targetDist: 14.4,
@@ -3722,49 +3886,123 @@
         add(new THREE.BoxGeometry(7.95, 0.09, 0.34), brass, 8.76, 0.18);
         add(new THREE.BoxGeometry(7.95, 0.08, 0.32), brass, 9.18, 0.18);
         if (w === 4) {
-          // GRAND KREMLIN WINDOW looking out over midnight Moscow & Spasskaya Tower
-          const winCan = document.createElement('canvas'); winCan.width = 512; winCan.height = 640;
+          // DOUBLE-WIDE GRAND ILLUMINATED KREMLIN & ST. BASIL'S CATHEDRAL WINDOW
+          const winCan = document.createElement('canvas'); winCan.width = 1024; winCan.height = 640;
           const wx2 = winCan.getContext('2d');
+          // Rich midnight Moscow twilight sky with warm golden Red Square city glow rising from below
           const sky = wx2.createLinearGradient(0, 0, 0, 640);
-          sky.addColorStop(0, '#070b18'); sky.addColorStop(0.55, '#131d36'); sky.addColorStop(1, '#261a26');
-          wx2.fillStyle = sky; wx2.fillRect(0, 0, 512, 640);
-          // Moon & misty clouds
-          const moon = wx2.createRadialGradient(130, 120, 6, 130, 120, 78);
-          moon.addColorStop(0, 'rgba(255,244,210,0.85)'); moon.addColorStop(0.3, 'rgba(180,205,240,0.22)'); moon.addColorStop(1, 'rgba(0,0,0,0)');
-          wx2.fillStyle = moon; wx2.fillRect(0, 0, 300, 260);
-          // Distant Moscow skyline & Kremlin fortress wall silhouette
-          wx2.fillStyle = '#0c0a12';
-          wx2.fillRect(0, 460, 512, 180);
-          for (let cr = 0; cr < 512; cr += 28) wx2.fillRect(cr, 446, 16, 16);
-          // Spasskaya Tower silhouette + illuminated clock face + glowing ruby Kremlin star!
-          wx2.fillStyle = '#120d16';
-          wx2.fillRect(216, 265, 80, 200);
-          wx2.fillRect(226, 215, 60, 55);
-          wx2.beginPath(); wx2.moveTo(224, 218); wx2.lineTo(256, 118); wx2.lineTo(288, 218); wx2.closePath(); wx2.fill();
-          // Cathedral onion domes flanking the tower
-          [[115, 360, 32], [160, 385, 24], [355, 370, 30], [405, 390, 22]].forEach(([dx, dy, dr]) => {
-            wx2.fillStyle = '#140f1a';
-            wx2.fillRect(dx - dr * 0.65, dy, dr * 1.3, 110);
-            wx2.beginPath(); wx2.arc(dx, dy, dr, 0, Math.PI * 2); wx2.fill();
-            wx2.beginPath(); wx2.moveTo(dx - dr * 0.45, dy - dr * 0.6); wx2.lineTo(dx, dy - dr * 1.65); wx2.lineTo(dx + dr * 0.45, dy - dr * 0.6); wx2.closePath(); wx2.fill();
-          });
-          // Glowing golden clock dial on Spasskaya Tower
-          wx2.fillStyle = '#f2cc72'; wx2.beginPath(); wx2.arc(256, 305, 18, 0, Math.PI * 2); wx2.fill();
-          wx2.strokeStyle = '#1a1108'; wx2.lineWidth = 3; wx2.beginPath(); wx2.moveTo(256, 305); wx2.lineTo(256, 293); wx2.moveTo(256, 305); wx2.lineTo(265, 309); wx2.stroke();
-          // Glowing Ruby Kremlin Star at spire tip!
-          const stGlow = wx2.createRadialGradient(256, 108, 2, 256, 108, 34);
-          stGlow.addColorStop(0, 'rgba(255,65,45,1)'); stGlow.addColorStop(0.4, 'rgba(220,24,18,0.55)'); stGlow.addColorStop(1, 'rgba(220,24,18,0)');
-          wx2.fillStyle = stGlow; wx2.fillRect(216, 68, 80, 80);
-          wx2.fillStyle = '#ff4433'; wx2.font = 'bold 26px sans-serif'; wx2.textAlign = 'center'; wx2.textBaseline = 'middle'; wx2.fillText('★', 256, 108);
+          sky.addColorStop(0, '#070c1c'); sky.addColorStop(0.45, '#142142');
+          sky.addColorStop(0.78, '#2d2338'); sky.addColorStop(1, '#4c2c24');
+          wx2.fillStyle = sky; wx2.fillRect(0, 0, 1024, 640);
+          // Warm floodlight aura behind Kremlin & St. Basil's
+          const cityGlow = wx2.createRadialGradient(512, 480, 40, 512, 480, 480);
+          cityGlow.addColorStop(0, 'rgba(255, 196, 102, 0.42)');
+          cityGlow.addColorStop(0.55, 'rgba(210, 118, 56, 0.16)');
+          cityGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          wx2.fillStyle = cityGlow; wx2.fillRect(0, 80, 1024, 560);
+          // Crisp moon + faint stars
+          const moon = wx2.createRadialGradient(170, 110, 8, 170, 110, 86);
+          moon.addColorStop(0, 'rgba(255,248,225,0.92)'); moon.addColorStop(0.32, 'rgba(180,210,250,0.25)'); moon.addColorStop(1, 'rgba(0,0,0,0)');
+          wx2.fillStyle = moon; wx2.fillRect(70, 10, 200, 200);
+          wx2.fillStyle = 'rgba(255,244,215,0.65)';
+          [[90,70],[280,55],[420,90],[640,48],[790,82],[910,64],[860,135],[330,130]].forEach(([sx,sy]) => wx2.fillRect(sx, sy, 3, 3));
+
+          // Floodlit Red-Brick Kremlin Wall with swallowtail merlons
+          wx2.fillStyle = '#5c1f1a'; wx2.fillRect(0, 472, 1024, 168);
+          wx2.fillStyle = '#732922'; wx2.fillRect(0, 472, 1024, 24);
+          for (let cr = 0; cr < 1024; cr += 32) {
+            wx2.fillStyle = '#6c241e'; wx2.fillRect(cr, 452, 20, 22);
+            wx2.fillStyle = '#142142'; wx2.fillRect(cr + 7, 452, 6, 8);
+          }
+
+          // Helper to draw floodlit classic swirled/striped Russian onion domes!
+          const drawSwirlDome = (cx, cy, r, baseCol, stripeCol, style) => {
+            // Tower base cylinder with warm floodlighting
+            wx2.fillStyle = '#d9c6a3'; wx2.fillRect(cx - r * 0.62, cy + r * 0.35, r * 1.24, 185);
+            wx2.fillStyle = '#8c2d23'; wx2.fillRect(cx - r * 0.68, cy + r * 0.32, r * 1.36, 14);
+            wx2.fillStyle = '#f2cc72'; wx2.fillRect(cx - r * 0.64, cy + r * 0.56, r * 1.28, 7);
+            // Onion bulb shape
+            wx2.save();
+            wx2.beginPath();
+            wx2.moveTo(cx, cy - r * 1.38);
+            wx2.bezierCurveTo(cx + r * 0.35, cy - r * 0.72, cx + r * 1.15, cy - r * 0.25, cx + r * 0.92, cy + r * 0.42);
+            wx2.lineTo(cx - r * 0.92, cy + r * 0.42);
+            wx2.bezierCurveTo(cx - r * 1.15, cy - r * 0.25, cx - r * 0.35, cy - r * 0.72, cx, cy - r * 1.38);
+            wx2.closePath();
+            wx2.fillStyle = baseCol; wx2.fill();
+            wx2.clip();
+            // Classic spiral stripes / diamond facets!
+            wx2.strokeStyle = stripeCol; wx2.lineWidth = Math.max(4, r * 0.17);
+            if (style === 'swirl') {
+              for (let s = -3; s <= 3; s++) {
+                wx2.beginPath();
+                wx2.moveTo(cx + s * r * 0.36 - r * 0.5, cy - r * 1.2);
+                wx2.quadraticCurveTo(cx + s * r * 0.44, cy - r * 0.1, cx + s * r * 0.36 + r * 0.55, cy + r * 0.6);
+                wx2.stroke();
+              }
+            } else if (style === 'chevron') {
+              for (let y = cy - r; y <= cy + r * 0.5; y += r * 0.34) {
+                wx2.beginPath();
+                wx2.moveTo(cx - r, y); wx2.lineTo(cx - r * 0.5, y - r * 0.16);
+                wx2.lineTo(cx, y); wx2.lineTo(cx + r * 0.5, y - r * 0.16); wx2.lineTo(cx + r, y);
+                wx2.stroke();
+              }
+            } else {
+              for (let s = -3; s <= 3; s++) {
+                wx2.beginPath();
+                wx2.moveTo(cx, cy - r * 1.35);
+                wx2.quadraticCurveTo(cx + s * r * 0.42, cy - r * 0.15, cx + s * r * 0.32, cy + r * 0.55);
+                wx2.stroke();
+              }
+            }
+            // Warm golden moonlight rim highlight
+            const dg = wx2.createRadialGradient(cx - r * 0.28, cy - r * 0.25, 2, cx, cy, r * 1.1);
+            dg.addColorStop(0, 'rgba(255,244,200,0.42)'); dg.addColorStop(1, 'rgba(0,0,0,0.28)');
+            wx2.fillStyle = dg; wx2.fillRect(cx - r * 1.2, cy - r * 1.5, r * 2.4, r * 2.2);
+            wx2.restore();
+            // Golden finial spire
+            wx2.strokeStyle = '#ffd978'; wx2.lineWidth = 3;
+            wx2.beginPath(); wx2.moveTo(cx, cy - r * 1.35); wx2.lineTo(cx, cy - r * 1.78); wx2.stroke();
+            wx2.fillStyle = '#ffe594'; wx2.beginPath(); wx2.arc(cx, cy - r * 1.52, 4, 0, Math.PI * 2); wx2.fill();
+          };
+
+          // St. Basil's Cathedral cluster (left-center & right-center, vividly floodlit!)
+          drawSwirlDome(245, 345, 44, '#1b6e42', '#f2c94c', 'swirl');   // Emerald & Gold spiral
+          drawSwirlDome(345, 315, 52, '#b8241c', '#f5ecda', 'swirl');   // Classic Red & White candy swirl
+          drawSwirlDome(160, 382, 34, '#1f4f9c', '#f5cc58', 'chevron'); // Cobalt & Yellow diamonds
+          drawSwirlDome(705, 330, 50, '#2258a6', '#f2e8d2', 'swirl');   // Blue & White spiral
+          drawSwirlDome(808, 362, 42, '#c73a1e', '#26804b', 'ribs');    // Red & Emerald ribbed
+          drawSwirlDome(892, 392, 32, '#d49d2a', '#fff3c4', 'ribs');    // Gilded Gold dome
+
+          // Central Floodlit Spasskaya Tower (warm red brick, ivory limestone trim, golden clock & blazing ruby star!)
+          wx2.fillStyle = '#7d261e'; wx2.fillRect(466, 252, 108, 224);
+          wx2.fillStyle = '#e8d8b7'; wx2.fillRect(462, 246, 116, 14); wx2.fillRect(464, 336, 112, 10);
+          wx2.fillStyle = '#8c2d23'; wx2.fillRect(480, 198, 80, 52);
+          wx2.fillStyle = '#e8d8b7'; wx2.fillRect(476, 194, 88, 10);
+          // Emerald-green tented roof spire
+          wx2.fillStyle = '#1b5e3c';
+          wx2.beginPath(); wx2.moveTo(476, 196); wx2.lineTo(520, 96); wx2.lineTo(564, 196); wx2.closePath(); wx2.fill();
+          wx2.strokeStyle = '#e8c474'; wx2.lineWidth = 3; wx2.stroke();
+          // Illuminated Golden Spasskaya Clock
+          wx2.fillStyle = '#1a120a'; wx2.beginPath(); wx2.arc(520, 294, 24, 0, Math.PI * 2); wx2.fill();
+          wx2.strokeStyle = '#ffd670'; wx2.lineWidth = 4; wx2.stroke();
+          wx2.strokeStyle = '#ffe596'; wx2.lineWidth = 3;
+          wx2.beginPath(); wx2.moveTo(520, 294); wx2.lineTo(520, 276); wx2.moveTo(520, 294); wx2.lineTo(534, 300); wx2.stroke();
+          // Blazing Ruby Kremlin Star!
+          const stGlow = wx2.createRadialGradient(520, 82, 3, 520, 82, 46);
+          stGlow.addColorStop(0, 'rgba(255,80,55,1)'); stGlow.addColorStop(0.4, 'rgba(235,28,20,0.65)'); stGlow.addColorStop(1, 'rgba(220,24,18,0)');
+          wx2.fillStyle = stGlow; wx2.fillRect(470, 32, 100, 100);
+          wx2.fillStyle = '#ff4b38'; wx2.font = 'bold 34px sans-serif'; wx2.textAlign = 'center'; wx2.textBaseline = 'middle'; wx2.fillText('★', 520, 82);
+
+          // Double-wide panoramic window glass + grand mahogany mullions & brass cornice
           const winMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(winCan) });
-          add(new THREE.PlaneGeometry(3.6, 4.9), winMat, 5.15, 0.05);
-          // Heavy carved mahogany window surround & mullions
-          add(new THREE.BoxGeometry(4.0, 0.24, 0.22), darkOak, 7.68, 0.12);
-          add(new THREE.BoxGeometry(4.0, 0.22, 0.24), darkOak, 2.62, 0.12);
-          [-1.88, 1.88].forEach(wx => add(new THREE.BoxGeometry(0.24, 5.15, 0.22), darkOak, 5.15, 0.12, wx));
-          add(new THREE.BoxGeometry(0.10, 4.9, 0.14), trimWood, 5.15, 0.10, 0);
-          [4.2, 6.0].forEach(wy => add(new THREE.BoxGeometry(3.6, 0.09, 0.14), trimWood, wy, 0.10, 0));
-          add(new THREE.BoxGeometry(4.15, 0.09, 0.26), brass, 7.82, 0.14);
+          add(new THREE.PlaneGeometry(6.6, 5.0), winMat, 5.15, 0.05);
+          add(new THREE.BoxGeometry(7.0, 0.26, 0.24), darkOak, 7.72, 0.12);
+          add(new THREE.BoxGeometry(7.0, 0.24, 0.26), darkOak, 2.58, 0.12);
+          [-3.38, 3.38].forEach(wx => add(new THREE.BoxGeometry(0.26, 5.24, 0.24), darkOak, 5.15, 0.12, wx));
+          [-1.12, 1.12].forEach(mx => add(new THREE.BoxGeometry(0.11, 5.0, 0.16), trimWood, 5.15, 0.10, mx));
+          [4.2, 6.1].forEach(wy => add(new THREE.BoxGeometry(6.6, 0.09, 0.14), trimWood, wy, 0.10, 0));
+          add(new THREE.BoxGeometry(7.15, 0.10, 0.28), brass, 7.88, 0.14);
         } else if (w === 9) {
           // MAGNIFICENT DOUBLE SOVIET STATE HALL DOORS
           add(new THREE.BoxGeometry(3.7, 5.9, 0.16), darkOak, 2.95, 0.08);
@@ -5086,33 +5324,78 @@
     seatReactions: {},
     triggerExecution(shooterSeat, targetSeat, wasStalin) {
       if (!this.seatMeshes[shooterSeat] || !this.seatMeshes[targetSeat]) return;
+      if (this.activeExec) {
+        if (this.activeExec.gunGroup && this.activeExec.gunGroup.parent) this.activeExec.gunGroup.parent.remove(this.activeExec.gunGroup);
+        if (this.activeExec.fearMesh && this.activeExec.fearMesh.parent) this.activeExec.fearMesh.parent.remove(this.activeExec.fearMesh);
+      }
       const sm = this.seatMeshes[shooterSeat];
+      const tm = this.seatMeshes[targetSeat];
       const rig = sm.userData.bodyGroup && sm.userData.bodyGroup.userData && sm.userData.bodyGroup.userData.rig;
-      // Build temporary blocky vintage revolver + muzzle flash attached to shooter's right elbow/hand
+      const tRig = tm.userData.bodyGroup && tm.userData.bodyGroup.userData && tm.userData.bodyGroup.userData.rig;
+      // Build bold, unmistakable vintage Soviet revolver + bright muzzle flash on shooter's right hand
       let gunGroup = null, muzzleFlash = null, muzzleLight = null;
       if (rig && rig.armR && rig.armR.elbow) {
         gunGroup = new THREE.Group();
-        const ironM = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metalness: 0.82, roughness: 0.32 });
-        const gripM = new THREE.MeshStandardMaterial({ color: 0x4a2915, roughness: 0.65 });
-        const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.34), ironM);
-        barrel.position.set(0, 0.04, 0.18);
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.09, 8), ironM);
-        cyl.rotation.x = Math.PI / 2; cyl.position.set(0, 0.02, 0.05);
-        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.07), gripM);
-        grip.position.set(0, -0.05, -0.02); grip.rotation.x = 0.28;
-        muzzleFlash = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: 0xffd26a, transparent: true, opacity: 0 }));
-        muzzleFlash.position.set(0, 0.04, 0.38);
-        muzzleLight = new THREE.PointLight(0xffaa33, 0, 6);
-        muzzleLight.position.set(0, 0.04, 0.42);
-        gunGroup.add(barrel, cyl, grip, muzzleFlash, muzzleLight);
-        gunGroup.position.set(0, -0.34, 0.06);
+        const ironM = new THREE.MeshStandardMaterial({ color: 0x222428, metalness: 0.85, roughness: 0.28 });
+        const steelM = new THREE.MeshStandardMaterial({ color: 0x5c616a, metalness: 0.88, roughness: 0.22 });
+        const gripM = new THREE.MeshStandardMaterial({ color: 0x5c3018, roughness: 0.60 });
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.064, 0.072, 0.42), ironM);
+        barrel.position.set(0, 0.048, 0.22);
+        const sight = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.032, 0.025), steelM);
+        sight.position.set(0, 0.095, 0.40);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.088, 0.18), ironM);
+        frame.position.set(0, 0.02, 0.05);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.11, 8), steelM);
+        cyl.rotation.x = Math.PI / 2; cyl.position.set(0, 0.035, 0.07);
+        const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.045, 0.032), steelM);
+        hammer.position.set(0, 0.08, -0.02); hammer.rotation.x = -0.35;
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.17, 0.085), gripM);
+        grip.position.set(0, -0.065, -0.03); grip.rotation.x = 0.30;
+        muzzleFlash = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xffd875, transparent: true, opacity: 0 }));
+        muzzleFlash.position.set(0, 0.048, 0.48);
+        muzzleLight = new THREE.PointLight(0xffaa33, 0, 8);
+        muzzleLight.position.set(0, 0.048, 0.54);
+        gunGroup.add(barrel, sight, frame, cyl, hammer, grip, muzzleFlash, muzzleLight);
+        gunGroup.scale.setScalar(1.36);
+        gunGroup.position.set(0, -0.38, 0.02);
         gunGroup.rotation.x = Math.PI / 2;
         rig.armR.elbow.add(gunGroup);
       }
+      // Build frightened wide-eyed / open-mouthed expression overlay on target's blocky face
+      let fearMesh = null;
+      if (tRig && tRig.headGroup) {
+        const fc = document.createElement('canvas'); fc.width = 128; fc.height = 128;
+        const fx = fc.getContext('2d');
+        fx.clearRect(0, 0, 128, 128);
+        // Raised terrified eyebrows (angled up toward center)
+        fx.strokeStyle = '#1b1410'; fx.lineWidth = 6; fx.lineCap = 'round';
+        fx.beginPath(); fx.moveTo(22, 40); fx.lineTo(48, 30); fx.stroke();
+        fx.beginPath(); fx.moveTo(106, 40); fx.lineTo(80, 30); fx.stroke();
+        // Wide panicked white eyes + tiny fearful pinpoint pupils
+        fx.fillStyle = '#fcfaf2';
+        fx.fillRect(22, 46, 28, 26); fx.fillRect(78, 46, 28, 26);
+        fx.strokeStyle = '#141010'; fx.lineWidth = 3;
+        fx.strokeRect(22, 46, 28, 26); fx.strokeRect(78, 46, 28, 26);
+        fx.fillStyle = '#100c0c';
+        fx.fillRect(33, 56, 7, 7); fx.fillRect(88, 56, 7, 7);
+        // Wide open gasping mouth
+        fx.fillStyle = '#240b0b';
+        fx.beginPath(); fx.ellipse(64, 98, 17, 13, 0, 0, Math.PI * 2); fx.fill();
+        fx.strokeStyle = '#5c2620'; fx.lineWidth = 3; fx.stroke();
+        const fTex = new THREE.CanvasTexture(fc);
+        fTex.magFilter = THREE.NearestFilter;
+        fearMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.43, 0.45),
+          new THREE.MeshBasicMaterial({ map: fTex, transparent: true, opacity: 0, depthWrite: false })
+        );
+        fearMesh.position.set(0, 0, 0.224);
+        tRig.headGroup.add(fearMesh);
+      }
       this.activeExec = {
         shooter: shooterSeat, target: targetSeat, wasStalin: !!wasStalin,
-        elapsed: 0, dur: 1.35, fired: false,
-        gunGroup, muzzleFlash, muzzleLight,
+        elapsed: 0, dur: 4.45, drawPlayed: false, swellPlayed: false, fired: false,
+        gunGroup, muzzleFlash, muzzleLight, fearMesh,
+        shooterPos: this.seatPositions[shooterSeat].clone(),
         targetPos: this.seatPositions[targetSeat].clone()
       };
       this.execDimTime = 0;
@@ -5494,7 +5777,25 @@
       if (this.shakeTime > 0) { this.shakeTime -= 0.016; const s = this.shakeTime * 0.24; sx = (Math.random() - 0.5) * s; sy = (Math.random() - 0.5) * s; }
       if (this.camMode === 'seat') {
         // Seated 1st-person eye position right at your chair looking across the council table
-        const eyeX = sx, eyeY = 2.28 + Math.sin(t * 1.1) * 0.012 + sy, eyeZ = 5.55;
+        let fpStandY = 0, fpKickZ = 0;
+        if (this.activeExec && typeof G !== 'undefined' && G.mode !== 'watch') {
+          const ex = this.activeExec;
+          if (ex.shooter === G.mySeatIdx) {
+            const up = Math.min(1, ex.elapsed / 0.72);
+            const dn = ex.elapsed > 3.55 ? Math.max(0, (ex.dur - ex.elapsed) / 0.90) : 1;
+            fpStandY = 0.52 * (1 - Math.pow(1 - up, 3)) * dn;
+          } else if (ex.target === G.mySeatIdx && ex.fired) {
+            if (ex.elapsed < 3.05) {
+              const pk = Math.min(1, (ex.elapsed - 2.55) / 0.35);
+              fpKickZ = 0.28 * Math.sin(pk * Math.PI * 0.5);
+            } else {
+              const ps = Math.min(1, (ex.elapsed - 3.05) / 0.85);
+              fpStandY = -0.62 * (1 - Math.pow(1 - ps, 2));
+              fpKickZ = 0.28 * (1 - ps) - 0.24 * ps;
+            }
+          }
+        }
+        const eyeX = sx, eyeY = 2.28 + fpStandY + Math.sin(t * 1.1) * 0.012 + sy, eyeZ = 5.55 + fpKickZ;
         this.camera.position.set(eyeX, eyeY, eyeZ);
         const dirX = Math.sin(this.fpYaw) * Math.cos(this.fpPitch);
         const dirY = Math.sin(this.fpPitch);
@@ -5524,9 +5825,15 @@
       const commCount = (typeof G !== 'undefined' && G.players && G.players.length) ? (G.comm || 0) : 0;
       const inSZRoom = commCount >= 3;
       if (this.execDimTime > 0) this.execDimTime = Math.max(0, this.execDimTime - 0.016);
-      const execDim = this.execDimTime > 0 ? 0.42 * (this.execDimTime / 0.85) : 0;
-      const targetExp = Math.max(0.32, 0.90 - Math.min(5, commCount) * 0.025 - execDim);
-      if (this.renderer) this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * (this.execDimTime > 0 ? 0.25 : 0.04);
+      let standoffDim = 0;
+      if (this.activeExec) {
+        const ex = this.activeExec;
+        if (ex.elapsed < 2.55) standoffDim = Math.min(0.28, Math.max(0, (ex.elapsed - 0.45) / 2.10) * 0.28);
+        else standoffDim = Math.max(0, (1 - (ex.elapsed - 2.55) / 1.85) * 0.34);
+      }
+      const execDim = Math.max(standoffDim, this.execDimTime > 0 ? 0.44 * (this.execDimTime / 1.35) : 0);
+      const targetExp = Math.max(0.26, 0.90 - Math.min(5, commCount) * 0.025 - execDim);
+      if (this.renderer) this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * ((this.execDimTime > 0 || this.activeExec) ? 0.16 : 0.04);
 
       if (this.dustMotes && this.dustSeeds) {
         const dp = this.dustMotes.geometry.attributes.position;
@@ -5543,21 +5850,38 @@
       if (this.activeExec) {
         const ex = this.activeExec;
         ex.elapsed += 0.016;
-        if (!ex.fired && ex.elapsed >= 0.42) {
+        if (!ex.drawPlayed && ex.elapsed >= 0.12) {
+          ex.drawPlayed = true;
+          AUDIO.playFoley('execDraw');
+        }
+        if (!ex.swellPlayed && ex.elapsed >= 1.40) {
+          ex.swellPlayed = true;
+          AUDIO.playFoley('execSwell');
+        }
+        if (ex.fearMesh) {
+          if (!ex.fired) {
+            const fIn = Math.max(0, Math.min(1, (ex.elapsed - 0.62) / 0.36));
+            ex.fearMesh.material.opacity = fIn * 0.96;
+          } else {
+            ex.fearMesh.material.opacity = Math.max(0, ex.fearMesh.material.opacity - 0.055);
+          }
+        }
+        if (!ex.fired && ex.elapsed >= 2.55) {
           ex.fired = true;
           AUDIO.playFoley('execute');
-          this.shakeTime = 0.42;
-          this.execDimTime = 0.85;
-          if (ex.muzzleFlash) ex.muzzleFlash.material.opacity = 1;
-          if (ex.muzzleLight) ex.muzzleLight.intensity = 4.5;
-          setTimeout(() => AUDIO.playFoley(ex.wasStalin ? 'execStalin' : 'execMiss'), 520);
+          this.shakeTime = 0.56;
+          this.execDimTime = 1.35;
+          if (ex.muzzleFlash) { ex.muzzleFlash.material.opacity = 1; ex.muzzleFlash.rotation.set(Math.random()*3, Math.random()*3, Math.random()*3); }
+          if (ex.muzzleLight) ex.muzzleLight.intensity = 7.5;
+          setTimeout(() => AUDIO.playFoley(ex.wasStalin ? 'execStalin' : 'execMiss'), 680);
         }
         if (ex.fired) {
-          if (ex.muzzleFlash) ex.muzzleFlash.material.opacity *= 0.65;
-          if (ex.muzzleLight) ex.muzzleLight.intensity *= 0.65;
+          if (ex.muzzleFlash) ex.muzzleFlash.material.opacity *= 0.68;
+          if (ex.muzzleLight) ex.muzzleLight.intensity *= 0.68;
         }
         if (ex.elapsed >= ex.dur) {
           if (ex.gunGroup && ex.gunGroup.parent) ex.gunGroup.parent.remove(ex.gunGroup);
+          if (ex.fearMesh && ex.fearMesh.parent) ex.fearMesh.parent.remove(ex.fearMesh);
           this.activeExec = null;
         }
       }
@@ -5647,10 +5971,121 @@
         const isSpeaking = (G.speakingSeat === i || isVcTalking);
 
         if (bg) {
-          bg.position.y += ((dead ? -0.40 : 0) - bg.position.y) * 0.1;
-          bg.rotation.x += ((dead ? -0.45 : 0) - bg.rotation.x) * 0.1;
+          const isExecShooter = !!(this.activeExec && this.activeExec.shooter === i);
+          const isExecTarget = !!(this.activeExec && this.activeExec.target === i);
           const rig = bg.userData && bg.userData.rig;
-          if (rig && !dead) {
+
+          if (isExecTarget) {
+            const ex = this.activeExec;
+            let tgtBgY = 0, tgtBgZ = 0, tgtBgRx = 0;
+            let tLeanX = -0.22, tLeanY = 0;
+            let tHeadX = -0.06, tHeadY = 0, tHeadZ = 0;
+            const locS = m.worldToLocal(ex.shooterPos.clone());
+            const faceShooterYaw = Math.max(-1.05, Math.min(1.05, Math.atan2(locS.x, Math.max(0.25, locS.z))));
+
+            if (!ex.fired) {
+              // Standoff: Target turns in terror toward shooter, throws BOTH hands up high, trembles nervously
+              const panic = Math.max(0, Math.min(1, (ex.elapsed - 0.50) / 0.42));
+              const tremble = panic * Math.sin(t * 36 + i) * 0.048;
+              tLeanX = -0.24 * panic;
+              tHeadY = faceShooterYaw * 0.88 + tremble;
+              tHeadX = -0.08 * panic + Math.cos(t * 28) * 0.025 * panic;
+              tgtBgZ = -0.08 * panic;
+              if (rig) {
+                const rRest = rig.armR.rest, lRest = rig.armL.rest;
+                const rSX = rRest.sx + (-2.48 - rRest.sx) * panic;
+                const rSZ = rRest.sz + (0.48 - rRest.sz) * panic;
+                const rEX = rRest.ex + (-0.66 - rRest.ex) * panic;
+                const lSX = lRest.sx + (-2.48 - lRest.sx) * panic;
+                const lSZ = lRest.sz + (-0.48 - lRest.sz) * panic;
+                const lEX = lRest.ex + (-0.66 - lRest.ex) * panic;
+                rig.armR.pivot.rotation.x += (rSX - rig.armR.pivot.rotation.x) * 0.22;
+                rig.armR.pivot.rotation.y += ((0.16 * panic) - rig.armR.pivot.rotation.y) * 0.22;
+                rig.armR.pivot.rotation.z += (rSZ + tremble * 0.8 - rig.armR.pivot.rotation.z) * 0.22;
+                rig.armR.elbow.rotation.x += (rEX - rig.armR.elbow.rotation.x) * 0.22;
+                rig.armL.pivot.rotation.x += (lSX - rig.armL.pivot.rotation.x) * 0.22;
+                rig.armL.pivot.rotation.y += ((-0.16 * panic) - rig.armL.pivot.rotation.y) * 0.22;
+                rig.armL.pivot.rotation.z += (lSZ - tremble * 0.8 - rig.armL.pivot.rotation.z) * 0.22;
+                rig.armL.elbow.rotation.x += (lEX - rig.armL.elbow.rotation.x) * 0.22;
+              }
+            } else if (ex.elapsed < 3.08) {
+              // Impact: Violently blown backward into the chair back!
+              const pk = Math.min(1, (ex.elapsed - 2.55) / 0.22);
+              tgtBgY = 0.05 * pk;
+              tgtBgZ = -0.30 * pk;
+              tLeanX = -0.66 * pk;
+              tHeadX = -0.52 * pk;
+              tHeadY = faceShooterYaw * 0.35;
+              if (rig) {
+                rig.armR.pivot.rotation.x += (-1.95 - rig.armR.pivot.rotation.x) * 0.36;
+                rig.armR.pivot.rotation.z += (0.85 - rig.armR.pivot.rotation.z) * 0.36;
+                rig.armR.elbow.rotation.x += (-0.18 - rig.armR.elbow.rotation.x) * 0.36;
+                rig.armL.pivot.rotation.x += (-1.95 - rig.armL.pivot.rotation.x) * 0.36;
+                rig.armL.pivot.rotation.z += (-0.85 - rig.armL.pivot.rotation.z) * 0.36;
+                rig.armL.elbow.rotation.x += (-0.18 - rig.armL.elbow.rotation.x) * 0.36;
+              }
+            } else {
+              // Collapse: Slump forward lifelessly over their edge of the table
+              tgtBgY = -0.14;
+              tgtBgZ = 0.30;
+              tLeanX = 0.88;
+              tHeadX = 0.36;
+              tHeadY = 0.56;
+              tHeadZ = 0.30;
+              if (rig) {
+                rig.armR.pivot.rotation.x += (-1.12 - rig.armR.pivot.rotation.x) * 0.14;
+                rig.armR.pivot.rotation.z += (0.28 - rig.armR.pivot.rotation.z) * 0.14;
+                rig.armR.elbow.rotation.x += (-0.38 - rig.armR.elbow.rotation.x) * 0.14;
+                rig.armL.pivot.rotation.x += (-1.18 - rig.armL.pivot.rotation.x) * 0.14;
+                rig.armL.pivot.rotation.z += (-0.28 - rig.armL.pivot.rotation.z) * 0.14;
+                rig.armL.elbow.rotation.x += (-0.32 - rig.armL.elbow.rotation.x) * 0.14;
+              }
+            }
+            const spd = (ex.fired && ex.elapsed < 3.08) ? 0.36 : 0.13;
+            bg.position.y += (tgtBgY - bg.position.y) * spd;
+            bg.position.z += (tgtBgZ - bg.position.z) * spd;
+            bg.rotation.x += (tgtBgRx - bg.rotation.x) * spd;
+            if (rig) {
+              rig.upperBody.rotation.x += (tLeanX - rig.upperBody.rotation.x) * spd;
+              rig.upperBody.rotation.y += (tLeanY - rig.upperBody.rotation.y) * spd;
+              rig.headGroup.rotation.x += (tHeadX - rig.headGroup.rotation.x) * spd;
+              rig.headGroup.rotation.y += (tHeadY - rig.headGroup.rotation.y) * spd;
+              rig.headGroup.rotation.z += (tHeadZ - rig.headGroup.rotation.z) * spd;
+            }
+          } else if (dead) {
+            // Permanent lifeless slump forward over the player's edge of the table
+            bg.position.y += (-0.14 - bg.position.y) * 0.08;
+            bg.position.z += (0.30 - bg.position.z) * 0.08;
+            bg.rotation.x += (0 - bg.rotation.x) * 0.08;
+            if (rig) {
+              rig.upperBody.rotation.x += (0.88 - rig.upperBody.rotation.x) * 0.08;
+              rig.upperBody.rotation.y += (0 - rig.upperBody.rotation.y) * 0.08;
+              rig.headGroup.rotation.x += (0.36 - rig.headGroup.rotation.x) * 0.08;
+              rig.headGroup.rotation.y += (0.56 - rig.headGroup.rotation.y) * 0.08;
+              rig.headGroup.rotation.z += (0.30 - rig.headGroup.rotation.z) * 0.08;
+              rig.armR.pivot.rotation.x += (-1.12 - rig.armR.pivot.rotation.x) * 0.08;
+              rig.armR.pivot.rotation.z += (0.28 - rig.armR.pivot.rotation.z) * 0.08;
+              rig.armR.elbow.rotation.x += (-0.38 - rig.armR.elbow.rotation.x) * 0.08;
+              rig.armL.pivot.rotation.x += (-1.18 - rig.armL.pivot.rotation.x) * 0.08;
+              rig.armL.pivot.rotation.z += (-0.28 - rig.armL.pivot.rotation.z) * 0.08;
+              rig.armL.elbow.rotation.x += (-0.32 - rig.armL.elbow.rotation.x) * 0.08;
+            }
+          } else {
+            // Alive: stand tall if executing, otherwise sit naturally at chair
+            let standY = 0, standZ = 0;
+            if (isExecShooter) {
+              const ex = this.activeExec;
+              const up = Math.min(1, ex.elapsed / 0.72);
+              const dn = ex.elapsed > 3.55 ? Math.max(0, (ex.dur - ex.elapsed) / 0.90) : 1;
+              const standK = (1 - Math.pow(1 - up, 3)) * dn;
+              standY = 0.68 * standK;
+              standZ = -0.10 * standK;
+            }
+            bg.position.y += (standY - bg.position.y) * 0.14;
+            bg.position.z += (standZ - bg.position.z) * 0.14;
+            bg.rotation.x += (0 - bg.rotation.x) * 0.12;
+          }
+          if (rig && !dead && !isExecTarget) {
             const ph = t * 1.45 + rig.seedOffset;
             // Subtle breathing + Stalin Zone tense forward posture
             let targetLeanX = Math.sin(ph) * 0.018 + (inSZRoom ? 0.085 : 0);
@@ -5732,20 +6167,37 @@
               }
             }
 
-            // Physical 3D Execution aim & recoil pose
-            if (this.activeExec && this.activeExec.shooter === i) {
+            // Physical 3D Execution: standing tall, pistol raised high above table, cold aim + heavy recoil; bystanders watch in shock
+            let targetTorsoY = 0;
+            if (this.activeExec) {
               const ex = this.activeExec;
-              const locT = m.worldToLocal(ex.targetPos.clone());
-              const aimYaw = Math.max(-1.05, Math.min(1.05, Math.atan2(locT.x, Math.max(0.25, locT.z))));
-              const raise = Math.min(1, ex.elapsed / 0.34) * (ex.elapsed > ex.dur - 0.3 ? Math.max(0, (ex.dur - ex.elapsed) / 0.3) : 1);
-              const recoil = ex.fired && ex.elapsed < 0.62 ? Math.sin(((ex.elapsed - 0.42) / 0.20) * Math.PI) * 0.28 : 0;
-              targetLeanX += 0.16 * raise;
-              targetHeadY = aimYaw * 0.88;
-              targetHeadX = -0.05 * raise;
-              tSX = rRest.sx - (1.42 + recoil) * raise;
-              tSY = aimYaw * 0.78 * raise;
-              tSZ = rRest.sz - 0.10 * raise;
-              tEX = rRest.ex + 1.15 * raise;
+              if (ex.shooter === i) {
+                const locT = m.worldToLocal(ex.targetPos.clone());
+                const aimYaw = Math.max(-1.18, Math.min(1.18, Math.atan2(locT.x, Math.max(0.22, locT.z))));
+                const raiseIn = Math.max(0, Math.min(1, (ex.elapsed - 0.22) / 0.68));
+                const raiseOut = ex.elapsed > 3.45 ? Math.max(0, (ex.dur - ex.elapsed) / 0.95) : 1;
+                const raise = (1 - Math.pow(1 - raiseIn, 3)) * raiseOut;
+                const recoil = ex.fired && ex.elapsed < 2.88 ? Math.sin(((ex.elapsed - 2.55) / 0.33) * Math.PI) * 0.44 : 0;
+                targetTorsoY = aimYaw * 0.56 * raise;
+                targetLeanX += (0.14 - recoil * 0.25) * raise;
+                targetHeadY = aimYaw * 0.42 * raise;
+                targetHeadX = -0.04 * raise;
+                // Straight extended arm at/above standing shoulder height so revolver towers cleanly above table
+                tSX = rRest.sx + (-1.66 - recoil - rRest.sx) * raise;
+                tSY = aimYaw * 0.44 * raise;
+                tSZ = rRest.sz - 0.14 * raise;
+                tEX = rRest.ex + (-0.04 - rRest.ex) * raise;
+              } else {
+                // Other players turn to watch the shooter draw, then snap to the target & flinch at the shot
+                const focusPos = ex.elapsed < 1.25 ? ex.shooterPos : ex.targetPos;
+                const locF = m.worldToLocal(focusPos.clone());
+                targetHeadY = Math.max(-0.92, Math.min(0.92, Math.atan2(locF.x, Math.max(0.25, locF.z)) * 0.88));
+                targetHeadX = -0.06;
+                if (ex.fired && ex.elapsed < 3.25) {
+                  const flinch = Math.sin(Math.min(1, (ex.elapsed - 2.55) / 0.70) * Math.PI);
+                  targetLeanX -= 0.18 * flinch;
+                }
+              }
             }
 
             // Hold-cards pose when this seat is actively holding secret policies
@@ -5813,8 +6265,10 @@
 
             // Apply smooth damped joint rotations
             rig.upperBody.rotation.x += (targetLeanX - rig.upperBody.rotation.x) * 0.14;
+            rig.upperBody.rotation.y += (targetTorsoY - rig.upperBody.rotation.y) * 0.14;
             rig.headGroup.rotation.y += (targetHeadY - rig.headGroup.rotation.y) * headLerpY;
             rig.headGroup.rotation.x += (targetHeadX - rig.headGroup.rotation.x) * headLerpX;
+            rig.headGroup.rotation.z += (0 - rig.headGroup.rotation.z) * 0.14;
             rig.armR.pivot.rotation.x += (tSX - rig.armR.pivot.rotation.x) * 0.18;
             rig.armR.pivot.rotation.y += (tSY - rig.armR.pivot.rotation.y) * 0.18;
             rig.armR.pivot.rotation.z += (tSZ - rig.armR.pivot.rotation.z) * 0.18;
@@ -7103,7 +7557,15 @@
       this.enterMatchUI(count);
 
       this.log(`Council convened (${count} players · ${isOnline ? 'Room ' + NET.roomCode : this.mode === 'watch' ? 'Spectate Bots' : 'Singleplayer'}). ${this.players[this.sec].name} is first Secretary.`, 'sys');
-      this.startNomination();
+      if (this.mode === 'watch') {
+        this.startNomination();
+      } else {
+        this.phase = 'role_reveal';
+        this.broadcastState();
+        UI.showCinematicRoleReveal(() => {
+          if (!this.winner && this.players.length) this.startNomination();
+        });
+      }
     },
 
     enterMatchUI(count) {
@@ -7163,10 +7625,10 @@
         if (NET.active && NET.roomCode) { mobRoomEl.textContent = NET.roomCode; mobRoomWrap.classList.remove('hidden'); }
         else { mobRoomWrap.classList.add('hidden'); }
       }
-      SCENE.setCameraPreset('room');
+      SCENE.setCameraPreset(this.mode === 'watch' || this.mySeatIdx < 0 ? 'room' : 'seat');
       UI.switchDrawerTab(this.mode === 'watch' ? 'brain' : 'dossiers');
       UI.renderRolePopover();
-      if (this.mode !== 'watch') {
+      if (this.mode === 'multi' && !NET.isHost && !NET.isSpectator) {
         UI.showCinematicRoleReveal();
       }
     },
@@ -7290,7 +7752,7 @@
         this.enterMatchUI(this.players.length);
       } else if (wasSpectator && !NET.isSpectator) {
         SCENE.rebuildMatchProps(this.players.length, this.mySeatIdx);
-        SCENE.setCameraPreset(SCENE.camMode || 'room');
+        SCENE.setCameraPreset(SCENE.camMode || 'seat');
         UI.renderRolePopover();
         UI.showCinematicRoleReveal();
       } else {
@@ -8433,12 +8895,14 @@
         SCENE.syncTableState();
         AUDIO.syncDeadMute();
         this.speak(this.sec, `ELIMINATING ${tgt.name}.`);
-        UI.showToast(`☠ ${tgt.name.toUpperCase()} EXECUTED (VC MUTED)`, 'C');
+        this.later(() => UI.showToast(`☠ ${tgt.name.toUpperCase()} EXECUTED (VC MUTED)`, 'C'), 2550);
         this.log(`${secP.name} EXECUTED ${tgt.name}!`, 'C');
-        if (tgt.role === 'S') return this.later(() => this.endGame('W', `Stalin (${tgt.name}) was executed by ${secP.name}!`), 1400);
+        if (tgt.role === 'S') return this.later(() => this.endGame('W', `Stalin (${tgt.name}) was executed by ${secP.name}!`), 4650);
         BRAIN.observeExecution(targetIdx, false);
         ORIG_AI.observeExecution(this, targetIdx);
         this.broadcastState();
+        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 4650);
+        return;
       }
       this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1600);
     },
@@ -8650,13 +9114,17 @@
       this._pfTimer = setTimeout(() => { el.className = ''; }, 560);
     },
 
-    showCinematicRoleReveal() {
+    showCinematicRoleReveal(onDone) {
       const ov = document.getElementById('role-reveal-overlay');
+      const wrap = document.getElementById('rr-env-wrap');
       const card = document.getElementById('rr-card');
       const me = G.players[G.mySeatIdx];
-      if (!ov || !card || !me || !me.role || G.mode === 'watch') return;
+      if (!ov || !wrap || !card || !me || !me.role || G.mode === 'watch') {
+        if (onDone) onDone();
+        return;
+      }
       const isS = me.role === 'S', isC = me.role === 'C';
-      card.className = 'rr-dossier ' + (isS ? 'role-S' : isC ? 'role-C' : 'role-W');
+      card.className = 'rr-card-ornate ' + (isS ? 'role-S' : isC ? 'role-C' : 'role-W');
       document.getElementById('rr-seal').textContent = (isS || isC) ? '☭' : '★';
       document.getElementById('rr-role-title').textContent = isS ? 'STALIN' : isC ? 'COMMUNIST' : 'WHITE';
       document.getElementById('rr-role-sub').textContent = isS
@@ -8676,12 +9144,68 @@
       } else {
         alliesBox.classList.add('hidden');
       }
+
+      // Mute Multiplayer VC during the 10-second opening reveal
+      const isMP = !!NET.active;
+      const vcNote = document.getElementById('rr-vc-note');
+      if (vcNote) vcNote.classList.toggle('hidden', !isMP);
+      if (isMP) {
+        AUDIO.openingRevealMuted = true;
+        AUDIO.syncDeadMute();
+      }
+
+      wrap.classList.remove('opening', 'opened');
       ov.classList.remove('hidden');
-      AUDIO.playFoley('paperRustle');
+      const fillEl = document.getElementById('rr-timer-fill');
+      const cdEl = document.getElementById('rr-countdown');
+      if (fillEl) fillEl.style.width = '100%';
+
       clearTimeout(this._rrTimer);
-      const hide = () => { ov.classList.add('hidden'); clearTimeout(this._rrTimer); };
-      ov.onclick = hide;
-      this._rrTimer = setTimeout(hide, 3800);
+      clearInterval(this._rrInterval);
+      clearTimeout(this._rrOpenT1);
+      clearTimeout(this._rrOpenT2);
+
+      // Step 1: Fold open the manila envelope flap, Step 2: Slide ornate role card up out of envelope
+      this._rrOpenT1 = setTimeout(() => {
+        wrap.classList.add('opening');
+        AUDIO.playFoley('paperRustle');
+      }, 420);
+      this._rrOpenT2 = setTimeout(() => {
+        wrap.classList.add('opened');
+        AUDIO.playFoley('cardSlide');
+      }, 1150);
+
+      const totalMs = 10000;
+      const startAt = performance.now();
+      let finished = false;
+      const finishReveal = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(this._rrTimer);
+        clearInterval(this._rrInterval);
+        clearTimeout(this._rrOpenT1);
+        clearTimeout(this._rrOpenT2);
+        ov.classList.add('hidden');
+        wrap.classList.remove('opening', 'opened');
+        if (AUDIO.openingRevealMuted) {
+          AUDIO.openingRevealMuted = false;
+          AUDIO.syncDeadMute();
+        }
+        if (onDone) onDone();
+      };
+
+      this._rrInterval = setInterval(() => {
+        const rem = Math.max(0, totalMs - (performance.now() - startAt));
+        const pct = (rem / totalMs) * 100;
+        if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+        if (cdEl) cdEl.textContent = `MEMORIZE YOUR IDENTITY · ${Math.ceil(rem / 1000)}S`;
+      }, 120);
+
+      // Allow singleplayer click-to-skip after the card finishes sliding out; keep full 10s sync in MP
+      ov.onclick = () => {
+        if (!isMP && (performance.now() - startAt) > 2200) finishReveal();
+      };
+      this._rrTimer = setTimeout(finishReveal, totalMs);
     },
 
     showToast(text, cls = 'sys') {
