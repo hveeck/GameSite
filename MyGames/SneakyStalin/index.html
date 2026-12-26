@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.0</title>
+<title>SNEAKY STALIN 3D — v3.0.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -188,7 +188,7 @@
   }
   #role-reveal-overlay {
     position: fixed; inset: 0; z-index: 62; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(12, 8, 6, 0.62), rgba(4, 2, 2, 0.90));
+    background: radial-gradient(circle at center, rgba(12, 8, 6, 0.66), rgba(4, 2, 2, 0.92));
     backdrop-filter: blur(5px);
     user-select: none; -webkit-user-select: none;
     animation: rrFadeIn 0.35s ease-out forwards;
@@ -196,7 +196,7 @@
   #role-reveal-overlay.hidden { display: none !important; }
   .rr-stage {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 18px; width: min(390px, calc(100vw - 24px));
+    gap: 14px; width: min(390px, calc(100vw - 24px));
   }
   .rr-prompt-banner {
     font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 2.2px;
@@ -210,90 +210,118 @@
     50% { opacity: 1; transform: translateY(-2px); }
   }
   .rr-scene {
-    position: relative; width: min(366px, calc(100vw - 28px)); height: 320px;
-    display: flex; align-items: center; justify-content: center;
+    position: relative; width: min(366px, calc(100vw - 28px)); height: 356px;
+    display: flex; align-items: flex-end; justify-content: center;
   }
-  /* Manila Envelope Assembly (drops away cleanly once card is dragged out) */
   .rr-env-assembly {
-    position: absolute; left: 0; right: 0; bottom: 16px; height: 236px;
-    transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.32, 1), opacity 0.48s ease;
+    position: relative; width: 100%; height: 248px;
   }
-  .rr-stage.state-revealed .rr-env-assembly {
-    transform: translateY(150px) scale(0.90); opacity: 0; pointer-events: none;
+  /* Back & front manila walls wrapped in .rr-env-shell so they drop away cleanly once card is pulled free */
+  .rr-env-shell {
+    position: absolute; inset: 0;
+    transition: transform 0.65s cubic-bezier(0.22, 0.84, 0.32, 1), opacity 0.50s ease;
+  }
+  .rr-stage.state-revealed .rr-env-shell {
+    transform: translateY(155px) scale(0.90); opacity: 0; pointer-events: none;
   }
   .rr-env-back {
-    position: absolute; inset: 0; border-radius: 3px; z-index: 1;
-    background: linear-gradient(160deg, #b59156, #876634);
-    border: 1px solid #634822; box-shadow: 0 24px 60px rgba(0,0,0,0.88);
+    position: absolute; left: 0; right: 0; top: 44px; bottom: 0; border-radius: 0 0 4px 4px; z-index: 1;
+    background: linear-gradient(180deg, #5e4420 0%, #8c6a38 14%, #7a5b2e 100%);
+    border: 1px solid #593f1c; box-shadow: 0 24px 60px rgba(0,0,0,0.88);
   }
   .rr-env-front {
     position: absolute; left: 0; right: 0; top: 44px; bottom: 0; z-index: 5; pointer-events: none;
-    border-radius: 0 0 3px 3px;
-    background: linear-gradient(175deg, #dec28c 0%, #c8a56a 55%, #b18b4e 100%);
-    border: 1px solid #7d5d2f; border-top: 2px dashed rgba(98, 66, 26, 0.65);
-    box-shadow: inset 0 -14px 26px rgba(68, 44, 16, 0.36);
+    border-radius: 0 0 4px 4px;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.018) 0 3px, transparent 3px 7px),
+      linear-gradient(175deg, #dec28c 0%, #c8a56a 55%, #ae8749 100%);
+    border: 1px solid #7d5d2f; border-top: 2px dashed rgba(78, 50, 18, 0.72);
+    box-shadow: inset 0 8px 14px rgba(58, 36, 12, 0.22), inset 0 -16px 26px rgba(68, 44, 16, 0.38);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   }
   .rr-env-stamp {
     font-family: var(--font-display); font-size: 14px; font-weight: 800; letter-spacing: 3.4px;
-    color: rgba(154, 24, 18, 0.78); border: 2px solid rgba(154, 24, 18, 0.68);
+    color: rgba(154, 24, 18, 0.80); border: 2px solid rgba(154, 24, 18, 0.70);
     padding: 3px 12px; transform: rotate(-4deg);
   }
   .rr-env-dossier-id {
     font-family: var(--font-display); font-size: 10px; letter-spacing: 2.2px;
-    color: rgba(68, 44, 18, 0.72);
+    color: rgba(68, 44, 18, 0.74);
   }
-  /* Interactive Perforated Top Tear Strip */
-  .rr-tear-strip {
+  /* Progressive Tear-As-You-Go Perforated Strip */
+  .rr-tear-zone {
     position: absolute; left: 0; right: 0; top: 0; height: 46px; z-index: 8;
-    background: linear-gradient(180deg, #e7ce99, #cfb076);
-    border: 1px solid #7d5d2f; border-bottom: 2px dashed rgba(82, 52, 18, 0.85);
-    border-radius: 3px 3px 0 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
     cursor: grab; touch-action: none;
-    transition: transform 0.34s cubic-bezier(0.22, 0.86, 0.32, 1), opacity 0.32s ease;
   }
-  .rr-tear-strip.dragging { cursor: grabbing; transition: none; }
-  .rr-tear-strip.torn-away {
-    transform: translateX(340px) rotate(14deg) !important; opacity: 0; pointer-events: none;
-  }
-  .rr-tear-tab {
-    width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
-    background: radial-gradient(circle, #b01e18, #5c0c09);
-    color: #ffd97a; font-size: 15px; display: flex; align-items: center; justify-content: center;
-    border: 1px solid #e0a850; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  .rr-tear-zone.dragging { cursor: grabbing; }
+  .rr-tear-zone.done { pointer-events: none; }
+  .rr-tear-remaining {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #ead29f, #d0b177);
+    border: 1px solid #7d5d2f; border-bottom: 2px dashed rgba(82, 52, 18, 0.90);
+    border-radius: 3px 3px 0 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.30);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    pointer-events: none;
   }
   .rr-tear-label {
-    font-family: var(--font-display); font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    font-family: var(--font-display); font-size: 11px; font-weight: 800; letter-spacing: 2.2px;
     color: #4f3112; text-transform: uppercase;
   }
   .rr-tear-arrows {
-    font-family: var(--font-display); font-size: 14px; font-weight: 900; color: #7a2416;
-    letter-spacing: 2px;
+    font-family: var(--font-display); font-size: 13px; font-weight: 900; color: #7a2416; letter-spacing: 2px;
   }
-  /* Ornate Minimal-Text Identity Card (100% unobstructed once pulled out) */
+  /* The torn-off curled paper ribbon + wax pull tab that follows your drag live */
+  .rr-tear-peel {
+    position: absolute; left: 0; top: 0; height: 44px; width: 42px; z-index: 9;
+    background: linear-gradient(180deg, #f0dcad, #c5a265);
+    border: 1px solid #7d5d2f; border-bottom: 2px solid #6b4b22;
+    border-radius: 3px;
+    box-shadow: 4px 6px 14px rgba(0,0,0,0.52);
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 6px;
+    transform-origin: right center; pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.42s ease;
+  }
+  .rr-tear-zone.dragging .rr-tear-peel { transition: none; }
+  .rr-tear-zone.done .rr-tear-peel {
+    opacity: 0; transform: translate(110px, -28px) rotate(18deg) !important;
+  }
+  .rr-tear-zone.done .rr-tear-remaining { opacity: 0; transition: opacity 0.2s ease; }
+  .rr-tear-tab {
+    width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
+    background: radial-gradient(circle, #b51f19, #5c0c09);
+    color: #ffd97a; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #e0a850; box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+  }
+  /* Bottom-clipped pocket: card can NEVER poke out below the envelope! */
+  .rr-pocket-clip {
+    position: absolute; left: 16px; right: 16px; top: -240px; bottom: 8px;
+    overflow: hidden; z-index: 3; pointer-events: none;
+  }
+  .rr-stage.state-revealed .rr-pocket-clip {
+    overflow: visible; z-index: 12;
+  }
+  /* Ornate Minimal-Text Identity Card nested cleanly inside the pocket */
   .rr-card-ornate {
-    position: absolute; left: 50%; top: 50%;
-    width: min(322px, calc(100vw - 44px));
-    padding: 8px; border-radius: 4px; z-index: 3;
+    position: absolute; left: 0; right: 0; top: 284px;
+    padding: 8px; border-radius: 4px;
     box-shadow: 0 18px 46px rgba(0,0,0,0.85);
-    transform: translate(-50%, 34px) scale(0.92); opacity: 0; pointer-events: none;
-    transition: transform 0.48s cubic-bezier(0.2, 0.88, 0.28, 1), opacity 0.3s ease;
+    transform: translateY(10px); opacity: 0; pointer-events: none;
+    transition: transform 0.46s cubic-bezier(0.2, 0.88, 0.28, 1), opacity 0.25s ease;
     touch-action: none;
   }
   .rr-stage.state-torn .rr-card-ornate {
-    transform: translate(-50%, -26px) scale(0.95); opacity: 1; pointer-events: auto; cursor: grab;
+    transform: translateY(-46px); opacity: 1; pointer-events: auto; cursor: grab;
   }
   .rr-card-ornate.dragging { cursor: grabbing; transition: none; }
   .rr-stage.state-revealed .rr-card-ornate {
-    z-index: 12; opacity: 1; pointer-events: auto; cursor: default;
-    transform: translate(-50%, -50%) scale(1.02);
+    opacity: 1; pointer-events: auto; cursor: default;
+    transform: translateY(-236px) scale(1.03);
   }
   .rr-card-pull-lip {
     display: none; font-family: var(--font-display); font-size: 10px; font-weight: 800;
     letter-spacing: 2px; color: #f5d88e; text-transform: uppercase;
-    padding: 2px 0 6px; text-align: center;
+    padding: 1px 0 6px; text-align: center;
   }
   .rr-stage.state-torn .rr-card-pull-lip { display: block; }
   .rr-card-ornate.role-W {
@@ -357,10 +385,18 @@
   .rr-ally-lbl { color: #e8bd72; font-weight: 700; margin-right: 6px; }
   .rr-ally-name { color: #ffffff; font-weight: 900; }
   .rr-ally-stalin { color: #ff6b5a; font-weight: 900; }
-  .rr-footer { width: min(350px, calc(100vw - 32px)); text-align: center; }
+  .rr-footer { width: min(350px, calc(100vw - 32px)); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .rr-continue-btn {
+    padding: 9px 26px; font-family: var(--font-display); font-size: 12px; font-weight: 800;
+    letter-spacing: 2.2px; text-transform: uppercase; color: #fff2cc; cursor: pointer;
+    background: linear-gradient(180deg, rgba(114, 78, 28, 0.96), rgba(58, 38, 14, 0.98));
+    border: 1px solid #f0ce82; box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+  }
+  .rr-continue-btn:hover { background: linear-gradient(180deg, rgba(140, 96, 36, 0.98), rgba(76, 50, 18, 0.98)); }
+  .rr-continue-btn.hidden { display: none !important; }
   .rr-timer-track {
     width: 100%; height: 4px; background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(217,180,108,0.28); overflow: hidden; margin-bottom: 8px;
+    border: 1px solid rgba(217,180,108,0.28); overflow: hidden;
   }
   .rr-timer-track.hidden { display: none !important; }
   .rr-timer-fill {
@@ -800,7 +836,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.0 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.0.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -929,7 +965,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.0</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.0.1</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1042,7 +1078,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v3.0</span></div>
+    <div><span class="ver-badge">v3.0.1</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -1163,7 +1199,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.0</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.0.1</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1216,34 +1252,43 @@
 <div id="policy-flash"></div>
 <div id="role-reveal-overlay" class="hidden">
   <div class="rr-stage state-sealed" id="rr-stage">
-    <div class="rr-prompt-banner" id="rr-prompt-banner">DRAG ACROSS TO TEAR OPEN →</div>
+    <div class="rr-prompt-banner" id="rr-prompt-banner">DRAG TAB ACROSS TO TEAR OPEN →</div>
     <div class="rr-scene">
       <div class="rr-env-assembly" id="rr-env-assembly">
-        <div class="rr-env-back"></div>
-        <div class="rr-env-front">
-          <div class="rr-env-stamp">TOP SECRET</div>
-          <div class="rr-env-dossier-id">IDENTITY DOSSIER</div>
+        <div class="rr-env-shell">
+          <div class="rr-env-back"></div>
+          <div class="rr-env-front">
+            <div class="rr-env-stamp">TOP SECRET</div>
+            <div class="rr-env-dossier-id">IDENTITY DOSSIER</div>
+          </div>
+          <div class="rr-tear-zone" id="rr-tear-zone">
+            <div class="rr-tear-remaining" id="rr-tear-remaining">
+              <span class="rr-tear-label">TEAR OPEN</span>
+              <span class="rr-tear-arrows">→→</span>
+            </div>
+            <div class="rr-tear-peel" id="rr-tear-peel">
+              <div class="rr-tear-tab">☭</div>
+            </div>
+          </div>
         </div>
-        <div class="rr-tear-strip" id="rr-tear-strip">
-          <div class="rr-tear-tab">☭</div>
-          <div class="rr-tear-label">TEAR OPEN</div>
-          <div class="rr-tear-arrows">→→</div>
-        </div>
-      </div>
-      <div class="rr-card-ornate" id="rr-card">
-        <div class="rr-card-pull-lip">↑ DRAG CARD OUT ↑</div>
-        <div class="rr-card-inner">
-          <div class="rr-card-corner tl"></div><div class="rr-card-corner tr"></div>
-          <div class="rr-card-corner bl"></div><div class="rr-card-corner br"></div>
-          <div class="rr-stamp-top">CONFIDENTIAL</div>
-          <div class="rr-seal" id="rr-seal">★</div>
-          <div class="rr-role-title" id="rr-role-title">WHITE</div>
-          <div class="rr-role-divider" id="rr-role-divider"></div>
-          <div class="rr-allies hidden" id="rr-allies"></div>
+        <div class="rr-pocket-clip" id="rr-pocket-clip">
+          <div class="rr-card-ornate" id="rr-card">
+            <div class="rr-card-pull-lip">↑ PULL CARD OUT ↑</div>
+            <div class="rr-card-inner">
+              <div class="rr-card-corner tl"></div><div class="rr-card-corner tr"></div>
+              <div class="rr-card-corner bl"></div><div class="rr-card-corner br"></div>
+              <div class="rr-stamp-top">CONFIDENTIAL</div>
+              <div class="rr-seal" id="rr-seal">★</div>
+              <div class="rr-role-title" id="rr-role-title">WHITE</div>
+              <div class="rr-role-divider" id="rr-role-divider"></div>
+              <div class="rr-allies hidden" id="rr-allies"></div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     <div class="rr-footer">
+      <button class="rr-continue-btn hidden" id="rr-continue-btn">BEGIN MATCH</button>
       <div class="rr-timer-track hidden" id="rr-timer-track"><div class="rr-timer-fill" id="rr-timer-fill"></div></div>
       <div class="rr-meta-row">
         <span id="rr-countdown"></span>
@@ -2827,18 +2872,51 @@
           const cg = ctx.createGain(); cg.gain.setValueAtTime(0.11, now + delay); cg.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.032);
           cl.connect(cf); cf.connect(cg); cg.connect(bus); cl.start(now + delay);
         });
-      } else if (type === 'paperTear') {
-        // Tactile crisp manila envelope perforation rip
-        [0, 0.055, 0.115, 0.175].forEach((d, idx) => {
-          const n = mkNoise(0.068, 0.018);
-          const f = ctx.createBiquadFilter(); f.type = 'bandpass';
-          f.frequency.setValueAtTime(1100 + idx * 320, now + d);
-          f.Q.value = 1.6;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.001, now + d);
-          g.gain.linearRampToValueAtTime(0.16, now + d + 0.012);
-          g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.068);
-          n.connect(f); f.connect(g); g.connect(bus); n.start(now + d);
+      } else if (type === 'paperRipTick') {
+        // Crisp single fibrous perforation tooth snap while tearing open envelope
+        const n = mkNoise(0.036, 0.009);
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.setValueAtTime(1250 + Math.random() * 520, now); f.Q.value = 1.9;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.145, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+        n.connect(f); f.connect(g); g.connect(bus); n.start(now);
+      } else if (type === 'paperTearEnd') {
+        // Final satisfying strip release snap + dry manila flutter
+        const n = mkNoise(0.16, 0.045);
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.setValueAtTime(1850, now); f.frequency.exponentialRampToValueAtTime(720, now + 0.15); f.Q.value = 1.3;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.20, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        n.connect(f); f.connect(g); g.connect(bus); n.start(now);
+      } else if (type === 'cardRubTick') {
+        // Soft vintage cardstock sliding friction against manila pocket
+        const n = mkNoise(0.055, 0.018);
+        const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.setValueAtTime(640 + Math.random() * 180, now); f.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.075, now + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        n.connect(f); f.connect(g); g.connect(bus); n.start(now);
+      } else if (type === 'cardRevealW' || type === 'cardRevealC') {
+        // Heavy cardstock snap-free + old-school Soviet brass/cello reveal bloom
+        const snap = mkNoise(0.075, 0.018);
+        const sf = ctx.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 1150; sf.Q.value = 1.1;
+        const sg = ctx.createGain(); sg.gain.setValueAtTime(0.18, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        snap.connect(sf); sf.connect(sg); sg.connect(bus); snap.start(now);
+
+        const notes = type === 'cardRevealW' ? [146.83, 220.0, 293.66] : [110.0, 130.81, 155.56, 207.65];
+        notes.forEach((nf, ni) => {
+          const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), gg = ctx.createGain();
+          o.type = type === 'cardRevealW' ? 'triangle' : 'sawtooth';
+          o.frequency.setValueAtTime(nf, now + ni * 0.025);
+          fl.type = 'lowpass'; fl.frequency.setValueAtTime(type === 'cardRevealW' ? 760 : 540, now);
+          fl.frequency.exponentialRampToValueAtTime(220, now + 1.1);
+          gg.gain.setValueAtTime(0.001, now + ni * 0.025);
+          gg.gain.linearRampToValueAtTime(0.078 / (1 + ni * 0.28), now + ni * 0.025 + 0.08);
+          gg.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
+          o.connect(fl); fl.connect(gg); gg.connect(bus);
+          o.start(now + ni * 0.025); o.stop(now + 1.22);
         });
       } else if (type === 'execDraw') {
         // Heavy wooden chair scraping back on hall floor + crisp metallic revolver cock
@@ -9272,11 +9350,14 @@
     showCinematicRoleReveal(onDone) {
       const ov = document.getElementById('role-reveal-overlay');
       const stage = document.getElementById('rr-stage');
-      const strip = document.getElementById('rr-tear-strip');
+      const tearZone = document.getElementById('rr-tear-zone');
+      const tearRem = document.getElementById('rr-tear-remaining');
+      const tearPeel = document.getElementById('rr-tear-peel');
       const card = document.getElementById('rr-card');
       const banner = document.getElementById('rr-prompt-banner');
+      const contBtn = document.getElementById('rr-continue-btn');
       const me = G.players[G.mySeatIdx];
-      if (!ov || !stage || !strip || !card || !me || !me.role || G.mode === 'watch') {
+      if (!ov || !stage || !tearZone || !tearRem || !tearPeel || !card || !me || !me.role || G.mode === 'watch') {
         if (onDone) onDone();
         return;
       }
@@ -9329,6 +9410,7 @@
       const vcNote = document.getElementById('rr-vc-note');
       if (vcNote) vcNote.classList.toggle('hidden', !isMP);
       if (timerTrack) timerTrack.classList.toggle('hidden', !isMP);
+      if (contBtn) contBtn.classList.add('hidden');
       if (isMP) {
         AUDIO.openingRevealMuted = true;
         AUDIO.syncDeadMute();
@@ -9339,121 +9421,173 @@
 
       // Reset interactive envelope state
       let step = 'sealed'; // 'sealed' -> 'torn' -> 'revealed'
-      let revealedAt = 0;
+      let tearPct = 0;     // 0..1 progressive tear
+      let pullPx = 0;      // 0..210 progressive card pull-out
+      let readyToDismiss = false; // Only becomes true AFTER pointer is released post-reveal!
       let finished = false;
+
       stage.className = 'rr-stage state-sealed';
-      strip.classList.remove('dragging', 'torn-away');
-      strip.style.transform = '';
+      tearZone.classList.remove('dragging', 'done');
+      tearRem.style.clipPath = 'inset(0 0 0 0%)';
+      tearPeel.style.width = '42px';
+      tearPeel.style.transform = '';
       card.classList.remove('dragging');
       card.style.transform = '';
-      if (banner) banner.textContent = 'DRAG ACROSS TO TEAR OPEN →';
+      if (banner) banner.textContent = 'DRAG TAB ACROSS TO TEAR OPEN →';
       if (fillEl) fillEl.style.width = '100%';
       if (cdEl) cdEl.textContent = isMP ? 'PLAY BEGINS IN 15S' : 'SEALED DOSSIER';
       ov.classList.remove('hidden');
 
-      const tearOpen = () => {
-        if (step !== 'sealed') return;
-        step = 'torn';
-        strip.classList.remove('dragging');
-        strip.classList.add('torn-away');
-        stage.className = 'rr-stage state-torn';
-        AUDIO.playFoley('paperTear');
-        if (banner) banner.textContent = 'DRAG CARD UP TO REVEAL ↑';
+      const applyTearVisual = (p) => {
+        const clamped = Math.max(0, Math.min(1, p));
+        const zoneW = Math.max(220, tearZone.getBoundingClientRect().width || 338);
+        tearRem.style.clipPath = `inset(0 0 0 ${(clamped * 100).toFixed(1)}%)`;
+        const peelW = Math.max(42, Math.round(42 + clamped * (zoneW - 42)));
+        tearPeel.style.width = peelW + 'px';
+        tearPeel.style.transform = `translateY(${(-clamped * 10).toFixed(1)}px) rotate(${(clamped * 5.5).toFixed(2)}deg)`;
       };
 
-      const pullCardOut = () => {
+      const completeTear = () => {
+        if (step !== 'sealed') return;
+        step = 'torn';
+        tearPct = 1;
+        applyTearVisual(1);
+        tearZone.classList.remove('dragging');
+        tearZone.classList.add('done');
+        stage.className = 'rr-stage state-torn';
+        AUDIO.playFoley('paperTearEnd');
+        setTimeout(() => AUDIO.playFoley('paperRustle'), 120);
+        if (banner) banner.textContent = 'PULL CARD UP SLOWLY TO REVEAL ↑';
+      };
+
+      const completeReveal = (fromActivePointer) => {
         if (step === 'revealed') return;
-        if (step === 'sealed') tearOpen();
         step = 'revealed';
-        revealedAt = performance.now();
+        readyToDismiss = !fromActivePointer;
         card.classList.remove('dragging');
         card.style.transform = '';
         stage.className = 'rr-stage state-revealed';
-        AUDIO.playFoley('cardSlide');
-        if (banner) banner.textContent = isMP ? 'MEMORIZE YOUR IDENTITY' : 'CLICK ANYWHERE TO BEGIN';
-        if (!isMP && cdEl) cdEl.textContent = 'CLICK ANYWHERE TO CONTINUE';
+        AUDIO.playFoley((isS || isC) ? 'cardRevealC' : 'cardRevealW');
+        if (banner) banner.textContent = isMP ? 'MEMORIZE YOUR IDENTITY' : 'IDENTITY REVEALED';
+        if (!isMP) {
+          if (contBtn) contBtn.classList.remove('hidden');
+          if (cdEl) cdEl.textContent = 'CLICK ANYWHERE OR PRESS BEGIN MATCH';
+        }
       };
 
-      // Step 1: Drag horizontally across tear strip (or quick tap) to rip open
-      let stripDrag = null;
-      strip.onpointerdown = (e) => {
+      // Step 1: Smooth tear-as-you-go horizontal drag (with incremental fiber-rip SFX every ~18px)
+      let tDrag = null;
+      tearZone.onpointerdown = (e) => {
         if (step !== 'sealed') return;
         e.stopPropagation();
-        strip.setPointerCapture && strip.setPointerCapture(e.pointerId);
-        strip.classList.add('dragging');
-        stripDrag = { startX: e.clientX, dx: 0 };
+        tearZone.setPointerCapture && tearZone.setPointerCapture(e.pointerId);
+        tearZone.classList.add('dragging');
+        const zoneW = Math.max(220, tearZone.getBoundingClientRect().width || 338);
+        tDrag = { startX: e.clientX, startPct: tearPct, zoneW, lastSfxX: e.clientX, moved: 0 };
       };
-      strip.onpointermove = (e) => {
-        if (!stripDrag || step !== 'sealed') return;
+      tearZone.onpointermove = (e) => {
+        if (!tDrag || step !== 'sealed') return;
         e.stopPropagation();
-        const dx = Math.max(0, e.clientX - stripDrag.startX);
-        stripDrag.dx = dx;
-        const pct = Math.min(1, dx / 150);
-        strip.style.transform = `translateX(${dx}px) rotate(${(pct * 8).toFixed(1)}deg)`;
-        if (dx >= 115) {
-          stripDrag = null;
-          tearOpen();
+        const dx = e.clientX - tDrag.startX;
+        tDrag.moved = Math.max(tDrag.moved, Math.abs(dx));
+        const nextPct = Math.max(tearPct, Math.min(1, tDrag.startPct + dx / (tDrag.zoneW * 0.84)));
+        if (nextPct > tearPct) {
+          tearPct = nextPct;
+          applyTearVisual(tearPct);
+          if (Math.abs(e.clientX - tDrag.lastSfxX) >= 18) {
+            tDrag.lastSfxX = e.clientX;
+            AUDIO.playFoley('paperRipTick');
+          }
+          if (tearPct >= 0.88) {
+            tDrag = null;
+            completeTear();
+          }
         }
       };
-      const endStripDrag = (e) => {
-        if (!stripDrag) return;
+      const endTear = (e) => {
+        if (!tDrag) return;
         e.stopPropagation();
-        const dx = stripDrag.dx;
-        stripDrag = null;
-        strip.classList.remove('dragging');
-        if (dx >= 48 || dx < 10) {
-          // Completed rip or deliberate quick tap opens cleanly
-          tearOpen();
-        } else {
-          strip.style.transform = '';
+        const moved = tDrag.moved;
+        tDrag = null;
+        tearZone.classList.remove('dragging');
+        // Quick tap (<8px) cleanly rips it open in one smooth animated sweep; partial drag stays torn where left!
+        if (moved < 8) {
+          let p = tearPct;
+          const anim = setInterval(() => {
+            p = Math.min(1, p + 0.16);
+            tearPct = p;
+            applyTearVisual(p);
+            AUDIO.playFoley('paperRipTick');
+            if (p >= 1) { clearInterval(anim); completeTear(); }
+          }, 32);
         }
       };
-      strip.onpointerup = endStripDrag;
-      strip.onpointercancel = endStripDrag;
+      tearZone.onpointerup = endTear;
+      tearZone.onpointercancel = endTear;
 
-      // Step 2: Drag card upward out of envelope (or quick tap on peeking card)
-      let cardDrag = null;
+      // Step 2: Slow, tactile upward pull-out from top slit (with cardstock rub SFX every ~24px)
+      let cDrag = null;
       card.onpointerdown = (e) => {
         if (step !== 'torn') return;
         e.stopPropagation();
         card.setPointerCapture && card.setPointerCapture(e.pointerId);
         card.classList.add('dragging');
-        cardDrag = { startY: e.clientY, dy: 0 };
+        cDrag = { startY: e.clientY, startPull: pullPx, lastSfxY: e.clientY, moved: 0 };
       };
       card.onpointermove = (e) => {
-        if (!cardDrag || step !== 'torn') return;
+        if (!cDrag || step !== 'torn') return;
         e.stopPropagation();
-        const dy = Math.min(0, e.clientY - cardDrag.startY);
-        cardDrag.dy = dy;
-        card.style.transform = `translate(-50%, ${-26 + dy}px) scale(${(0.95 + Math.min(0.07, Math.abs(dy) / 1600)).toFixed(3)})`;
-        if (dy <= -85) {
-          cardDrag = null;
-          pullCardOut();
+        const dy = cDrag.startY - e.clientY; // positive when pulling UP
+        cDrag.moved = Math.max(cDrag.moved, Math.abs(dy));
+        pullPx = Math.max(0, Math.min(205, cDrag.startPull + dy));
+        const sc = 1 + (pullPx / 205) * 0.03;
+        card.style.transform = `translateY(${(-46 - pullPx).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+        if (Math.abs(e.clientY - cDrag.lastSfxY) >= 24) {
+          cDrag.lastSfxY = e.clientY;
+          AUDIO.playFoley('cardRubTick');
+        }
+        if (pullPx >= 175) {
+          cDrag = null;
+          completeReveal(true);
         }
       };
-      const endCardDrag = (e) => {
-        if (!cardDrag) return;
+      const endCardPull = (e) => {
+        if (!cDrag) {
+          // If reveal triggered mid-drag, releasing pointer now arms intentional click-to-dismiss cleanly
+          if (step === 'revealed' && !readyToDismiss) {
+            setTimeout(() => { readyToDismiss = true; }, 160);
+          }
+          return;
+        }
         e.stopPropagation();
-        const dy = cardDrag.dy;
-        cardDrag = null;
+        const moved = cDrag.moved;
+        cDrag = null;
         card.classList.remove('dragging');
-        if (dy <= -42 || Math.abs(dy) < 10) {
-          pullCardOut();
+        if (pullPx >= 115) {
+          completeReveal(true);
+          setTimeout(() => { readyToDismiss = true; }, 160);
+        } else if (moved < 8) {
+          // Deliberate quick tap on peeking card slides it out dramatically
+          AUDIO.playFoley('cardRubTick');
+          completeReveal(true);
+          setTimeout(() => { readyToDismiss = true; }, 180);
         } else {
-          card.style.transform = '';
+          // Stay partially pulled where you left it so you can keep pulling slowly!
+          card.style.transform = `translateY(${(-46 - pullPx).toFixed(1)}px)`;
         }
       };
-      card.onpointerup = endCardDrag;
-      card.onpointercancel = endCardDrag;
+      card.onpointerup = endCardPull;
+      card.onpointercancel = endCardPull;
 
       const finishReveal = () => {
         if (finished) return;
         finished = true;
         clearTimeout(this._rrTimer);
         clearInterval(this._rrInterval);
-        strip.onpointerdown = strip.onpointermove = strip.onpointerup = strip.onpointercancel = null;
+        tearZone.onpointerdown = tearZone.onpointermove = tearZone.onpointerup = tearZone.onpointercancel = null;
         card.onpointerdown = card.onpointermove = card.onpointerup = card.onpointercancel = null;
-        ov.onclick = null;
+        ov.onpointerdown = null;
+        if (contBtn) contBtn.onclick = null;
         ov.classList.add('hidden');
         stage.className = 'rr-stage state-sealed';
         if (AUDIO.openingRevealMuted) {
@@ -9473,15 +9607,22 @@
           if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
           if (cdEl) cdEl.textContent = `PLAY BEGINS IN ${Math.ceil(rem / 1000)}S`;
         }, 120);
-        ov.onclick = null;
+        ov.onpointerdown = null;
         this._rrTimer = setTimeout(finishReveal, totalMs);
       } else {
-        // Singleplayer: stays open indefinitely until card is revealed and user clicks it away
-        ov.onclick = () => {
-          if (step === 'revealed' && (performance.now() - revealedAt) > 280) {
+        // Singleplayer: stays indefinitely until revealed AND user intentionally starts a fresh click (never fires on drag unclick!)
+        ov.onpointerdown = (e) => {
+          if (step === 'revealed' && readyToDismiss) {
+            e.stopPropagation();
             finishReveal();
           }
         };
+        if (contBtn) {
+          contBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (step === 'revealed') finishReveal();
+          };
+        }
       }
     },
 
