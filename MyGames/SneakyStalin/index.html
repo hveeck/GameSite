@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v6.1</title>
+<title>Sneaky Stalin 3D — v6.2</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -552,7 +552,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v6.1</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v6.2</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -658,7 +658,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v6.1</span></div>
+    <div><span class="ver-badge">v6.2</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -796,7 +796,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v6.1</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v6.2</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -4482,12 +4482,72 @@
         const __origPickExec = this.eng.pickExecutionTarget;
         const __origObsExec = this.eng.brainObserveExecution;
         const __engRef = this.eng;
+        this._smartPickSpecialTarget = function(presIdx) {
+          const og = __engRef.game;
+          const B = __engRef.BRAIN;
+          if (!og || !B || !og.players || !og.roles) return __engRef.pickSpecialTarget ? __engRef.pickSpecialTarget(presIdx) : null;
+          const role = og.roles[presIdx];
+          if (role === 'white') return __engRef.pickSpecialTarget ? __engRef.pickSpecialTarget(presIdx) : null;
+          // Smart Communist/Stalin Special Election: never hand it to a publicly exposed teammate (pubF > 0.55)
+          const alive = [];
+          for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) alive.push(i);
+          if (!alive.length) return null;
+          const pub = __engRef.brainView(-1);
+          const pubF = (pub && pub.F) ? pub.F : [];
+          const disputes = og.disputes || [];
+          const inSZ = og.communistPolicies >= 3;
+          let best = alive[0], bestU = -1e9;
+          for (const t of alive) {
+            const pf = typeof pubF[t] === 'number' ? pubF[t] : 0.35;
+            const tRole = og.roles[t];
+            const inDispute = disputes.some(d => d.p1 === t || d.p2 === t);
+            let U = 0;
+            if (tRole === 'communist') {
+              // Teammate is great in Stalin Zone ONLY if they still have clean cover to get elected
+              U = (inSZ ? 2.4 : 0.4) - Math.max(0, pf - 0.42) * 5.2 - (inDispute ? 1.8 : 0);
+            } else if (tRole === 'stalin') {
+              U = (inSZ ? 0.6 : -0.8) - Math.max(0, pf - 0.40) * 5.0 - (inDispute ? 1.8 : 0);
+            } else {
+              // Clean White cover is much better than an exposed teammate who gets voted down
+              U = (1.1 - pf * 1.8) - (inDispute ? 0.9 : 0);
+            }
+            if (pf > 0.62) U -= 3.0;
+            U += Math.random() * 0.12;
+            if (U > bestU) { bestU = U; best = t; }
+          }
+          return best;
+        };
         this._smartPickExecutionTarget = function(presIdx) {
           const og = __engRef.game;
           const B = __engRef.BRAIN;
           if (!og || !B || !og.players || !og.roles) return __origPickExec(presIdx);
           const role = og.roles[presIdx];
-          if (role === 'white') return __origPickExec(presIdx);
+          if (role === 'white') {
+            // Keep v21 firsthand-contradictor priority, plus hard-avoid privately cleared Whites & sharpen suspect ranking
+            const priv = (og.botInvestigations && og.botInvestigations[presIdx]) || {};
+            const disputes = og.disputes || [];
+            const directLiar = disputes.filter(d => d.p1 === presIdx && d.p2 !== presIdx && (d.type === 'choice_denial' || d.type === 'choice_denial_rev') && og.players[d.p2] && !og.players[d.p2].isDead);
+            if (directLiar.length) {
+              directLiar.sort((a, b) => (b.round || 0) - (a.round || 0));
+              return directLiar[0].p2;
+            }
+            const view = __engRef.brainView(presIdx);
+            const alive = [];
+            for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) alive.push(i);
+            const nonPrivWhite = alive.filter(i => priv[i] !== 'white');
+            const pool = nonPrivWhite.length ? nonPrivWhite : alive;
+            let best = pool[0], bestU = -1e9;
+            for (const t of pool) {
+              const pS = (view && view.S && typeof view.S[t] === 'number') ? view.S[t] : 0.1;
+              const pF = (view && view.F && typeof view.F[t] === 'number') ? view.F[t] : 0.35;
+              const isPrivComm = priv[t] === 'communist';
+              const inAnyDispute = disputes.some(d => d.p1 === t || d.p2 === t);
+              const whitesPassed = (og.policyHistory || []).filter(h => (h.president === t || h.chancellor === t) && h.policy === 'white').length;
+              let U = 3.2 * pS + 1.15 * (pF - pS) + (isPrivComm ? 1.4 : 0) + (inAnyDispute ? 0.35 : 0) - Math.min(0.6, whitesPassed * 0.22) + Math.random() * 0.08;
+              if (U > bestU) { bestU = U; best = t; }
+            }
+            return best;
+          }
           // Smart Communist/Stalin execution: avoid blowing cover on own non-conflicted Premier or self-cleared player
           const alive = [];
           for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) alive.push(i);
@@ -4753,8 +4813,29 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
-        const pick = this.eng.pickNomination(secIdx);
-        if (typeof pick === 'number' && g3d.isEligiblePremier(pick)) return pick;
+        let pick = this.eng.pickNomination(secIdx);
+        const og = this.eng.game;
+        if (typeof pick === 'number' && g3d.isEligiblePremier(pick)) {
+          // v6.2 hard guard: a White Secretary never nominates a direct feud opponent or privately-investigated Communist if clean legal Premiers exist
+          if (g3d.players[secIdx] && g3d.players[secIdx].role === 'W') {
+            const priv = (og.botInvestigations && og.botInvestigations[secIdx]) || {};
+            const disputes = og.disputes || [];
+            const isBad = (idx) => priv[idx] === 'communist' || disputes.some(d => (d.p1 === secIdx && d.p2 === idx) || (d.p2 === secIdx && d.p1 === idx));
+            if (isBad(pick)) {
+              const cleanElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && !isBad(p.idx));
+              if (cleanElig.length) {
+                const v = this.eng.brainView(secIdx);
+                cleanElig.sort((a, b) => {
+                  const sa = (v && v.F ? v.F[a.idx] : 0.35) + (g3d.comm >= 3 && !BRAIN.cns.has(a.idx) ? (v && v.S ? v.S[a.idx] * 3.0 : 0.4) : 0) - (BRAIN.cns.has(a.idx) && g3d.comm >= 3 ? 0.5 : 0);
+                  const sb = (v && v.F ? v.F[b.idx] : 0.35) + (g3d.comm >= 3 && !BRAIN.cns.has(b.idx) ? (v && v.S ? v.S[b.idx] * 3.0 : 0.4) : 0) - (BRAIN.cns.has(b.idx) && g3d.comm >= 3 ? 0.5 : 0);
+                  return sa - sb;
+                });
+                pick = cleanElig[0].idx;
+              }
+            }
+          }
+          return pick;
+        }
       } catch (e) {}
       return null;
     },
@@ -4763,8 +4844,28 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
-        const res = this.eng.botDecideVote(botIdx);
-        if (typeof res === 'boolean') return res;
+        let res = this.eng.botDecideVote(botIdx);
+        if (typeof res === 'boolean') {
+          // v6.2 White Stalin-Zone & private-knowledge hard guard (when tracker < 2, never gamble on high-pS unconfirmed Premiers or known Communists)
+          const me = g3d.players[botIdx];
+          if (me && me.role === 'W' && res === true && g3d.tracker < 2 && botIdx !== g3d.sec && botIdx !== g3d.prem) {
+            const og = this.eng.game;
+            const priv = (og.botInvestigations && og.botInvestigations[botIdx]) || {};
+            const disp = og.disputes || [];
+            const feudTicket = disp.some(d => (d.p1 === botIdx && (d.p2 === g3d.sec || d.p2 === g3d.prem)) || (d.p2 === botIdx && (d.p1 === g3d.sec || d.p1 === g3d.prem)));
+            if (priv[g3d.sec] === 'communist' || priv[g3d.prem] === 'communist' || feudTicket) return false;
+            if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem)) {
+              const v = this.eng.brainView(botIdx);
+              const pS = (v && v.S && typeof v.S[g3d.prem] === 'number') ? v.S[g3d.prem] : 0;
+              const pFSec = (v && v.F && typeof v.F[g3d.sec] === 'number') ? v.F[g3d.sec] : 0;
+              const pFPrem = (v && v.F && typeof v.F[g3d.prem] === 'number') ? v.F[g3d.prem] : 0;
+              const stalinLimit = g3d.players.length >= 9 ? 0.24 : (g3d.players.length >= 7 ? 0.22 : 0.30);
+              if (pS >= stalinLimit) return false;
+              if (g3d.players.length >= 9 && (pFSec > 0.50 || pFPrem > 0.48)) return false;
+            }
+          }
+          return res;
+        }
       } catch (e) {}
       return null;
     },
@@ -4924,7 +5025,8 @@
         }
       }
 
-      let score = evalOk === true ? 0.55 : (evalOk === false ? -0.55 : 0.15);
+      if (evalOk === false) return { soundScore: -0.85, hardBlock: true };
+      let score = evalOk === true ? 0.55 : 0.15;
       if (wantYes) {
         if (g3d.tracker === 2) score += 0.35;
         if (g3d.comm >= 3 && BRAIN.cns.has(g3d.prem)) score += 0.30;
@@ -5010,10 +5112,8 @@
           const pick = this._smartPickExecutionTarget ? this._smartPickExecutionTarget(secIdx) : this.eng.pickExecutionTarget(secIdx);
           if (typeof pick === 'number' && tIds.includes(pick)) return pick;
         } else if (pw === 'special') {
-          if (this.eng.pickSpecialTarget) {
-            const pick = this.eng.pickSpecialTarget(secIdx);
-            if (typeof pick === 'number' && tIds.includes(pick)) return pick;
-          }
+          const pick = this._smartPickSpecialTarget ? this._smartPickSpecialTarget(secIdx) : (this.eng.pickSpecialTarget ? this.eng.pickSpecialTarget(secIdx) : null);
+          if (typeof pick === 'number' && tIds.includes(pick)) return pick;
           const v = this.eng.brainView(secIdx);
           if (v && v.F) {
             const isW = g3d.players[secIdx].role === 'W';
