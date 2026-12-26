@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v6.2</title>
+<title>SNEAKY STALIN 3D — v6.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -540,6 +541,90 @@
     .policy-card-btn { width: 94px; height: 64px; font-size: 11px; }
     #side-drawer { width: 270px; }
   }
+
+  /* === v6.3 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  :root {
+    --bg: #0a0807;
+    --panel: rgba(12, 10, 9, 0.94);
+    --panel-solid: #0e0b0a;
+    --gold: #c79e46;
+    --gold-bright: #e6c373;
+    --red: #9e231b;
+    --red-bright: #cf3429;
+    --white: #e8dec6;
+    --muted: #9a8d78;
+    --border: rgba(199, 158, 70, 0.36);
+    --font-display: 'Oswald', 'Arial Narrow', 'Impact', sans-serif;
+    --font-serif: 'Cinzel', 'Georgia', serif;
+  }
+  body { font-family: var(--font-display); letter-spacing: 0.35px; }
+  button, .btn, .stat-chip, #top-bar, #action-dock, #gov-plaque, #side-drawer,
+  .modal-card, #mobile-menu-pop, #role-popover, .persuade-btn, .seat-tag, .speech-bubble {
+    border-radius: 2px !important;
+  }
+  button {
+    font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.9px;
+    background: #14110f; color: var(--white); border: 1px solid rgba(199, 158, 70, 0.42);
+    box-shadow: none;
+  }
+  button:hover { background: #1f1915; border-color: var(--gold-bright); }
+  button.primary { background: #261e12; border-color: var(--gold-bright); color: var(--gold-bright); }
+  button.yes { background: #142419; border-color: #4f9e69; color: #b8f0c8; }
+  button.danger { background: #2b110f; border-color: #c93b2b; color: #f5b4ac; }
+  #top-bar {
+    background: rgba(10, 8, 7, 0.92); border-bottom: 1px solid var(--gold);
+    padding: 5px 10px; box-shadow: 0 4px 18px rgba(0,0,0,0.75);
+  }
+  .stat-chip {
+    background: rgba(20, 16, 13, 0.9); border: 1px solid rgba(199, 158, 70, 0.28);
+    font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.7px;
+    padding: 3px 7px; font-size: 11px;
+  }
+  #gov-plaque {
+    background: rgba(10, 8, 7, 0.88); border: 1px solid rgba(199, 158, 70, 0.35);
+    padding: 4px 12px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.55);
+  }
+  #action-dock {
+    background: rgba(11, 9, 8, 0.94); border: 1px solid var(--gold);
+    border-top: 2px solid var(--gold-bright); padding: 10px 14px;
+    transition: padding 0.18s ease, width 0.18s ease, border-color 0.18s ease;
+  }
+  #action-dock.idle {
+    width: min(440px, calc(100vw - 28px));
+    padding: 6px 14px; border-color: rgba(199, 158, 70, 0.35);
+    border-top-width: 1px; background: rgba(10, 8, 7, 0.86);
+  }
+  #action-dock.idle #action-title { margin-bottom: 0; font-size: 11.5px; letter-spacing: 1.1px; }
+  #action-dock.idle #action-desc { margin-bottom: 0; font-size: 11.5px; color: #cfc3ab; }
+  #action-dock.idle #action-controls,
+  #action-dock.idle #action-tip,
+  #action-dock.idle #timer-bar-wrap { display: none !important; }
+  #action-heading {
+    font-family: var(--font-display); text-transform: uppercase;
+    letter-spacing: 1.3px; font-weight: 700;
+  }
+  #action-desc { font-family: system-ui, -apple-system, sans-serif; letter-spacing: 0.15px; }
+  .turn-pill, .step-pill {
+    border-radius: 1px !important; font-family: var(--font-display);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .seat-tag {
+    background: rgba(10, 8, 7, 0.90) !important;
+    border: 1px solid rgba(199, 158, 70, 0.42) !important;
+    padding: 3px 7px !important; box-shadow: 0 3px 10px rgba(0,0,0,0.65) !important;
+    font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.7px;
+  }
+  .seat-tag.is-sec { border-color: var(--gold-bright) !important; border-left: 3px solid var(--gold-bright) !important; }
+  .seat-tag.is-prem { border-color: #6ab8d9 !important; border-left: 3px solid #6ab8d9 !important; }
+  .modal-card { border: 1px solid var(--gold); border-top: 3px solid var(--red-bright); background: #0d0a09; }
+  .modal-card h1, .modal-card h2, .modal-card h3 {
+    font-family: var(--font-serif); text-transform: uppercase; letter-spacing: 2px;
+  }
+  .persuade-btn {
+    font-family: system-ui, -apple-system, sans-serif; text-transform: none; letter-spacing: 0.1px;
+    border-left-width: 3px;
+  }
 </style>
 </head>
 <body>
@@ -552,7 +637,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v6.2</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v6.3</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -596,8 +681,8 @@
   </div>
   <div class="mob-menu-sec">Table Controls</div>
   <div class="mob-menu-row two">
-    <button id="mob-btn-sfx">🔊 SFX: On</button>
-    <button id="mob-btn-mic">🎙 VC: Off</button>
+    <button id="mob-btn-sfx">AUDIO: ON</button>
+    <button id="mob-btn-mic">VC: OFF</button>
     <button id="mob-btn-vc-reconn" class="hidden">↻ Rebuild VC</button>
     <button id="mob-btn-pause" class="hidden">⏸ Pause</button>
   </div>
@@ -658,7 +743,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v6.2</span></div>
+    <div><span class="ver-badge">v6.3</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -796,7 +881,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v6.2</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v6.3</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1382,70 +1467,233 @@
     return new THREE.CanvasTexture(c);
   }
 
+  function drawImperialEagle(ctx, cx, cy, scale) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#f0c44d'; ctx.strokeStyle = '#5a3b0b'; ctx.lineWidth = 2.6;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 10, -14);
+      ctx.quadraticCurveTo(side * 52, -56, side * 78, -36);
+      ctx.lineTo(side * 66, -18); ctx.lineTo(side * 80, -8);
+      ctx.lineTo(side * 64, 4);   ctx.lineTo(side * 74, 18);
+      ctx.lineTo(side * 54, 26);  ctx.lineTo(side * 36, 32);
+      ctx.quadraticCurveTo(side * 20, 22, side * 10, 16);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-12, 30); ctx.lineTo(-24, 68); ctx.lineTo(-8, 58);
+    ctx.lineTo(0, 74);   ctx.lineTo(8, 58);   ctx.lineTo(24, 68); ctx.lineTo(12, 30);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 6, 20, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * 5, -14);
+      ctx.quadraticCurveTo(side * 18, -42, side * 22, -54);
+      ctx.lineTo(side * 36, -50); ctx.lineTo(side * 25, -42);
+      ctx.quadraticCurveTo(side * 22, -30, side * 13, -10);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(side * 20, -60, 5, Math.PI, 0); ctx.lineTo(side * 25, -56); ctx.lineTo(side * 15, -56);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(-12, -66); ctx.lineTo(-8, -80); ctx.lineTo(0, -74); ctx.lineTo(8, -80); ctx.lineTo(12, -66);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8f1b16'; ctx.strokeStyle = '#f5d26b'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-11, -8); ctx.lineTo(11, -8); ctx.lineTo(11, 12);
+    ctx.quadraticCurveTo(0, 26, -11, 12); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function addPaperDistress(ctx, w, h, count) {
+    for (let i = 0; i < count; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,244,218,0.035)' : 'rgba(0,0,0,0.065)';
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 4, 1 + Math.random() * 2);
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 1;
+    for (let s = 0; s < 18; s++) {
+      const sx = Math.random() * w, sy = Math.random() * h;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + (Math.random() - 0.5) * 90, sy + (Math.random() - 0.5) * 35); ctx.stroke();
+    }
+  }
+
   function makeBoardTexture(faction, playerCount) {
     const c = document.createElement('canvas');
     c.width = 1024; c.height = 384;
     const ctx = c.getContext('2d');
     const isW = faction === 'W';
+
+    // Base distressed propaganda background (ZERO TEXT on either board!)
     const grad = ctx.createLinearGradient(0, 0, 1024, 384);
-    if (isW) { grad.addColorStop(0, '#2a5a73'); grad.addColorStop(1, '#1a3b4d'); }
-    else { grad.addColorStop(0, '#7c1e16'); grad.addColorStop(1, '#4d100b'); }
+    if (isW) { grad.addColorStop(0, '#1e4257'); grad.addColorStop(0.5, '#173445'); grad.addColorStop(1, '#102533'); }
+    else { grad.addColorStop(0, '#6e1611'); grad.addColorStop(0.5, '#540f0b'); grad.addColorStop(1, '#380907'); }
     ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 384);
 
-    for (let i = 0; i < 2400; i++) {
-      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,245,220,0.03)' : 'rgba(0,0,0,0.05)';
-      ctx.fillRect(Math.random() * 1024, Math.random() * 384, 3, 2);
+    // Subtle Constructivist sunburst rays (Comm) or Imperial diamond filigree (White)
+    ctx.save();
+    if (!isW) {
+      ctx.translate(512, 384);
+      ctx.fillStyle = 'rgba(220, 170, 70, 0.045)';
+      for (let r = 0; r < 14; r++) {
+        const a0 = -Math.PI + (r / 14) * Math.PI;
+        const a1 = a0 + Math.PI / 28;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 720, a0, a1); ctx.closePath(); ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = 'rgba(218, 185, 112, 0.06)'; ctx.lineWidth = 2;
+      for (let gx = 40; gx < 1024; gx += 64) {
+        ctx.beginPath(); ctx.moveTo(gx, 24); ctx.lineTo(gx + 32, 192); ctx.lineTo(gx, 360); ctx.stroke();
+      }
     }
+    ctx.restore();
 
-    ctx.strokeStyle = '#d9b46c';
+    addPaperDistress(ctx, 1024, 384, 3400);
+
+    // Sharp brutalist double borders + corner squares
+    ctx.strokeStyle = isW ? '#d4b062' : '#d8ac4c';
     ctx.lineWidth = 10; ctx.strokeRect(14, 14, 996, 356);
-    ctx.lineWidth = 2; ctx.strokeRect(26, 26, 972, 332);
-
-    ctx.fillStyle = '#f2d593'; ctx.font = 'bold 34px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.fillText(isW ? '★  WHITE COUNCIL POLICIES  ★' : '☭  COMMUNIST POLICIES  ☭', 512, 72);
+    ctx.lineWidth = 2; ctx.strokeRect(28, 28, 968, 328);
+    ctx.fillStyle = isW ? '#d4b062' : '#d8ac4c';
+    [[14,14],[990,14],[14,350],[990,350]].forEach(([cx,cy]) => ctx.fillRect(cx, cy, 20, 20));
 
     const slots = isW ? 5 : 6;
     const powers = getPowerTrack(playerCount);
     const slotW = isW ? 148 : 134, slotH = 196, gap = isW ? 26 : 18;
     const startX = (1024 - (slots * slotW + (slots - 1) * gap)) / 2;
-    const y = 100;
+    const y = isW ? 82 : 94;
 
+    // Stalin Zone visual hazard frame on slots 4-6 (no text — stark crimson-black border & top stripe)
     if (!isW) {
-      const szX = startX + 3 * (slotW + gap) - 8;
-      ctx.fillStyle = 'rgba(255, 85, 50, 0.16)';
-      ctx.fillRect(szX, y - 10, 3 * slotW + 2 * gap + 16, slotH + 54);
-      ctx.fillStyle = '#ff9c8a'; ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('▲ STALIN ZONE — PREMIER = COMMUNIST WIN ▲', szX + (3 * slotW + 2 * gap + 16) / 2, y + slotH + 30);
+      const szX = startX + 3 * (slotW + gap) - 10;
+      const szW = 3 * slotW + 2 * gap + 20;
+      ctx.fillStyle = 'rgba(18, 4, 4, 0.42)';
+      ctx.fillRect(szX, y - 16, szW, slotH + 32);
+      ctx.strokeStyle = '#cf3429'; ctx.lineWidth = 4;
+      ctx.strokeRect(szX, y - 16, szW, slotH + 32);
+      // Warning chevron stripe at top of Stalin Zone
+      ctx.fillStyle = '#cf3429';
+      for (let sx = szX + 6; sx < szX + szW - 14; sx += 24) {
+        ctx.fillRect(sx, y - 12, 12, 5);
+      }
     }
 
     for (let i = 0; i < slots; i++) {
       const x = startX + i * (slotW + gap);
-      ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x, y, slotW, slotH);
-      ctx.strokeStyle = 'rgba(242,213,147,0.55)'; ctx.lineWidth = 3; ctx.strokeRect(x, y, slotW, slotH);
-      ctx.fillStyle = 'rgba(242,213,147,0.75)'; ctx.font = 'bold 20px Georgia, serif';
-      ctx.fillText(`${i + 1}`, x + slotW / 2, y + 34);
+      const cx = x + slotW / 2, cy = y + slotH / 2;
 
-      if (isW && i === 4) {
-        ctx.font = 'bold 22px Georgia, serif'; ctx.fillStyle = '#9ce0ff';
-        ctx.fillText('WHITES', x + slotW / 2, y + 108); ctx.fillText('WIN', x + slotW / 2, y + 136);
-      } else if (!isW) {
-        const pw = powers[i];
-        ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = '#f2d593';
-        const labelMap = {
-          peek: ['EYE', 'PEEK 3'], investigate: ['FILE', 'INVESTIGATE'],
-          special: ['STAR', 'SPECIAL', 'ELECTION'], execution: ['BULLET', 'EXECUTE'],
-          win: ['☭', 'COMMUNISTS', 'WIN']
-        };
-        (labelMap[pw] || ['']).forEach((ln, idx) => ctx.fillText(ln, x + slotW / 2, y + 94 + idx * 22));
+      ctx.fillStyle = 'rgba(8, 6, 5, 0.45)'; ctx.fillRect(x, y, slotW, slotH);
+      ctx.strokeStyle = isW ? 'rgba(218, 185, 112, 0.72)' : (i >= 3 ? '#e35c4b' : 'rgba(218, 185, 112, 0.65)');
+      ctx.lineWidth = 3; ctx.strokeRect(x, y, slotW, slotH);
+      ctx.strokeStyle = 'rgba(218, 185, 112, 0.25)'; ctx.lineWidth = 1;
+      ctx.strokeRect(x + 7, y + 7, slotW - 14, slotH - 14);
+
+      if (isW) {
         if (i === 4) {
-          ctx.fillStyle = '#ffbf7a'; ctx.font = 'bold 13px sans-serif';
-          ctx.fillText('VETO UNLOCKS', x + slotW / 2, y + 178);
+          // White Win slot: Imperial Double-Headed Eagle
+          drawImperialEagle(ctx, cx, cy + 4, 0.72);
+        } else {
+          // Subtle geometric White star pips
+          ctx.strokeStyle = 'rgba(218, 185, 112, 0.32)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(218, 185, 112, 0.45)';
+          ctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const ang = -Math.PI / 2 + k * Math.PI / 5;
+            const rad = k % 2 === 0 ? 16 : 7;
+            if (k === 0) ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+            else ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+          }
+          ctx.closePath(); ctx.fill();
         }
+      } else {
+        const pw = powers[i];
+        ctx.save();
+        ctx.strokeStyle = '#f0c766'; ctx.fillStyle = '#f0c766'; ctx.lineWidth = 4;
+        if (pw === 'peek') {
+          // 3 overlapping cards + eye symbol
+          for (let k = -1; k <= 1; k++) {
+            ctx.fillStyle = 'rgba(140, 28, 22, 0.85)';
+            ctx.fillRect(cx - 22 + k * 14, cy - 38 + Math.abs(k) * 4, 34, 48);
+            ctx.strokeRect(cx - 22 + k * 14, cy - 38 + Math.abs(k) * 4, 34, 48);
+          }
+          ctx.beginPath();
+          ctx.moveTo(cx - 30, cy + 32); ctx.quadraticCurveTo(cx, cy + 12, cx + 30, cy + 32);
+          ctx.quadraticCurveTo(cx, cy + 52, cx - 30, cy + 32); ctx.stroke();
+          ctx.fillStyle = '#f0c766'; ctx.beginPath(); ctx.arc(cx, cy + 32, 7, 0, Math.PI * 2); ctx.fill();
+        } else if (pw === 'investigate') {
+          // Magnifying glass over dossier file
+          ctx.strokeRect(cx - 28, cy - 38, 44, 58);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(cx - 20, cy - 22); ctx.lineTo(cx + 8, cy - 22);
+          ctx.moveTo(cx - 20, cy - 10); ctx.lineTo(cx + 8, cy - 10);
+          ctx.moveTo(cx - 20, cy + 2); ctx.lineTo(cx - 2, cy + 2); ctx.stroke();
+          ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.arc(cx + 12, cy + 10, 18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(30, 12, 10, 0.85)'; ctx.fill(); ctx.stroke();
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(cx + 24, cy + 22); ctx.lineTo(cx + 38, cy + 38); ctx.stroke();
+        } else if (pw === 'special') {
+          // Radiant Star-in-Medallion (Special Election)
+          ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          for (let k = 0; k < 10; k++) {
+            const ang = -Math.PI / 2 + k * Math.PI / 5;
+            const rad = k % 2 === 0 ? 25 : 10;
+            if (k === 0) ctx.moveTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+            else ctx.lineTo(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad);
+          }
+          ctx.closePath(); ctx.fill();
+        } else if (pw === 'execution') {
+          // Crisp Crosshair + Bullet symbol
+          ctx.beginPath(); ctx.arc(cx, cy - 4, 30, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx - 40, cy - 4); ctx.lineTo(cx - 16, cy - 4);
+          ctx.moveTo(cx + 16, cy - 4); ctx.lineTo(cx + 40, cy - 4);
+          ctx.moveTo(cx, cy - 44); ctx.lineTo(cx, cy - 20);
+          ctx.moveTo(cx, cy + 12); ctx.lineTo(cx, cy + 36);
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy - 4, 6, 0, Math.PI * 2); ctx.fill();
+          // Slot 5 also unlocks Veto: subtle crossed-bars seal at bottom
+          if (i === 4) {
+            ctx.strokeStyle = '#ff9c70'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx, cy + 62, 12, 0, Math.PI * 2);
+            ctx.moveTo(cx - 8, cy + 54); ctx.lineTo(cx + 8, cy + 70); ctx.stroke();
+          }
+        } else if (pw === 'win') {
+          // Communist Win slot: Bold Golden Hammer & Sickle
+          ctx.fillStyle = '#f2c95c';
+          ctx.font = 'bold 92px Georgia, serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('\u262D', cx, cy + 4);
+        } else {
+          // Empty crimson slot emblem
+          ctx.strokeStyle = 'rgba(240, 199, 102, 0.25)'; ctx.lineWidth = 2;
+          ctx.strokeRect(cx - 18, cy - 18, 36, 36);
+        }
+        ctx.restore();
       }
     }
+
+    // Pure geometric Election Tracker dots on White board (zero text — 4 circles, last one red hazard!)
     if (isW) {
-      ctx.fillStyle = 'rgba(242,213,147,0.85)'; ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('ELECTION TRACKER:   0      ·      1      ·      2      ·      CHAOS', 512, 344);
+      const ty = 328;
+      ctx.strokeStyle = 'rgba(218, 185, 112, 0.45)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(272, ty); ctx.lineTo(752, ty); ctx.stroke();
+      [272, 432, 592, 752].forEach((tx, idx) => {
+        ctx.fillStyle = idx === 3 ? '#9e231b' : '#12222c';
+        ctx.strokeStyle = idx === 3 ? '#f06454' : '#d4b062';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(tx, ty, idx === 3 ? 16 : 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (idx === 3) {
+          ctx.strokeStyle = '#f2c95c'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(tx - 6, ty - 6); ctx.lineTo(tx + 6, ty + 6);
+          ctx.moveTo(tx + 6, ty - 6); ctx.lineTo(tx - 6, ty + 6); ctx.stroke();
+        }
+      });
     }
     return new THREE.CanvasTexture(c);
   }
@@ -1454,32 +1702,39 @@
     const c = document.createElement('canvas'); c.width = 256; c.height = 360;
     const ctx = c.getContext('2d');
     if (kind === 'W') {
-      ctx.fillStyle = '#ebe0c8'; ctx.fillRect(0, 0, 256, 360);
-      ctx.strokeStyle = '#2c6c8c'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#235975'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('★', 128, 195);
-      ctx.font = 'bold 28px Georgia, serif'; ctx.fillText('WHITE', 128, 265);
-      ctx.font = 'bold 18px sans-serif'; ctx.fillText('POLICY', 128, 294);
+      ctx.fillStyle = '#e7dcc2'; ctx.fillRect(0, 0, 256, 360);
+      addPaperDistress(ctx, 256, 360, 750);
+      ctx.strokeStyle = '#1d4b6e'; ctx.lineWidth = 12; ctx.strokeRect(12, 12, 232, 336);
+      ctx.strokeStyle = '#c79e46'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 208, 312);
+      drawImperialEagle(ctx, 128, 178, 0.92);
     } else if (kind === 'C') {
-      ctx.fillStyle = '#8f1f17'; ctx.fillRect(0, 0, 256, 360);
-      ctx.strokeStyle = '#e5be70'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#f3d48c'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('☭', 128, 195);
-      ctx.font = 'bold 24px Georgia, serif'; ctx.fillText('COMMUNIST', 128, 265);
-      ctx.font = 'bold 18px sans-serif'; ctx.fillText('POLICY', 128, 294);
+      ctx.fillStyle = '#7d1610'; ctx.fillRect(0, 0, 256, 360);
+      addPaperDistress(ctx, 256, 360, 750);
+      ctx.strokeStyle = '#140c0a'; ctx.lineWidth = 14; ctx.strokeRect(10, 10, 236, 340);
+      ctx.strokeStyle = '#e6bd5c'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, 208, 312);
+      ctx.fillStyle = '#f0c75e'; ctx.font = 'bold 120px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('\u262D', 128, 186);
     } else if (kind === 'BACK') {
-      ctx.fillStyle = '#2b2119'; ctx.fillRect(0, 0, 256, 360);
-      ctx.strokeStyle = '#c49b52'; ctx.lineWidth = 12; ctx.strokeRect(14, 14, 228, 332);
-      ctx.fillStyle = '#d9b46c'; ctx.font = 'bold 24px Georgia, serif'; ctx.textAlign = 'center';
-      ctx.fillText('SECRET', 128, 165); ctx.fillText('POLICY', 128, 200);
+      ctx.fillStyle = '#1a1410'; ctx.fillRect(0, 0, 256, 360);
+      addPaperDistress(ctx, 256, 360, 600);
+      ctx.strokeStyle = '#c49b52'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, 228, 332);
+      ctx.strokeStyle = 'rgba(196,155,82,0.45)'; ctx.lineWidth = 2; ctx.strokeRect(28, 28, 200, 304);
+      ctx.strokeStyle = '#c49b52'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(128, 86); ctx.lineTo(192, 180); ctx.lineTo(128, 274); ctx.lineTo(64, 180); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = '#d9b46c'; ctx.font = 'bold 26px Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('ARCHIVE', 128, 180);
     } else if (kind === 'JA') {
-      ctx.fillStyle = '#f2e8cf'; ctx.fillRect(0, 0, 256, 360);
-      ctx.strokeStyle = '#2e7d50'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#1f5c39'; ctx.font = 'bold 88px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('ДА', 128, 200);
-      ctx.font = 'bold 24px sans-serif'; ctx.fillText('YES', 128, 260);
+      ctx.fillStyle = '#ece1c6'; ctx.fillRect(0, 0, 256, 360);
+      addPaperDistress(ctx, 256, 360, 600);
+      ctx.strokeStyle = '#1c5434'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
+      ctx.strokeStyle = '#c79e46'; ctx.lineWidth = 2; ctx.strokeRect(26, 26, 204, 308);
+      ctx.fillStyle = '#17472b'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('ДА', 128, 202);
     } else if (kind === 'NEIN') {
-      ctx.fillStyle = '#241b17'; ctx.fillRect(0, 0, 256, 360);
-      ctx.strokeStyle = '#c93b2b'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
-      ctx.fillStyle = '#f28274'; ctx.font = 'bold 74px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('НЕТ', 128, 200);
-      ctx.font = 'bold 24px sans-serif'; ctx.fillText('NO', 128, 260);
+      ctx.fillStyle = '#181210'; ctx.fillRect(0, 0, 256, 360);
+      addPaperDistress(ctx, 256, 360, 600);
+      ctx.strokeStyle = '#b3281d'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
+      ctx.strokeStyle = '#c79e46'; ctx.lineWidth = 2; ctx.strokeRect(26, 26, 204, 308);
+      ctx.fillStyle = '#e8685a'; ctx.font = 'bold 76px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('НЕТ', 128, 202);
     }
     return new THREE.CanvasTexture(c);
   }
@@ -1502,10 +1757,15 @@
     micActive: false, micStream: null,
 
     init() {
-      if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        if (!this.sfxMuted && !this.musicTimer) this.startMusic();
+        return;
+      }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
+      if (!this.sfxMuted) this.startMusic();
     },
 
     setupTableVoices(positions) {
@@ -1520,16 +1780,126 @@
     },
 
     sfxMuted: loadPref('sfx_muted', '0') === '1',
+    musicTimer: null,
+    musicStep: 0,
+    musicGain: null,
+    droneOsc1: null,
+    droneOsc2: null,
+    droneGain: null,
+    stalinZoneDrama: false,
+
+    startMusic() {
+      if (this.sfxMuted || !this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      if (!this.musicGain) {
+        this.musicGain = this.ctx.createGain();
+        this.musicGain.gain.value = 0.22;
+        this.musicGain.connect(this.ctx.destination);
+      }
+      this.musicGain.gain.setTargetAtTime(0.22, this.ctx.currentTime, 0.35);
+      if (this.musicTimer) return;
+      // Slow brooding D-harmonic-minor noir-Soviet bassline & muted dark chords
+      const bassLine = [73.42, 0, 55.00, 0, 58.27, 0, 55.00, 69.30, 73.42, 0, 87.31, 0, 82.41, 0, 69.30, 0];
+      const szBass   = [73.42, 73.42, 58.27, 0, 55.00, 58.27, 69.30, 0, 73.42, 87.31, 82.41, 0, 69.30, 58.27, 55.00, 69.30];
+      const chords = [
+        [146.83, 174.61, 220.00], // Dm
+        [196.00, 233.08, 293.66], // Gm
+        [138.59, 174.61, 220.00], // A7b9 tension
+        [146.83, 174.61, 207.65]  // Dm(b5) noir suspense
+      ];
+      const tick = () => {
+        if (this.sfxMuted || !this.ctx || this.ctx.state !== 'running') return;
+        const inSZ = (typeof G !== 'undefined' && G.players && G.players.length > 0 && G.comm >= 3);
+        if (inSZ) this.stalinZoneDrama = true;
+        else if (typeof G !== 'undefined' && G.comm === 0 && G.round <= 1) this.stalinZoneDrama = false;
+        const dramatic = this.stalinZoneDrama;
+        const now = this.ctx.currentTime;
+        const st = this.musicStep++;
+        const seq = dramatic ? szBass : bassLine;
+        const freq = seq[st % seq.length];
+
+        // Upright noir bass note
+        if (freq > 0) {
+          const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+          osc.type = dramatic ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(dramatic ? 280 : 210, now);
+          const vol = dramatic ? 0.24 : 0.17;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, now + (dramatic ? 0.68 : 0.92));
+          osc.connect(flt); flt.connect(g); g.connect(this.musicGain);
+          osc.start(now); osc.stop(now + 0.96);
+        }
+
+        // Sparse dark felt-piano / Russian minor chord every 4 steps
+        if (st % 4 === 0) {
+          const ch = chords[Math.floor(st / 4) % chords.length];
+          ch.forEach((cf, ci) => {
+            const o = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+            o.type = 'sine'; o.frequency.setValueAtTime(cf, now + ci * 0.035);
+            flt.type = 'lowpass'; flt.frequency.value = dramatic ? 680 : 520;
+            g.gain.setValueAtTime(0.001, now + ci * 0.035);
+            g.gain.linearRampToValueAtTime(dramatic ? 0.068 : 0.045, now + ci * 0.035 + 0.14);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+            o.connect(flt); flt.connect(g); g.connect(this.musicGain);
+            o.start(now + ci * 0.035); o.stop(now + 2.5);
+          });
+        }
+
+        // Stalin Zone ominous low cello/brass drone + subtle heartbeat pulse
+        if (dramatic && !this.droneOsc1) {
+          this.droneGain = this.ctx.createGain();
+          this.droneGain.gain.setValueAtTime(0.001, now);
+          this.droneGain.gain.linearRampToValueAtTime(0.085, now + 2.5);
+          const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = 185;
+          this.droneOsc1 = this.ctx.createOscillator(); this.droneOsc1.type = 'sawtooth'; this.droneOsc1.frequency.value = 73.42;
+          this.droneOsc2 = this.ctx.createOscillator(); this.droneOsc2.type = 'sawtooth'; this.droneOsc2.frequency.value = 110.25;
+          this.droneOsc1.connect(dFlt); this.droneOsc2.connect(dFlt);
+          dFlt.connect(this.droneGain); this.droneGain.connect(this.musicGain);
+          this.droneOsc1.start(now); this.droneOsc2.start(now);
+        } else if (!dramatic && this.droneOsc1) {
+          this.stopDrone();
+        }
+        if (dramatic && st % 2 === 0) {
+          // Subtle muffled timpani heartbeat
+          const th = this.ctx.createOscillator(), tg = this.ctx.createGain();
+          th.type = 'sine'; th.frequency.setValueAtTime(58, now); th.frequency.exponentialRampToValueAtTime(34, now + 0.18);
+          tg.gain.setValueAtTime(0.001, now); tg.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          th.connect(tg); tg.connect(this.musicGain); th.start(now); th.stop(now + 0.24);
+        }
+      };
+      this.musicTimer = setInterval(tick, 680);
+    },
+
+    stopDrone() {
+      try { if (this.droneOsc1) this.droneOsc1.stop(); } catch (e) {}
+      try { if (this.droneOsc2) this.droneOsc2.stop(); } catch (e) {}
+      this.droneOsc1 = null; this.droneOsc2 = null; this.droneGain = null;
+    },
+
+    stopMusic() {
+      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+      this.stopDrone();
+      if (this.musicGain && this.ctx) {
+        this.musicGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.12);
+      }
+    },
+
     toggleSfxMute() {
       this.sfxMuted = !this.sfxMuted;
       savePref('sfx_muted', this.sfxMuted ? '1' : '0');
+      if (this.sfxMuted) this.stopMusic();
+      else this.startMusic();
       this.updateSfxUI();
     },
     updateSfxUI() {
       const b = document.getElementById('btn-sfx');
       const m = document.getElementById('mob-btn-sfx');
-      if (b) b.textContent = this.sfxMuted ? '🔇' : '🔊';
-      if (m) m.textContent = this.sfxMuted ? '🔇 SFX: Off' : '🔊 SFX: On';
+      if (b) b.textContent = this.sfxMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      if (m) m.textContent = this.sfxMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
     },
     playFoley(type) {
       if (!this.enabled || this.sfxMuted) return;
@@ -1654,7 +2024,7 @@
       if (this.deadMuted) {
         if (btn) btn.classList.remove('active');
         if (dot) dot.classList.remove('live');
-        if (lbl) lbl.textContent = `☠ Dead (Muted · Hear ${connCount})`;
+        if (lbl) lbl.textContent = `DEAD (MUTED · HEAR ${connCount})`;
         return;
       }
       if (this.micActive) {
@@ -2528,112 +2898,227 @@
       this.tex.secPlaque = makePlaqueTexture('SECRETARY', '#5c3c16', '#f7de9c');
       this.tex.premPlaque = makePlaqueTexture('PREMIER', '#571913', '#f7de9c');
 
-      this.scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2216, 0.78));
-      const faceFill = new THREE.PointLight(0xffe2bd, 0.6, 14); faceFill.position.set(0, 3.2, 0); this.scene.add(faceFill);
+      // Moody old-money Soviet candlelight balance (darker & higher contrast, flags & faces clearly legible)
+      this.renderer.toneMappingExposure = 1.06;
+      this.scene.add(new THREE.HemisphereLight(0xffdfb8, 0x1c100a, 0.30));
 
-      // Council room: panelled walls + alternating Soviet (☭) & White Russia (tricolor + eagle) banners
+      // Council room: mahogany panelled walls + trim + crown moulding + alternating Soviet (☭) & White Russia banners + flickering wall sconces
       const bCan = document.createElement('canvas'); bCan.width = 256; bCan.height = 640;
       const bx2 = bCan.getContext('2d');
-      bx2.fillStyle = '#7d1515'; bx2.fillRect(0, 0, 256, 640);
+      bx2.fillStyle = '#731212'; bx2.fillRect(0, 0, 256, 640);
+      addPaperDistress(bx2, 256, 640, 800);
       bx2.strokeStyle = '#d8ac4c'; bx2.lineWidth = 12; bx2.strokeRect(18, 18, 220, 604);
       bx2.fillStyle = '#f1c75b'; bx2.font = '150px Georgia'; bx2.textAlign = 'center'; bx2.textBaseline = 'middle'; bx2.fillText('\u262D', 128, 250);
-      const bannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(bCan), roughness: 0.9 });
+      const bannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(bCan), roughness: 0.88 });
 
       const wCan = document.createElement('canvas'); wCan.width = 256; wCan.height = 640;
       const wx = wCan.getContext('2d');
-      // White-Blue-Red horizontal tricolor
-      wx.fillStyle = '#efeae0'; wx.fillRect(0, 0, 256, 214);
-      wx.fillStyle = '#1b478c'; wx.fillRect(0, 214, 256, 213);
-      wx.fillStyle = '#a6221b'; wx.fillRect(0, 427, 256, 213);
-      // Gold trim border
+      wx.fillStyle = '#e8e0cf'; wx.fillRect(0, 0, 256, 214);
+      wx.fillStyle = '#183f7d'; wx.fillRect(0, 214, 256, 213);
+      wx.fillStyle = '#991d17'; wx.fillRect(0, 427, 256, 213);
+      addPaperDistress(wx, 256, 640, 800);
       wx.strokeStyle = '#d8ac4c'; wx.lineWidth = 12; wx.strokeRect(18, 18, 220, 604);
-      // Imperial Golden Double-Headed Eagle centered on the tricolor
-      wx.save();
-      wx.translate(128, 312);
-      wx.fillStyle = '#f0c44d'; wx.strokeStyle = '#6b480e'; wx.lineWidth = 3;
-      // Spread wings (left & right with primary feathers)
-      for (const side of [-1, 1]) {
-        wx.beginPath();
-        wx.moveTo(side * 12, -16);
-        wx.quadraticCurveTo(side * 58, -62, side * 86, -42);
-        wx.lineTo(side * 74, -22); wx.lineTo(side * 88, -12);
-        wx.lineTo(side * 72, 2);   wx.lineTo(side * 82, 16);
-        wx.lineTo(side * 62, 26);  wx.lineTo(side * 42, 34);
-        wx.quadraticCurveTo(side * 24, 24, side * 12, 18);
-        wx.closePath(); wx.fill(); wx.stroke();
-      }
-      // Tail feathers
-      wx.beginPath();
-      wx.moveTo(-14, 34); wx.lineTo(-28, 78); wx.lineTo(-10, 68);
-      wx.lineTo(0, 86);   wx.lineTo(10, 68);  wx.lineTo(28, 78); wx.lineTo(14, 34);
-      wx.closePath(); wx.fill(); wx.stroke();
-      // Torso + two necks & heads
-      wx.beginPath(); wx.ellipse(0, 8, 24, 32, 0, 0, Math.PI * 2); wx.fill(); wx.stroke();
-      for (const side of [-1, 1]) {
-        wx.beginPath();
-        wx.moveTo(side * 6, -16);
-        wx.quadraticCurveTo(side * 22, -46, side * 26, -60);
-        wx.lineTo(side * 42, -56); // beak
-        wx.lineTo(side * 30, -48);
-        wx.quadraticCurveTo(side * 26, -34, side * 16, -12);
-        wx.closePath(); wx.fill(); wx.stroke();
-        // Small crown on each head
-        wx.beginPath();
-        wx.arc(side * 24, -67, 6, Math.PI, 0); wx.lineTo(side * 30, -63); wx.lineTo(side * 18, -63);
-        wx.closePath(); wx.fill(); wx.stroke();
-      }
-      // Central imperial crown above both heads
-      wx.beginPath();
-      wx.moveTo(-14, -74); wx.lineTo(-10, -90); wx.lineTo(0, -84); wx.lineTo(10, -90); wx.lineTo(14, -74);
-      wx.closePath(); wx.fill(); wx.stroke();
-      // Crimson chest shield with St. George gold cross
-      wx.fillStyle = '#991c18'; wx.strokeStyle = '#f5d26b'; wx.lineWidth = 2.5;
-      wx.beginPath();
-      wx.moveTo(-14, -10); wx.lineTo(14, -10); wx.lineTo(14, 14);
-      wx.quadraticCurveTo(0, 30, -14, 14); wx.closePath();
-      wx.fill(); wx.stroke();
-      wx.strokeStyle = '#f5d26b'; wx.lineWidth = 3;
-      wx.beginPath(); wx.moveTo(0, -5); wx.lineTo(0, 19); wx.moveTo(-9, 6); wx.lineTo(9, 6); wx.stroke();
-      // Talons holding orb & scepter
-      wx.fillStyle = '#f0c44d'; wx.strokeStyle = '#6b480e'; wx.lineWidth = 2;
-      wx.beginPath(); wx.arc(-34, 46, 8, 0, Math.PI * 2); wx.fill(); wx.stroke();
-      wx.beginPath(); wx.moveTo(26, 36); wx.lineTo(42, 58); wx.stroke();
-      wx.restore();
-      const whiteBannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(wCan), roughness: 0.9 });
+      drawImperialEagle(wx, 128, 312, 1.08);
+      const whiteBannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(wCan), roughness: 0.88 });
 
-      const brass = new THREE.MeshStandardMaterial({ color: 0x9a7632, metalness: 0.6, roughness: 0.4 });
+      const brass = new THREE.MeshStandardMaterial({ color: 0xb38a3a, metalness: 0.68, roughness: 0.34 });
+      const darkOak = new THREE.MeshStandardMaterial({ color: 0x1e110b, roughness: 0.78 });
+      const trimWood = new THREE.MeshStandardMaterial({ color: 0x2b170e, roughness: 0.72 });
+      const waxMat = new THREE.MeshStandardMaterial({ color: 0xf2e6cc, roughness: 0.62 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: 0x1a1715, metalness: 0.72, roughness: 0.45 });
+
+      // Glow sprite texture for candle flames
+      const gCan = document.createElement('canvas'); gCan.width = 64; gCan.height = 64;
+      const gx = gCan.getContext('2d');
+      const gGrad = gx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gGrad.addColorStop(0, 'rgba(255, 232, 165, 0.95)');
+      gGrad.addColorStop(0.35, 'rgba(255, 162, 62, 0.45)');
+      gGrad.addColorStop(1, 'rgba(255, 110, 20, 0)');
+      gx.fillStyle = gGrad; gx.fillRect(0, 0, 64, 64);
+      const flameHaloTex = new THREE.CanvasTexture(gCan);
+
+      this.candleFlames = [];
+      this.flickerLights = [];
+      const addCandle = (parent, x, y, z, scale = 1.0) => {
+        const cg = new THREE.Group();
+        cg.position.set(x, y, z);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.042 * scale, 0.048 * scale, 0.28 * scale, 8), waxMat);
+        body.position.y = 0.14 * scale;
+        const fMat = new THREE.MeshBasicMaterial({ color: 0xffd26a });
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.036 * scale, 0.13 * scale, 6), fMat);
+        flame.position.y = 0.33 * scale;
+        const haloMat = new THREE.SpriteMaterial({ map: flameHaloTex, color: 0xffb85c, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+        const halo = new THREE.Sprite(haloMat);
+        halo.position.y = 0.34 * scale;
+        halo.scale.set(0.55 * scale, 0.55 * scale, 1);
+        cg.add(body, flame, halo);
+        parent.add(cg);
+        this.candleFlames.push({
+          flame, halo, haloMat, baseScale: scale,
+          p1: Math.random() * 6.28, p2: Math.random() * 6.28,
+          f1: 4.5 + Math.random() * 5.0, f2: 9.0 + Math.random() * 7.5
+        });
+      };
+
       for (let w = 0; w < 10; w++) {
         const wall = new THREE.Group(), a = (w + 0.5) / 10 * Math.PI * 2;
         wall.position.set(Math.sin(a) * 12, -2.2, Math.cos(a) * 12); wall.rotation.y = a + Math.PI;
-        const add = (geo, mat, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(0, y, z); wall.add(m); };
-        add(new THREE.PlaneGeometry(7.8, 8), new THREE.MeshStandardMaterial({ color: w % 2 ? 0x3a241a : 0x432b1f, roughness: 0.85 }), 4, 0);
-        add(new THREE.PlaneGeometry(7.8, 2), new THREE.MeshStandardMaterial({ color: 0x24140d }), 1, 0.02);
-        add(new THREE.PlaneGeometry(7.8, 0.14), brass, 2.05, 0.04);
-        add(new THREE.PlaneGeometry(1.7, 4.2), (w % 2 ? bannerMat : whiteBannerMat), 4.7, 0.05);
+        const add = (geo, mat, y, z, x = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); wall.add(m); return m; };
+        // Main mahogany wall panel
+        add(new THREE.PlaneGeometry(7.9, 9.2), new THREE.MeshStandardMaterial({ color: w % 2 ? 0x2c1a12 : 0x341f16, roughness: 0.86 }), 4.6, 0);
+        // Baseboard plinth + dark wainscoting + recessed trim frames
+        add(new THREE.BoxGeometry(7.9, 0.26, 0.12), darkOak, 0.13, 0.06);
+        add(new THREE.PlaneGeometry(7.9, 2.2), darkOak, 1.15, 0.02);
+        [-2.35, 0, 2.35].forEach(px => {
+          add(new THREE.BoxGeometry(2.05, 1.35, 0.06), trimWood, 1.15, 0.04, px);
+          add(new THREE.BoxGeometry(1.90, 1.20, 0.07), darkOak, 1.15, 0.05, px);
+        });
+        // Brass dado rail
+        add(new THREE.BoxGeometry(7.9, 0.13, 0.10), brass, 2.26, 0.06);
+        // Vertical corner pilasters
+        add(new THREE.BoxGeometry(0.32, 9.2, 0.18), darkOak, 4.6, 0.09, -3.85);
+        add(new THREE.BoxGeometry(0.10, 8.8, 0.20), brass, 4.6, 0.11, -3.85);
+        // Ornate stepped crown moulding at top of wall
+        add(new THREE.BoxGeometry(7.95, 0.42, 0.22), darkOak, 8.95, 0.11);
+        add(new THREE.BoxGeometry(7.95, 0.16, 0.30), trimWood, 9.10, 0.16);
+        add(new THREE.BoxGeometry(7.95, 0.09, 0.34), brass, 8.76, 0.18);
+        add(new THREE.BoxGeometry(7.95, 0.08, 0.32), brass, 9.18, 0.18);
+        // Alternating Soviet (☭) & White Russia banners
+        add(new THREE.PlaneGeometry(1.75, 4.3), (w % 2 ? bannerMat : whiteBannerMat), 5.05, 0.06);
+        add(new THREE.BoxGeometry(1.95, 0.08, 0.08), brass, 7.22, 0.08);
+
+        // Twin wall sconces flanking each banner with independently flickering candles
+        [-2.45, 2.45].forEach(sx => {
+          add(new THREE.BoxGeometry(0.18, 0.42, 0.08), brass, 4.65, 0.06, sx);
+          add(new THREE.BoxGeometry(0.12, 0.07, 0.32), ironMat, 4.58, 0.20, sx);
+          add(new THREE.CylinderGeometry(0.11, 0.07, 0.06, 8), brass, 4.63, 0.34, sx);
+          addCandle(wall, sx, 4.66, 0.34, 0.92);
+        });
         this.scene.add(wall);
       }
-      const rug = new THREE.Mesh(new THREE.CircleGeometry(7.4, 64), new THREE.MeshStandardMaterial({ color: 0x561614, roughness: 1 }));
+
+      // 3 pooled flickering warm wall lights around the perimeter (keeps 60 FPS on mobile!)
+      for (let wl = 0; wl < 3; wl++) {
+        const wa = (wl / 3) * Math.PI * 2 + 0.4;
+        const pl = new THREE.PointLight(0xffa447, 0.72, 18, 1.35);
+        pl.position.set(Math.sin(wa) * 9.8, 3.2, Math.cos(wa) * 9.8);
+        this.scene.add(pl);
+        this.flickerLights.push({ light: pl, base: 0.72, amp: 0.18, p1: wl * 2.1, f1: 5.3 + wl * 1.4, f2: 11.2 + wl * 1.9 });
+      }
+
+      // Beautiful Old-Money Coffered Ceiling (one-sided facing downward so Orbit camera from above is never blocked)
+      const ceilCan = document.createElement('canvas'); ceilCan.width = 1024; ceilCan.height = 1024;
+      const cx2 = ceilCan.getContext('2d');
+      cx2.fillStyle = '#1c100a'; cx2.fillRect(0, 0, 1024, 1024);
+      const cGrad = cx2.createRadialGradient(512, 512, 30, 512, 512, 500);
+      cGrad.addColorStop(0, '#361f14'); cGrad.addColorStop(0.55, '#22130c'); cGrad.addColorStop(1, '#120906');
+      cx2.fillStyle = cGrad; cx2.fillRect(0, 0, 1024, 1024);
+      // Concentric gold-trimmed coffer rings & radial beams
+      [480, 410, 300, 175, 90].forEach((r, idx) => {
+        cx2.strokeStyle = idx % 2 === 0 ? '#c79e46' : '#6e4e1c';
+        cx2.lineWidth = idx === 0 ? 14 : 7;
+        cx2.beginPath(); cx2.arc(512, 512, r, 0, Math.PI * 2); cx2.stroke();
+      });
+      for (let b = 0; b < 10; b++) {
+        const ba = (b / 10) * Math.PI * 2;
+        cx2.strokeStyle = '#120906'; cx2.lineWidth = 22;
+        cx2.beginPath(); cx2.moveTo(512 + Math.cos(ba) * 90, 512 + Math.sin(ba) * 90);
+        cx2.lineTo(512 + Math.cos(ba) * 490, 512 + Math.sin(ba) * 490); cx2.stroke();
+        cx2.strokeStyle = '#c79e46'; cx2.lineWidth = 4;
+        cx2.beginPath(); cx2.moveTo(512 + Math.cos(ba) * 90, 512 + Math.sin(ba) * 90);
+        cx2.lineTo(512 + Math.cos(ba) * 490, 512 + Math.sin(ba) * 490); cx2.stroke();
+      }
+      // Central gilded ceiling rosette
+      cx2.fillStyle = '#c79e46';
+      for (let p = 0; p < 16; p++) {
+        const pa = (p / 16) * Math.PI * 2;
+        cx2.beginPath(); cx2.ellipse(512 + Math.cos(pa) * 46, 512 + Math.sin(pa) * 46, 20, 8, pa, 0, Math.PI * 2); cx2.fill();
+      }
+      const ceiling = new THREE.Mesh(
+        new THREE.CircleGeometry(12.6, 10),
+        new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(ceilCan), roughness: 0.72, metalness: 0.18 })
+      );
+      ceiling.rotation.x = Math.PI / 2; // faces downward (-Y), invisible from above in Orbit!
+      ceiling.position.y = 7.0;
+      this.scene.add(ceiling);
+
+      // Ornate Old-Money Soviet Woven Floor Carpet
+      const rugCan = document.createElement('canvas'); rugCan.width = 1024; rugCan.height = 1024;
+      const rx = rugCan.getContext('2d');
+      rx.fillStyle = '#47100e'; rx.fillRect(0, 0, 1024, 1024);
+      addPaperDistress(rx, 1024, 1024, 5000);
+      // Concentric Persian/Kremlin carpet borders
+      const rings = [
+        [496, '#140c0a', 26], [474, '#c79e46', 10], [452, '#691512', 28],
+        [424, '#d9b462', 6],  [408, '#1b110d', 18], [392, '#b38a3a', 6],
+        [270, '#691512', 16], [256, '#c79e46', 5]
+      ];
+      rings.forEach(([rad, col, lw]) => {
+        rx.strokeStyle = col; rx.lineWidth = lw;
+        rx.beginPath(); rx.arc(512, 512, rad, 0, Math.PI * 2); rx.stroke();
+      });
+      // Ornamental repeating diamond motifs around outer carpet border
+      rx.fillStyle = '#d9b462';
+      for (let k = 0; k < 36; k++) {
+        const ka = (k / 36) * Math.PI * 2;
+        const dx = 512 + Math.cos(ka) * 452, dy = 512 + Math.sin(ka) * 452;
+        rx.save(); rx.translate(dx, dy); rx.rotate(ka);
+        rx.fillRect(-7, -7, 14, 14);
+        rx.restore();
+      }
+      // Subtle radial filigree
+      rx.strokeStyle = 'rgba(217, 180, 98, 0.22)'; rx.lineWidth = 3;
+      for (let k = 0; k < 20; k++) {
+        const ka = (k / 20) * Math.PI * 2;
+        rx.beginPath(); rx.moveTo(512 + Math.cos(ka) * 260, 512 + Math.sin(ka) * 260);
+        rx.lineTo(512 + Math.cos(ka) * 388, 512 + Math.sin(ka) * 388); rx.stroke();
+      }
+      const rug = new THREE.Mesh(
+        new THREE.CircleGeometry(10.8, 64),
+        new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(rugCan), roughness: 0.96 })
+      );
       rug.rotation.x = -Math.PI / 2; rug.position.y = -2.185; rug.receiveShadow = true; this.scene.add(rug);
-      const overhead = new THREE.SpotLight(0xffdfb0, 1.85, 34, Math.PI / 2.5, 0.48, 1.1);
-      overhead.position.set(0, 10.5, 0.5); overhead.castShadow = true;
+
+      const floor = new THREE.Mesh(new THREE.CircleGeometry(28, 48), new THREE.MeshStandardMaterial({ color: 0x110b08, roughness: 0.92 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = -2.2; floor.receiveShadow = true; this.scene.add(floor);
+
+      // Dramatic overhead warm spotlight onto the table + flickering chandelier point light
+      const overhead = new THREE.SpotLight(0xffd494, 2.05, 32, Math.PI / 2.65, 0.55, 1.15);
+      overhead.position.set(0, 9.6, 0.3); overhead.castShadow = true;
       const smSize = isMobInit ? 512 : 1024;
       overhead.shadow.mapSize.width = smSize; overhead.shadow.mapSize.height = smSize; overhead.shadow.bias = -0.0005;
       this.scene.add(overhead);
 
-      const rimLight = new THREE.PointLight(0xd9683b, 0.55, 22); rimLight.position.set(-7, 4.5, -6); this.scene.add(rimLight);
-      const coolFill = new THREE.PointLight(0x4b7d9e, 0.42, 22); coolFill.position.set(7, 4.5, 5); this.scene.add(coolFill);
+      const chandLight = new THREE.PointLight(0xffb454, 0.95, 18, 1.3);
+      chandLight.position.set(0, 4.9, 0);
+      this.scene.add(chandLight);
+      this.flickerLights.push({ light: chandLight, base: 0.95, amp: 0.16, p1: 0.7, f1: 6.2, f2: 13.5 });
 
-      const floor = new THREE.Mesh(new THREE.CircleGeometry(28, 48), new THREE.MeshStandardMaterial({ color: 0x16110e, roughness: 0.92 }));
-      floor.rotation.x = -Math.PI / 2; floor.position.y = -2.2; floor.receiveShadow = true; this.scene.add(floor);
+      const rimLight = new THREE.PointLight(0xb84824, 0.34, 20); rimLight.position.set(-7, 4.0, -6); this.scene.add(rimLight);
+      const coolFill = new THREE.PointLight(0x3a627d, 0.26, 20); coolFill.position.set(7, 4.0, 5); this.scene.add(coolFill);
 
+      // Wrought-Iron & Brass Candle Chandelier (8 flickering candles hanging from ceiling rosette)
       this.lampGroup = new THREE.Group();
-      const lampShade = new THREE.Mesh(
-        new THREE.ConeGeometry(1.35, 0.65, 24, 1, true),
-        new THREE.MeshStandardMaterial({ color: 0x243b2e, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.4 })
-      );
-      lampShade.position.set(0, 12.2, 0); this.lampGroup.add(lampShade);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff0cc }));
-      bulb.position.set(0, 11.95, 0); this.lampGroup.add(bulb);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.0, 8), ironMat);
+      rod.position.y = 6.0; this.lampGroup.add(rod);
+      const mainRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.055, 8, 24), ironMat);
+      mainRing.rotation.x = Math.PI / 2; mainRing.position.y = 4.95; this.lampGroup.add(mainRing);
+      const brassTrimRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.028, 8, 24), brass);
+      brassTrimRing.rotation.x = Math.PI / 2; brassTrimRing.position.y = 5.02; this.lampGroup.add(brassTrimRing);
+      const innerHub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 0.36, 10), brass);
+      innerHub.position.y = 4.92; this.lampGroup.add(innerHub);
+      for (let c = 0; c < 8; c++) {
+        const ca = (c / 8) * Math.PI * 2;
+        const cx = Math.cos(ca) * 1.55, cz = Math.sin(ca) * 1.55;
+        // Spoke from hub to ring
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.035, 0.035), ironMat);
+        spoke.position.set(cx * 0.5, 4.95, cz * 0.5); spoke.rotation.y = -ca;
+        this.lampGroup.add(spoke);
+        // Brass candle cup + flickering candle
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.08, 8), brass);
+        cup.position.set(cx, 5.02, cz); this.lampGroup.add(cup);
+        addCandle(this.lampGroup, cx, 5.06, cz, 1.05);
+      }
       this.scene.add(this.lampGroup);
 
       this.buildTable();
@@ -2861,31 +3346,8 @@
     getSculptedTorsoGeo(isFem) {
       const key = isFem ? '_torsoGeoF' : '_torsoGeoM';
       if (this[key]) return this[key];
-      const pts = isFem ? [
-        new THREE.Vector2(0.01, -0.50),
-        new THREE.Vector2(0.32, -0.48),
-        new THREE.Vector2(0.30, -0.34),
-        new THREE.Vector2(0.25, -0.14),
-        new THREE.Vector2(0.30,  0.08),
-        new THREE.Vector2(0.34,  0.28),
-        new THREE.Vector2(0.31,  0.39),
-        new THREE.Vector2(0.16,  0.46),
-        new THREE.Vector2(0.11,  0.49)
-      ] : [
-        new THREE.Vector2(0.01, -0.50),
-        new THREE.Vector2(0.34, -0.48),
-        new THREE.Vector2(0.33, -0.32),
-        new THREE.Vector2(0.32, -0.12),
-        new THREE.Vector2(0.36,  0.10),
-        new THREE.Vector2(0.41,  0.30),
-        new THREE.Vector2(0.37,  0.41),
-        new THREE.Vector2(0.19,  0.47),
-        new THREE.Vector2(0.12,  0.50)
-      ];
-      const geo = new THREE.LatheGeometry(pts, 28);
-      // Flatten front-to-back so torso has realistic human chest/back depth rather than a barrel
-      geo.scale(1.0, 1.0, 0.66);
-      geo.computeVertexNormals();
+      // Crisp blocky Minecraft-noir torso silhouette
+      const geo = new THREE.BoxGeometry(isFem ? 0.64 : 0.74, 0.92, isFem ? 0.36 : 0.40);
       this[key] = geo;
       return geo;
     },
@@ -3094,13 +3556,13 @@
         const sleeveMat = (outfitStyle === 'overalls')
           ? new THREE.MeshStandardMaterial({ color: skinId === 'hillbilly' ? 0xa3261d : 0x622699, roughness: 0.82, bumpMap: fabricBump, bumpScale: 0.008 })
           : coatMat;
-        const deltoid = new THREE.Mesh(new THREE.SphereGeometry(isFem ? 0.105 : 0.122, 16, 12), sleeveMat);
-        deltoid.scale.set(0.95, 1.05, 0.95);
+        const aw = isFem ? 0.15 : 0.175;
+        const deltoid = new THREE.Mesh(new THREE.BoxGeometry(aw * 1.05, aw, aw * 1.05), sleeveMat);
         armPivot.add(deltoid);
 
-        // Upper arm descending to chair armrest elbow
+        // Blocky Minecraft-noir upper arm descending to chair armrest elbow
         const upperLen = 0.44;
-        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(isFem ? 0.082 : 0.094, isFem ? 0.068 : 0.078, upperLen, 16), sleeveMat);
+        const upperArm = new THREE.Mesh(new THREE.BoxGeometry(aw, upperLen, aw), sleeveMat);
         upperArm.position.set(0, -upperLen / 2, 0);
         upperArm.castShadow = true;
         armPivot.add(upperArm);
@@ -3108,7 +3570,7 @@
         // Prussian High Officer plain crimson armband on LEFT upper arm
         if (outfitStyle === 'prussian' && side === -1) {
           const bandMat = new THREE.MeshStandardMaterial({ color: 0xb51b16, roughness: 0.52 });
-          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.091, 0.125, 18), bandMat);
+          const band = new THREE.Mesh(new THREE.BoxGeometry(aw + 0.016, 0.125, aw + 0.016), bandMat);
           band.position.set(0, -0.17, 0);
           armPivot.add(band);
         }
@@ -3118,14 +3580,15 @@
         elbowPivot.position.set(0, -upperLen, 0);
         armPivot.add(elbowPivot);
 
-        const elbowBall = new THREE.Mesh(new THREE.SphereGeometry(isFem ? 0.066 : 0.076, 14, 10), sleeveMat);
+        const fw = isFem ? 0.13 : 0.15;
+        const elbowBall = new THREE.Mesh(new THREE.BoxGeometry(fw, fw, fw), sleeveMat);
         elbowPivot.add(elbowBall);
 
-        // Forearm extending along local -Y (rotated forward onto the armrest by elbowPivot.rotation.x)
+        // Blocky forearm extending along local -Y onto armrest
         const foreLen = 0.36;
         const bareForearm = (outfitStyle === 'overalls' || outfitStyle === 'gi');
         const forearmMat = bareForearm ? skinMat : sleeveMat;
-        const forearm = new THREE.Mesh(new THREE.CylinderGeometry(isFem ? 0.064 : 0.074, isFem ? 0.050 : 0.058, foreLen, 16), forearmMat);
+        const forearm = new THREE.Mesh(new THREE.BoxGeometry(fw, foreLen, fw), forearmMat);
         forearm.position.set(0, -foreLen / 2, 0);
         forearm.castShadow = true;
         elbowPivot.add(forearm);
@@ -3185,25 +3648,10 @@
         handGroup.position.set(0, -foreLen - 0.02, 0);
         elbowPivot.add(handGroup);
 
-        const palm = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), handMat);
-        palm.scale.set(0.82, 1.08, 0.52);
-        palm.position.set(0, -0.032, 0);
+        // Crisp blocky Minecraft-noir hand resting on armrest
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.11, 0.095), handMat);
+        palm.position.set(0, -0.045, 0);
         handGroup.add(palm);
-
-        // Relaxed curved fingers draping gently over armrest end
-        [-0.030, -0.010, 0.010, 0.029].forEach((fx, fi) => {
-          const fLen = fi === 1 || fi === 2 ? 0.068 : 0.056;
-          const finger = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.009, fLen, 8), handMat);
-          finger.position.set(fx, -0.082, 0.012);
-          finger.rotation.x = 0.42;
-          handGroup.add(finger);
-        });
-        // Thumb angled inward along armrest edge
-        const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.010, 0.055, 8), handMat);
-        thumb.position.set(-side * 0.044, -0.042, 0.015);
-        thumb.rotation.z = side * 0.55;
-        thumb.rotation.x = 0.25;
-        handGroup.add(thumb);
 
         // Natural resting pose: upper arm angles slightly outward onto armrest, elbow bends ~88° forward along armrest
         const restShoulderX = 0.16;
@@ -3223,137 +3671,101 @@
       const armRigL = buildArm(-1);
       const armRigR = buildArm(1);
 
-      // --- Neck & Sculpted Realistic Head Group ---
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.115, 0.20, 16), skinMat);
-      neck.position.set(0, 0.96, 0.03);
+      // --- Neck & Blocky Minecraft-Noir Head Group ---
+      const neck = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.20, 0.16), skinMat);
+      neck.position.set(0, 0.96, 0.02);
       upperBody.add(neck);
 
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.30, 0.06);
-      headGroup.scale.setScalar(1.38); // bigger heads so faces and hair read from the orbit view
+      headGroup.position.set(0, 1.30, 0.04);
+      headGroup.scale.setScalar(1.36);
       upperBody.add(headGroup);
 
-      // High-res 512x512 painted face texture with natural shading, eyelids, catchlights & shaped lips
-      const fCan = document.createElement('canvas'); fCan.width = 512; fCan.height = 512;
+      // Crisp 256x256 Minecraft-noir graphic front face canvas (bold flat shapes, zero uncanny valley)
+      const fCan = document.createElement('canvas'); fCan.width = 256; fCan.height = 256;
       const fx = fCan.getContext('2d');
-      fx.fillStyle = skinHex; fx.fillRect(0, 0, 512, 512);
-
-      // Soft forehead highlight & warm temple/jaw shading for real skin depth
-      const foreGrad = fx.createRadialGradient(256, 175, 10, 256, 190, 95);
-      foreGrad.addColorStop(0, 'rgba(255,244,232,0.16)'); foreGrad.addColorStop(1, 'rgba(255,244,232,0)');
-      fx.fillStyle = foreGrad; fx.fillRect(140, 90, 232, 180);
-
-      const jawGrad = fx.createLinearGradient(0, 300, 0, 445);
-      jawGrad.addColorStop(0, 'rgba(0,0,0,0)'); jawGrad.addColorStop(1, 'rgba(42,20,10,0.22)');
-      fx.fillStyle = jawGrad; fx.fillRect(0, 290, 512, 180);
-
-      // Subtle cheekbone warmth
-      const blushCol = isFem ? 'rgba(196,86,86,0.19)' : 'rgba(155,76,60,0.10)';
-      [212, 300].forEach(bx => {
-        const bg = fx.createRadialGradient(bx, 286, 4, bx, 286, 26);
-        bg.addColorStop(0, blushCol); bg.addColorStop(1, 'rgba(0,0,0,0)');
-        fx.fillStyle = bg; fx.beginPath(); fx.arc(bx, 286, 26, 0, Math.PI * 2); fx.fill();
-      });
+      fx.fillStyle = skinHex; fx.fillRect(0, 0, 256, 256);
+      // Subtle noir side shadow bar on left edge (gives instant graphic-novel depth like the icon!)
+      fx.fillStyle = 'rgba(0,0,0,0.12)'; fx.fillRect(0, 0, 32, 256);
 
       if (hat === 'batcowl') {
-        fx.fillStyle = '#15171e';
-        fx.fillRect(0, 0, 512, 300);
-        fx.fillRect(0, 300, 208, 212);
-        fx.fillRect(304, 300, 208, 212);
+        fx.fillStyle = '#14161d';
+        fx.fillRect(0, 0, 256, 158);
+        fx.fillRect(0, 158, 56, 98);
+        fx.fillRect(200, 158, 56, 98);
+        // Stark white angular Bat-eyes
         fx.fillStyle = '#f2f7ff';
-        fx.beginPath(); fx.moveTo(222, 236); fx.lineTo(246, 246); fx.lineTo(228, 256); fx.closePath(); fx.fill();
-        fx.beginPath(); fx.moveTo(290, 236); fx.lineTo(266, 246); fx.lineTo(284, 256); fx.closePath(); fx.fill();
+        fx.beginPath(); fx.moveTo(46, 108); fx.lineTo(106, 122); fx.lineTo(58, 134); fx.closePath(); fx.fill();
+        fx.beginPath(); fx.moveTo(210, 108); fx.lineTo(150, 122); fx.lineTo(198, 134); fx.closePath(); fx.fill();
       } else {
-        const eyeCol = skinId === 'griffin' ? '#c98818' : ['#2e2017', '#2b526b', '#3b5c34', '#4a3220'][rnd(4)];
-        [233, 279].forEach(ex => {
-          // Soft orbital socket shading
-          const sock = fx.createRadialGradient(ex, 244, 4, ex, 244, 18);
-          sock.addColorStop(0, 'rgba(55,28,16,0.22)'); sock.addColorStop(1, 'rgba(55,28,16,0)');
-          fx.fillStyle = sock; fx.beginPath(); fx.arc(ex, 244, 18, 0, Math.PI * 2); fx.fill();
-          // Upper eyelid crease
-          fx.strokeStyle = 'rgba(48,24,14,0.42)'; fx.lineWidth = 2.2;
-          fx.beginPath(); fx.arc(ex, 238, 12.5, Math.PI * 1.12, Math.PI * 1.88); fx.stroke();
-          // Sclera with soft top shadow
-          fx.fillStyle = '#f7f3ec';
-          fx.beginPath(); fx.ellipse(ex, 244, 11.2, 6.8, 0, 0, Math.PI * 2); fx.fill();
-          // Limbal ring + Iris + Pupil
-          fx.fillStyle = '#181311'; fx.beginPath(); fx.arc(ex, 244, 5.6, 0, Math.PI * 2); fx.fill();
-          fx.fillStyle = eyeCol; fx.beginPath(); fx.arc(ex, 244, 4.7, 0, Math.PI * 2); fx.fill();
-          fx.fillStyle = '#090707'; fx.beginPath(); fx.arc(ex, 244, 2.5, 0, Math.PI * 2); fx.fill();
-          // Twin specular catchlights
-          fx.fillStyle = '#ffffff'; fx.beginPath(); fx.arc(ex + 2.0, 241.8, 1.5, 0, Math.PI * 2); fx.fill();
-          fx.beginPath(); fx.arc(ex - 1.6, 245.5, 0.8, 0, Math.PI * 2); fx.fill();
-          // Upper lash line
-          fx.strokeStyle = '#1a120e'; fx.lineWidth = isFem ? 3.2 : 2.3;
-          fx.beginPath(); fx.ellipse(ex, 243, 11.6, 6.6, 0, Math.PI * 1.06, Math.PI * 1.94); fx.stroke();
-          // Subtle lower lid
-          fx.strokeStyle = 'rgba(70,38,24,0.30)'; fx.lineWidth = 1.4;
-          fx.beginPath(); fx.ellipse(ex, 245, 10.6, 6.2, 0, Math.PI * 0.14, Math.PI * 0.86); fx.stroke();
-        });
-
-        // Eyebrows matching hair color & expression
-        fx.strokeStyle = hairHex; fx.lineWidth = isFem ? 3.8 : 5.6; fx.lineCap = 'round';
-        fx.beginPath();
-        if (exprType === 'serious') {
-          fx.moveTo(219, 214); fx.lineTo(245, 224); fx.moveTo(293, 214); fx.lineTo(267, 224);
-        } else if (exprType === 'suspicious') {
-          fx.moveTo(219, 220); fx.lineTo(245, 217); fx.moveTo(267, 212); fx.lineTo(293, 203);
-        } else {
-          fx.moveTo(219, 218); fx.quadraticCurveTo(232, 210, 245, 216);
-          fx.moveTo(267, 216); fx.quadraticCurveTo(280, 210, 293, 218);
+        // Hairline fringe at top if buzz/short/parted
+        if (['buzz', 'short', 'parted', 'spiky'].includes(hairStyle) && !['yoshi_hood', 'griffin_hood'].includes(hat)) {
+          fx.fillStyle = hairHex;
+          fx.fillRect(0, 0, 256, hairStyle === 'buzz' ? 42 : 52);
+          if (hairStyle === 'parted') {
+            fx.fillStyle = skinHex; fx.fillRect(156, 32, 34, 24);
+          }
         }
-        fx.stroke();
-      }
-
-      // Soft philtrum & nostril shadows
-      fx.fillStyle = 'rgba(55,28,16,0.32)';
-      fx.beginPath(); fx.ellipse(250, 296, 3.2, 2.2, 0, 0, Math.PI * 2); fx.ellipse(262, 296, 3.2, 2.2, 0, 0, Math.PI * 2); fx.fill();
-
-      // Natural stubble shading
-      if (facialHair === 'stubble') {
-        fx.fillStyle = (skinId === 'henry_veeck') ? 'rgba(135,54,24,0.20)' : 'rgba(42,28,18,0.20)';
-        fx.beginPath(); fx.ellipse(256, 344, 38, 36, 0, 0, Math.PI); fx.fill();
-      }
-
-      // Realistic shaped upper & lower lips
-      const lipUpper = isFem ? '#a84048' : '#854b42';
-      const lipLower = isFem ? '#c45961' : '#9c5c52';
-      if (exprType === 'grin') {
-        fx.fillStyle = '#f5f0e6';
-        fx.beginPath(); fx.moveTo(236, 330); fx.quadraticCurveTo(256, 354, 276, 330); fx.closePath(); fx.fill();
-        fx.strokeStyle = lipUpper; fx.lineWidth = 4.2; fx.lineCap = 'round';
-        fx.beginPath(); fx.moveTo(234, 329); fx.quadraticCurveTo(256, 336, 278, 329); fx.stroke();
-        fx.strokeStyle = lipLower; fx.lineWidth = 4.8;
-        fx.beginPath(); fx.moveTo(237, 334); fx.quadraticCurveTo(256, 358, 275, 334); fx.stroke();
-      } else {
-        const yL = exprType === 'smirk' ? 338 : (exprType === 'serious' ? 340 : 336);
-        const yR = exprType === 'smirk' ? 326 : (exprType === 'serious' ? 340 : 336);
-        const yM = exprType === 'serious' ? 331 : 338;
-        // Upper lip
-        fx.fillStyle = lipUpper;
-        fx.beginPath(); fx.moveTo(238, yL); fx.quadraticCurveTo(250, yM - 6, 256, yM - 3); fx.quadraticCurveTo(262, yM - 6, 274, yR); fx.quadraticCurveTo(256, yM + 2, 238, yL); fx.fill();
-        // Lower lip
-        fx.fillStyle = lipLower;
-        fx.beginPath(); fx.moveTo(240, yL + 1); fx.quadraticCurveTo(256, yM + 10, 272, yR + 1); fx.quadraticCurveTo(256, yM + 2, 240, yL + 1); fx.fill();
-        // Lip crease
-        fx.strokeStyle = 'rgba(42,18,14,0.55)'; fx.lineWidth = 1.8;
-        fx.beginPath(); fx.moveTo(238, yL); fx.quadraticCurveTo(256, yM + 1, 274, yR); fx.stroke();
-      }
-
-      // Close-cropped buzzcut hairline texture painted gently onto upper forehead/temples if buzz
-      if (hairStyle === 'buzz' && !['batcowl', 'yoshi_hood', 'griffin_hood'].includes(hat)) {
+        // Bold blocky Minecraft-noir eyes
+        const eyeCol = skinId === 'griffin' ? '#c98818' : ['#1e1814', '#234a66', '#2e4f28', '#3d2817'][rnd(4)];
+        if (glasses === 'shades' || skinId === 'kanye') {
+          // Iconic noir black visor shades across the eyes!
+          fx.fillStyle = '#0d0d10'; fx.fillRect(26, 90, 204, 52);
+          fx.fillStyle = '#383d47'; fx.fillRect(42, 100, 62, 12); fx.fillRect(152, 100, 62, 12);
+        } else {
+          // Crisp rectangular sclera + colored iris + dark pupil
+          [54, 154].forEach((ex, idx) => {
+            fx.fillStyle = '#f2ece0'; fx.fillRect(ex, 104, 48, 28);
+            fx.fillStyle = eyeCol; fx.fillRect(ex + (idx === 0 ? 18 : 10), 104, 22, 28);
+            fx.fillStyle = '#0b0908'; fx.fillRect(ex + (idx === 0 ? 24 : 14), 110, 12, 16);
+            fx.fillStyle = '#ffffff'; fx.fillRect(ex + (idx === 0 ? 20 : 12), 107, 6, 6);
+          });
+        }
+        // Bold geometric eyebrows
         fx.fillStyle = hairHex;
-        fx.globalAlpha = 0.85;
-        fx.fillRect(0, 0, 512, 162);
-        // Clean hairline arc on forehead
-        fx.globalAlpha = 1.0;
-        fx.fillStyle = skinHex;
-        fx.beginPath(); fx.ellipse(256, 178, 56, 24, 0, Math.PI, 0); fx.fill();
+        if (exprType === 'serious') {
+          fx.save(); fx.translate(78, 86); fx.rotate(0.14); fx.fillRect(-30, -8, 60, 15); fx.restore();
+          fx.save(); fx.translate(178, 86); fx.rotate(-0.14); fx.fillRect(-30, -8, 60, 15); fx.restore();
+        } else if (exprType === 'suspicious') {
+          fx.fillRect(48, 82, 58, 14);
+          fx.save(); fx.translate(178, 76); fx.rotate(-0.16); fx.fillRect(-30, -8, 60, 14); fx.restore();
+        } else {
+          fx.fillRect(48, 80, 58, isFem ? 10 : 14);
+          fx.fillRect(150, 80, 58, isFem ? 10 : 14);
+        }
+      }
+
+      // Stubble block
+      if (facialHair === 'stubble') {
+        fx.fillStyle = (skinId === 'henry_veeck') ? 'rgba(145,58,22,0.28)' : 'rgba(28,20,16,0.24)';
+        fx.fillRect(24, 174, 208, 74);
+      }
+
+      // Clean graphic flat mouth bar (iconic noir look!)
+      if (exprType === 'grin') {
+        fx.fillStyle = '#f2ece0'; fx.fillRect(80, 186, 96, 22);
+        fx.strokeStyle = '#38221c'; fx.lineWidth = 5; fx.strokeRect(80, 186, 96, 22);
+      } else if (exprType === 'smirk') {
+        fx.fillStyle = isFem ? '#9e3b43' : '#6e5c50';
+        fx.fillRect(88, 194, 72, 12);
+        fx.fillRect(154, 186, 20, 12);
+      } else {
+        fx.fillStyle = isFem ? '#9e3b43' : '#7a6c5e';
+        fx.fillRect(84, 192, 88, 14);
       }
 
       const faceTex = new THREE.CanvasTexture(fCan);
-      const headMesh = new THREE.Mesh(this.getSculptedHeadGeo(), new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.56 }));
-      headMesh.rotation.y = -Math.PI / 2;
+      faceTex.magFilter = THREE.NearestFilter;
+      const frontMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.62 });
+      const hasTopHair = ['buzz', 'short', 'parted', 'spiky', 'bob', 'long', 'bun', 'goku'].includes(hairStyle) && !['batcowl', 'yoshi_hood', 'griffin_hood'].includes(hat);
+      const headTopMat = hat === 'batcowl' ? darkMat : (hasTopHair ? hairMat : skinMat);
+      const headBackMat = hat === 'batcowl' ? darkMat : (hasTopHair ? hairMat : skinMat);
+      const headSideMat = hat === 'batcowl' ? darkMat : skinMat;
+      // BoxGeometry material order: [+X right, -X left, +Y top, -Y bottom, +Z front, -Z back]
+      const headMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.48, 0.43),
+        [headSideMat, headSideMat, headTopMat, skinMat, frontMat, headBackMat]
+      );
       headMesh.castShadow = true;
       headGroup.add(headMesh);
 
@@ -4021,6 +4433,24 @@
         this.camera.lookAt(this.lookTarget);
       }
 
+      if (this.candleFlames && this.candleFlames.length) {
+        for (let ci = 0; ci < this.candleFlames.length; ci++) {
+          const cf = this.candleFlames[ci];
+          const w = 0.5 + 0.3 * Math.sin(t * cf.f1 + cf.p1) + 0.2 * Math.sin(t * cf.f2 + cf.p2);
+          const sY = 0.78 + w * 0.44;
+          const sX = 0.88 + (1 - w) * 0.22;
+          cf.flame.scale.set(sX, sY, sX);
+          cf.haloMat.opacity = 0.45 + w * 0.48;
+          const hs = cf.baseScale * (0.46 + w * 0.22);
+          cf.halo.scale.set(hs, hs, 1);
+        }
+      }
+      if (this.flickerLights && this.flickerLights.length) {
+        for (let li = 0; li < this.flickerLights.length; li++) {
+          const fl = this.flickerLights[li];
+          fl.light.intensity = fl.base + Math.sin(t * fl.f1 + fl.p1) * fl.amp * 0.6 + Math.sin(t * fl.f2 + fl.p1 * 1.7) * fl.amp * 0.4;
+        }
+      }
       if (this.trackerPawn.userData.targetX !== undefined) this.trackerPawn.position.x += (this.trackerPawn.userData.targetX - this.trackerPawn.position.x) * 0.14;
       if (this.secPlaque.userData.targetPos) this.secPlaque.position.lerp(this.secPlaque.userData.targetPos, 0.12);
       if (this.premPlaque.userData.targetPos) this.premPlaque.position.lerp(this.premPlaque.userData.targetPos, 0.12);
@@ -5771,7 +6201,7 @@
           : (openBots.length
               ? `Watching in ignorance (No VC). Take over any open bot seat below, reveal all roles, or wait for the next match.`
               : `Watching in ignorance (No VC). No open bot seats right now — you can reveal all roles or wait for the next match.`);
-        UI.showAction(`👁 Spectating Room ${NET.roomCode} · R${this.round}`, desc, btns, 'Voice chat is off while spectating.');
+        UI.showAction(`SPECTATING ROOM ${NET.roomCode} · R${this.round}`, desc, btns, 'Voice chat is off while spectating.');
         return;
       }
 
@@ -5784,7 +6214,7 @@
               `Let ${secP.name} nominate and move straight to the vote, or suggest a Premier first:`,
               [
                 { label: 'Continue to Vote →', cls: 'primary', onClick: () => this.submitMyAction('nom_persuade', null) },
-                { label: '🗣️ Suggest Premier', onClick: () => { this.uiNomSuggestOpen = true; this.renderClientActionDock(); } }
+                { label: 'SUGGEST PREMIER', onClick: () => { this.uiNomSuggestOpen = true; this.renderClientActionDock(); } }
               ], '', false, true
             );
           } else {
@@ -5793,9 +6223,9 @@
               const pf = (pubV && pubV.F && typeof pubV.F[p.idx] === 'number') ? pubV.F[p.idx] : 0.35;
               const tags = [];
               if (BRAIN.cns.has(p.idx)) tags.push('CNS');
-              if (BRAIN.inActiveFeud(p.idx)) tags.push('Feud ⚠');
+              if (BRAIN.inActiveFeud(p.idx)) tags.push('FEUD');
               else if (pf < 0.25) tags.push('Clean ★');
-              else if (pf > 0.55) tags.push('Sus ⚠');
+              else if (pf > 0.55) tags.push('SUS');
               return {
                 label: p.name + (tags.length ? ` [${tags.join(' · ')}]` : ''),
                 onClick: () => { this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', p.idx); }
@@ -5816,7 +6246,7 @@
           const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
           UI.showAction('Your Turn — Nominate a Premier', 'Click a glowing seat around the table or pick below.',
             elig.map(p => ({
-              label: p.name + (BRAIN.cns.has(p.idx) ? ' (CNS)' : '') + (BRAIN.inActiveFeud(p.idx) ? ' ⚠' : ''),
+              label: p.name + (BRAIN.cns.has(p.idx) ? ' (CNS)' : '') + (BRAIN.inActiveFeud(p.idx) ? ' [FEUD]' : ''),
               onClick: () => this.submitMyAction('nominate', p.idx)
             })),
             'Eligible seats are glowing gold around the table.'
@@ -5828,13 +6258,13 @@
         const alreadyVoted = votedSeats.includes(this.mySeatIdx);
         if (amHumanAlive && !alreadyVoted) {
           const stalinWarn = this.comm >= 3
-            ? (BRAIN.cns.has(this.prem) ? ` ✅ ${premP.name} is Confirmed Not Stalin (CNS).` : ` ⚠️ STALIN ZONE: Electing Stalin loses immediately!`)
+            ? (BRAIN.cns.has(this.prem) ? ` [CNS] ${premP.name} is Confirmed Not Stalin.` : ` [STALIN ZONE] Electing Stalin loses immediately!`)
             : '';
           if (this.uiVoteDiscussOpen && !this.persuadedThisVote) {
             const opts = ORIG_AI.getPersuasionOptions(this);
             this.cachedPersuasionOpts = opts;
             const listBtns = opts.map((arg, idx) => ({
-              label: `${arg.stance === 'ja' ? '👍 URGE ДА (YES)' : '👎 URGE НЕТ (NO)'} — ${arg.text}`,
+              label: `${arg.stance === 'ja' ? 'URGE ДА (YES)' : 'URGE НЕТ (NO)'} — ${arg.text}`,
               cls: 'persuade-btn ' + (arg.stance === 'ja' ? 'yes' : 'danger'),
               onClick: () => this.submitMyAction('persuade', { stance: arg.stance, text: arg.text, argIdx: idx })
             }));
@@ -5842,11 +6272,11 @@
             UI.showAction('Address the Comrades', 'Choose a board-grounded argument (bots judge both logic and trust):', listBtns, '', false, true, true);
           } else {
             const btns = [
-              { label: '👍 ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
-              { label: '👎 НЕТ (NO)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
+              { label: 'ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
+              { label: 'НЕТ (NO)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
             ];
             if (!this.persuadedThisVote) {
-              btns.push({ label: '🗣️ Address Comrades', onClick: () => { this.uiVoteDiscussOpen = true; this.renderClientActionDock(votedSeats); } });
+              btns.push({ label: 'ADDRESS COMRADES', onClick: () => { this.uiVoteDiscussOpen = true; this.renderClientActionDock(votedSeats); } });
             }
             const spokeNote = this.persuadedThisVote && this.persuadeSpeechText
               ? ` You spoke: "${this.persuadeSpeechText.slice(0, 90)}${this.persuadeSpeechText.length > 90 ? '…' : ''}"`
@@ -5933,7 +6363,7 @@
           const titleMap = { investigate: 'Investigate Loyalty', special: 'Special Election', execution: 'Execution' };
           if (amHumanAlive && this.mySeatIdx === this.sec) {
             UI.showAction(`Executive Power: ${titleMap[this.activePower]}`, `Click a glowing seat or pick below:`,
-              targets.map(t => ({ label: t.name + (BRAIN.inActiveFeud(t.idx) ? ' ⚠' : ''), cls: this.activePower === 'execution' ? 'danger' : '', onClick: () => this.submitMyAction('power_target', t.idx) }))
+              targets.map(t => ({ label: t.name + (BRAIN.inActiveFeud(t.idx) ? ' [FEUD]' : ''), cls: this.activePower === 'execution' ? 'danger' : '', onClick: () => this.submitMyAction('power_target', t.idx) }))
             );
           } else {
             UI.showAction(`Executive Power: ${titleMap[this.activePower]}`, `Secretary ${secP.name} is selecting a target…`, []);
@@ -5948,7 +6378,7 @@
               `Let ${secP.name} execute their own target, or urge a target first:`,
               [
                 { label: 'Continue to Execution →', cls: 'primary', onClick: () => this.submitMyAction('exec_persuade', null) },
-                { label: '🗣️ Suggest Target', cls: 'danger', onClick: () => { this.uiExecSuggestOpen = true; this.renderClientActionDock(); } }
+                { label: 'SUGGEST TARGET', cls: 'danger', onClick: () => { this.uiExecSuggestOpen = true; this.renderClientActionDock(); } }
               ], '', false, true
             );
           } else {
@@ -5956,8 +6386,8 @@
             const btns = targets.map(t => {
               const pf = (pubV && pubV.F && typeof pubV.F[t.idx] === 'number') ? pubV.F[t.idx] : 0.35;
               const tags = [];
-              if (BRAIN.inActiveFeud(t.idx)) tags.push('Feud ⚠');
-              else if (pf > 0.52) tags.push('Sus ⚠');
+              if (BRAIN.inActiveFeud(t.idx)) tags.push('FEUD');
+              else if (pf > 0.52) tags.push('SUS');
               else if (pf < 0.24) tags.push('Clean');
               if (BRAIN.cns.has(t.idx)) tags.push('CNS');
               return {
@@ -6851,7 +7281,7 @@
       if (pDesk && pMob) { pMob.textContent = pDesk.textContent; pMob.classList.toggle('active', pDesk.classList.contains('active')); }
       const micDesk = document.getElementById('mic-label');
       const micMob = document.getElementById('mob-btn-mic');
-      if (micDesk && micMob) { micMob.textContent = '🎙 ' + micDesk.textContent; }
+      if (micDesk && micMob) { micMob.textContent = micDesk.textContent; }
 
       this.renderSeatTags();
       this.renderDrawer();
@@ -6893,7 +7323,10 @@
     showAction(title, desc, buttons, tip = '', allowHtmlDesc = false, isYourTurn = null, persuadeListMode = false) {
       const myTurn = isYourTurn !== null ? isYourTurn : (Array.isArray(buttons) && buttons.length > 0);
       const dock = document.getElementById('action-dock');
-      if (dock) dock.classList.toggle('your-turn', myTurn);
+      if (dock) {
+        dock.classList.toggle('your-turn', myTurn);
+        dock.classList.toggle('idle', !myTurn && (!buttons || buttons.length === 0));
+      }
       document.getElementById('action-heading').textContent = title;
       const stepLabels = {
         nomination: 'STEP 1 · NOMINATE', voting: 'STEP 2 · VOTE', vote_reveal: 'VOTE RESULT',
@@ -7468,7 +7901,7 @@
     if (willOpen) {
       const micDesk = document.getElementById('mic-label');
       const micMob = document.getElementById('mob-btn-mic');
-      if (micDesk && micMob) micMob.textContent = '🎙 ' + micDesk.textContent;
+      if (micDesk && micMob) micMob.textContent = micDesk.textContent;
       const pDesk = document.getElementById('btn-pause');
       const pMob = document.getElementById('mob-btn-pause');
       if (pDesk && pMob) { pMob.textContent = pDesk.textContent; pMob.classList.toggle('active', pDesk.classList.contains('active')); }
@@ -7482,7 +7915,7 @@
     setTimeout(() => {
       const micDesk = document.getElementById('mic-label');
       const micMob = document.getElementById('mob-btn-mic');
-      if (micDesk && micMob) micMob.textContent = '🎙 ' + micDesk.textContent;
+      if (micDesk && micMob) micMob.textContent = micDesk.textContent;
     }, 120);
   });
   document.getElementById('mob-btn-vc-reconn').addEventListener('click', () => { NET.rebuildVoiceMesh(); closeMobMenu(); });
