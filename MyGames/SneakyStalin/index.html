@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.3</title>
+<title>SNEAKY STALIN 3D — v4.4</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -134,6 +134,7 @@
   .pill.sus { background: rgba(201,59,43,0.35); color: #ff9c8e; }
   .pill.trust { background: rgba(89,179,120,0.3); color: #9df2ba; }
   .pill.ally { background: rgba(201,59,43,0.45); color: #ffd4cc; border: 1px solid #ff6b4a; }
+  .pill.ally-guess { background: rgba(212,135,52,0.34); color: #ffe0a8; border: 1px dashed #f0a442; }
   .pill.feud { background: rgba(255,120,80,0.28); color: #ffb399; border: 1px solid rgba(255,120,80,0.55); }
   .pill.invW { background: rgba(79,163,199,0.25); color: #9ce0ff; }
   .pill.invC { background: rgba(201,59,43,0.3); color: #ff9c8e; }
@@ -1129,7 +1130,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.3 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.4 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1260,7 +1261,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.3</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.4</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1376,7 +1377,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.3</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.4</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1520,7 +1521,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.3</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.4</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1875,14 +1876,16 @@
     let c = claim;
     if (!['3C', '2C1W', '1C2W', '3W'].includes(c)) c = enacted === 'W' ? '2C1W' : '3C';
     if (enacted === 'W' && c === '3C') return '2C1W';
-    if (enacted === 'C' && c === '3W') return '1C2W';
+    // Never allow self-incriminating claims on Red (e.g. claiming 2+ Blues when Red was enacted)
+    if (enacted === 'C' && (c === '3W' || c === '1C2W')) return '2C1W';
     return c;
   }
   function sanitizePremClaim(claim, enacted) {
     let c = claim;
     if (!['2C', '1W1C', '2W'].includes(c)) c = enacted === 'W' ? '1W1C' : '2C';
     if (enacted === 'W' && c === '2C') return '1W1C';
-    if (enacted === 'C' && c === '2W') return '1W1C';
+    // Never allow self-incriminating confession of discarding a Blue when Red was enacted
+    if (enacted === 'C') return '2C';
     return c;
   }
 
@@ -8424,7 +8427,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.3 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.4 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8649,7 +8652,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.3 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.4 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8698,7 +8701,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.3 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.4 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8745,7 +8748,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.3: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.4: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8774,7 +8777,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.3 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.4 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -9135,7 +9138,7 @@
     nomPersuadeTarget: null, nomPersuadeSpeaker: -1,
     execPersuadeTarget: null, execPersuadeSpeaker: -1, activePower: null,
     pendingPeek: null, pendingInvTarget: null, pendingInvTrueParty: null,
-    speakingSeat: -1, speeches: {}, marks: {}, logs: [],
+    speakingSeat: -1, speeches: {}, marks: {}, allyGuesses: {}, logs: [],
     winner: null, winReason: '', timers: [],
     turnSeconds: 0, turnRemaining: 0, turnSeats: [], turnInterval: null, clientTimerInterval: null, onTimeoutCallback: null,
     highlightedDossier: -1,
@@ -9370,7 +9373,7 @@
       this.deck = this.buildDeck(); this.discard = [];
       this.deckCount = this.deck.length; this.discardCount = 0;
       this.lastSec = null; this.lastPrem = null; this.specialReturnSec = null; this.prem = null;
-      this.winner = null; this.marks = {}; this.logs = []; this.speeches = {}; this.speakingSeat = -1;
+      this.winner = null; this.marks = {}; this.allyGuesses = {}; this.logs = []; this.speeches = {}; this.speakingSeat = -1;
       this.pendingHumanVotes = {}; this.pendingPeek = null; this.pendingInvTarget = null; this.pendingInvTrueParty = null;
 
       const rc = ROLE_COUNTS[count];
@@ -9711,7 +9714,7 @@
       this.clearTimers();
       this.winner = null;
       this.players = [];
-      this.marks = {};
+      this.marks = {}; this.allyGuesses = {};
       this.highlightedDossier = null; this.focusedDossier = null;
       this.votedSeats = [];
       this.phase = 'lobby';
@@ -9993,8 +9996,8 @@
           const passW = this.passed.filter(c => c === 'W').length;
           const truePass = passW === 2 ? '2W' : passW === 1 ? '1W1C' : '2C';
           const allPairs = this.enacted === 'W'
-            ? [['3W', '2W'], ['1C2W', '2W'], ['1C2W', '1W1C'], ['2C1W', '1W1C']]
-            : [['3C', '2C'], ['2C1W', '1W1C'], ['2C1W', '2C'], ['1C2W', '1W1C']];
+            ? [['3W', '2W'], ['1C2W', '2W'], ['2C1W', '1W1C']]
+            : [['3C', '2C'], ['2C1W', '1W1C']];
           this.activeNumHotkeys = allPairs.map(([cl, ps]) => () => this.submitMyAction('sec_claim', { draw: cl, passed: ps }));
           UI.showAction(
             'ANNOUNCE YOUR DRAW',
@@ -10017,7 +10020,7 @@
         if (amHumanAlive && this.mySeatIdx === this.prem && this.passed.length && !(this.mode === 'single' && me.role === 'W')) {
           const trueW = this.passed.filter(c => c === 'W').length;
           const trueLabel = trueW === 2 ? '2W' : trueW === 1 ? '1W1C' : '2C';
-          const opts = this.enacted === 'W' ? ['1W1C', '2W'] : ['2C', '1W1C'];
+          const opts = this.enacted === 'W' ? ['1W1C', '2W'] : ['2C'];
           this.activeNumHotkeys = opts.map(cl => () => this.submitMyAction('prem_claim', cl));
           UI.showAction(
             'Your Turn — Announce What You Received',
@@ -11024,19 +11027,8 @@
         sPassed = pw === 2 ? '2W' : pw === 1 ? '1W1C' : '2C';
       }
       sClaim = sanitizeSecClaim(sClaim, this.enacted);
-      if (!sPassed) {
-        // For bots who actually discarded a Blue on a mixed draw, reflect truthful pass if not bluffing
-        const tw = this.drawn.filter(c => c === 'W').length;
-        const trueDraw = tw === 3 ? '3W' : `${3 - tw}C${tw ? tw + 'W' : ''}`;
-        if (sClaim === trueDraw && this.passed.length) {
-          const pw = this.passed.filter(c => c === 'W').length;
-          sPassed = pw === 2 ? '2W' : pw === 1 ? '1W1C' : '2C';
-        } else {
-          sPassed = defaultSecPassed(sClaim, this.enacted);
-        }
-      }
-      if (sClaim === '3W') sPassed = '2W';
-      if (sClaim === '3C') sPassed = '2C';
+      // Always use the non-incriminating pass matching sClaim so neither bots nor humans ever confess discarding a Blue
+      sPassed = defaultSecPassed(sClaim, this.enacted);
       this.secClaim = sClaim;
       this.secPassed = sPassed;
       const claimedW = sClaim === '3W' ? 3 : sClaim === '1C2W' ? 2 : sClaim === '2C1W' ? 1 : 0;
@@ -11308,7 +11300,7 @@
         ]});
         const invOutrageLines = [
           `WHAT!?! LIAR!`,
-          `ARE YOU KIDDING ME?! I'M WHITE!`,
+          `ARE YOU KIDDING ME?! I'M A WHITE!`,
           `WHAT?! THAT'S A COMPLETE LIE!`,
           `EXCUSE ME?! YOU'RE FRAMING ME!`,
           `WAIT A SECOND — CHECK THAT FILE AGAIN!`,
@@ -12115,16 +12107,21 @@
           const lockedSeats = G.isAuthoritative() ? Object.keys(G.pendingHumanVotes || {}).map(Number) : (G.votedSeats || []);
           if (!p.isHuman || lockedSeats.includes(i)) pills += `<span class="pill vote-lock">✓ VOTED</span>`;
         }
-        if (G.marks[i] === 'sus') pills += `<span class="pill sus">SUS</span>`;
-        if (G.marks[i] === 'trust') pills += `<span class="pill trust">TRUST</span>`;
-
         const voteStamp = showVote && p.alive
           ? `<div class="seat-vote-stamp ${voteVal ? 'ja' : 'nein'}">${voteVal ? '✓ ДА' : '✕ НЕТ'}</div>`
           : '';
         const sp = G.speeches[i];
         const bubble = sp && sp.until > now ? `<div class="speech-bubble ${sp.kind || 'official'}">${sp.text}</div>` : '';
+        const myRole = (me && G.mode !== 'watch' && !NET.isSpectator) ? me.role : null;
         const allyInline = allyIdxSet.has(i) ? ` <span class="pill ally" style="margin-left:4px;vertical-align:middle;">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>` : '';
-        el.innerHTML = `${bubble}<div class="seat-name">${p.name}${allyInline}</div>${pills ? `<div class="seat-meta">${pills}</div>` : ''}${voteStamp}`;
+        let markInline = '';
+        if (myRole === 'W') {
+          if (G.marks[i] === 'sus') markInline = ` <span class="pill sus" style="margin-left:4px;vertical-align:middle;">SUS</span>`;
+          else if (G.marks[i] === 'trust') markInline = ` <span class="pill trust" style="margin-left:4px;vertical-align:middle;">TRUST</span>`;
+        } else if (myRole === 'S' && !allyIdxSet.has(i) && G.allyGuesses && G.allyGuesses[i]) {
+          markInline = ` <span class="pill ally-guess" style="margin-left:4px;vertical-align:middle;">ALLY?</span>`;
+        }
+        el.innerHTML = `${bubble}<div class="seat-name">${p.name}${allyInline}${markInline}</div>${pills ? `<div class="seat-meta">${pills}</div>` : ''}${voteStamp}`;
       });
     },
 
@@ -12141,6 +12138,11 @@
 
     setMark(idx, kind) {
       G.marks[idx] = G.marks[idx] === kind ? null : kind;
+      this.renderSeatTags(); this.renderDrawer();
+    },
+    toggleAllyGuess(idx) {
+      G.allyGuesses = G.allyGuesses || {};
+      G.allyGuesses[idx] = !G.allyGuesses[idx];
       this.renderSeatTags(); this.renderDrawer();
     },
 
@@ -12240,9 +12242,21 @@
         const wPassed = (d.govs || []).filter(g => g.enacted === 'W').length;
         const cPassed = (d.govs || []).filter(g => g.enacted === 'C').length;
         const feudDetails = getPlayerFeudDetails(i);
+        const meD = G.players[G.mySeatIdx];
+        const isStalinView = !!(meD && meD.role === 'S' && G.mode !== 'watch' && !NET.isSpectator);
+        const isKnownAllyForStalin = isStalinView && (
+          NET.active && !NET.isHost
+            ? (G.myAllies || []).some(a => a.idx === i)
+            : (G.players.length <= 6 && p.party === 'C')
+        );
+        const canAllyGuess = isStalinView && i !== G.mySeatIdx && !isKnownAllyForStalin;
+        if (canAllyGuess && G.allyGuesses && G.allyGuesses[i]) {
+          badges.push('<span class="pill ally-guess">ALLY?</span>');
+        }
         const actionsHtml = i !== G.mySeatIdx ? `<div class="dossier-actions">
           <button class="${G.marks[i] === 'sus' ? 'danger' : ''}" data-mark="${i}:sus">SUS</button>
           <button class="${G.marks[i] === 'trust' ? 'yes' : ''}" data-mark="${i}:trust">TRUST</button>
+          ${canAllyGuess ? `<button class="${G.allyGuesses && G.allyGuesses[i] ? 'primary' : ''}" data-ally-guess="${i}" title="Private note: mark who you think might be your Communist ally">ALLY?</button>` : ''}
           ${NET.active && NET.isHost && p.isHuman && p.peerId && p.peerId !== NET.myId ? `<button class="btn-kick" data-kick-peer="${p.peerId}" title="Kick & ban from this room">Kick</button>` : ''}
         </div>` : '';
 
@@ -12330,6 +12344,12 @@
         btn.addEventListener('click', () => {
           const [idxStr, kind] = btn.getAttribute('data-mark').split(':');
           this.setMark(parseInt(idxStr, 10), kind);
+        });
+      });
+      dosEl.querySelectorAll('button[data-ally-guess]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AUDIO.playFoley('click');
+          this.toggleAllyGuess(parseInt(btn.getAttribute('data-ally-guess'), 10));
         });
       });
       dosEl.querySelectorAll('button[data-kick-peer]').forEach(btn => {
@@ -12676,7 +12696,7 @@
 
   const returnToTitle = async () => {
     G.clearTimers();
-    G.winner = null; G.players = []; G.marks = {}; G.highlightedDossier = null; G.votedSeats = [];
+    G.winner = null; G.players = []; G.marks = {}; G.allyGuesses = {}; G.highlightedDossier = null; G.votedSeats = [];
     AUDIO.deadMuted = false;
     await NET.disconnect();
     AUDIO.syncDeadMute();
