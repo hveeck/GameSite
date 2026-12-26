@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.8</title>
+<title>SNEAKY STALIN 3D — v3.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1068,7 +1068,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.8 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.9 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1197,7 +1197,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.8</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.9</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1313,7 +1313,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v3.8</div>
+      <div class="title-stamp">MOSCOW · 1953 · v3.9</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1449,7 +1449,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.8</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.9</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -7637,7 +7637,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v3.8 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v3.9 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -7862,7 +7862,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v3.8 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v3.9 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7911,7 +7911,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v3.8 Hard logic: a White Secretary never falsely declares another White Communist
+        // v3.9 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7958,7 +7958,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v3.8: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v3.9: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -7987,7 +7987,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v3.8 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v3.9 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -8343,7 +8343,7 @@
     whiteClaimedSeen: 0, whiteClaimedCycle: 0, pendingHumanVotes: {},
     presence: 'normie', botDifficulty: 'advanced', lastConflict: false, showSoloStats: false,
     persuasionBias: 0, persuadeSpeaker: -1, persuadedThisVote: false, persuadeSpeechText: '',
-    uiNomSuggestOpen: false, uiVoteDiscussOpen: false, uiExecSuggestOpen: false, nomAutoTimer: null,
+    uiNomSuggestOpen: false, uiVoteDiscussOpen: false, uiExecSuggestOpen: false, nomAutoTimer: null, recentSpeakers: [],
     cachedPersuasionOpts: [],
     nomPersuadeTarget: null, nomPersuadeSpeaker: -1,
     execPersuadeTarget: null, execPersuadeSpeaker: -1, activePower: null,
@@ -9150,7 +9150,7 @@
           UI.showAction('Veto Requested', `Waiting for Secretary ${secP.name} to accept or reject veto…`, []);
         }
       } else if (this.phase === 'claims_sec') {
-        if (amHumanAlive && this.mySeatIdx === this.sec && this.drawn.length) {
+        if (amHumanAlive && this.mySeatIdx === this.sec && this.drawn.length && !(this.mode === 'single' && me.role === 'W')) {
           const trueW = this.drawn.filter(c => c === 'W').length;
           const trueDraw = trueW === 3 ? '3W' : `${3 - trueW}C${trueW ? trueW + 'W' : ''}`;
           const passW = this.passed.filter(c => c === 'W').length;
@@ -9176,7 +9176,7 @@
           UI.showAction('POLICY DEBRIEF', `Waiting on ${secP.name}…`, [], '', false, false);
         }
       } else if (this.phase === 'claims_prem') {
-        if (amHumanAlive && this.mySeatIdx === this.prem && this.passed.length) {
+        if (amHumanAlive && this.mySeatIdx === this.prem && this.passed.length && !(this.mode === 'single' && me.role === 'W')) {
           const trueW = this.passed.filter(c => c === 'W').length;
           const trueLabel = trueW === 2 ? '2W' : trueW === 1 ? '1W1C' : '2C';
           const opts = this.enacted === 'W' ? ['1W1C', '2W'] : ['2C', '1W1C'];
@@ -9353,12 +9353,207 @@
       // Suppress bot chat bubbles in Multiplayer so human VC/table stays uncluttered
       if (NET.active && this.players[idx] && !this.players[idx].isHuman) return;
       this.speakingSeat = idx;
-      const dur = this.fast ? 1100 : 3400;
+      const chars = (text || '').length;
+      const dur = this.fast ? 1200 : Math.max(3600, Math.min(7200, 2650 + chars * 75));
       this.speeches[idx] = { text, until: performance.now() + dur };
       AUDIO.playFoley('bubbleTick');
       AUDIO.playSeatVoice(idx, idx + 1);
       UI.renderSeatTags();
-      setTimeout(() => { if (this.speakingSeat === idx) this.speakingSeat = -1; UI.renderSeatTags(); }, dur + 80);
+      setTimeout(() => { if (this.speakingSeat === idx) this.speakingSeat = -1; UI.renderSeatTags(); }, dur + 90);
+    },
+
+    pickSpeakers(candidates, count = 1) {
+      if (!candidates || !candidates.length) return [];
+      const recent = this.recentSpeakers || [];
+      const fresh = shuffle(candidates.filter(p => !recent.includes(p.idx)));
+      const stale = shuffle(candidates.filter(p => recent.includes(p.idx)));
+      const chosen = [...fresh, ...stale].slice(0, count);
+      chosen.forEach(p => {
+        recent.push(p.idx);
+        if (recent.length > 4) recent.shift();
+      });
+      this.recentSpeakers = recent;
+      return chosen;
+    },
+
+    sayEventReaction(kind, ctx = {}, delayMs = 650) {
+      if (NET.active) return; // Keep Multiplayer VC uncluttered
+      const exclude = new Set(ctx.exclude || []);
+      const cands = this.players.filter(p => p.alive && !p.isHuman && !exclude.has(p.idx));
+      if (!cands.length) return;
+      const speaker = this.pickSpeakers(cands, 1)[0];
+      if (!speaker) return;
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const secName = ctx.secName || (this.players[this.sec] ? this.players[this.sec].name : 'them');
+      const premName = ctx.premName || (this.players[this.prem] ? this.players[this.prem].name : 'them');
+      const tgtName = ctx.tgtName || 'them';
+      let line = '';
+      if (kind === 'policy_W') {
+        line = pick([
+          `BLUE! FINALLY SOME GOOD NEWS.`,
+          `NOW THAT'S WHAT I LIKE TO SEE.`,
+          `A WHITE POLICY! POUR THE TEA!`,
+          `FAITH IN THIS TABLE: SLIGHTLY RESTORED.`,
+          `BLUE ON THE BOARD. DON'T GET TOO COMFORTABLE.`,
+          `LOOK AT THAT — SOMEONE ACTUALLY PLAYED BLUE.`,
+          `ONE STEP CLOSER TO SURVIVING MOSCOW.`,
+          `NICE! COULD STILL BE A COMM PLAYING NICE, THOUGH.`,
+          `CLEAN WORK, ${secName} & ${premName}.`,
+          `MY BLOOD PRESSURE JUST DROPPED TEN POINTS.`,
+          `WAIT, WE'RE ALLOWED TO PASS BLUES?`,
+          `CHEERS TO THAT! STILL WATCHING YOU TWO.`,
+          `A MIRACLE IN THE KREMLIN!`,
+          `THAT'S HOW YOU RUN A GOVERNMENT.`,
+          `BLUE! MY WINTER COAT FEELS WARMER ALREADY.`,
+          `DON'T CELEBRATE YET — STALIN'S STILL SMILING.`
+        ]);
+      } else if (kind === 'policy_C_sz') {
+        line = pick([
+          `STALIN ZONE! EVERYBODY PANIC!`,
+          `THREE REDS… ONE BAD VOTE AND WE'RE FINISHED.`,
+          `WELCOME TO THE STALIN ZONE. NO MORE GUESSING.`,
+          `STOP EVERYTHING — WE'RE IN STALIN ZONE NOW.`,
+          `MY PALMS ARE OFFICIALLY SWEATING.`,
+          `THREE REDS ON THE BOARD. TRUST NOBODY.`,
+          `IF WE ELECT STALIN NOW, I'M BLAMING ALL OF YOU.`,
+          `WELL, THAT JUST GOT REAL.`,
+          `STALIN ZONE. STICK TO CNS OR PACK YOUR BAGS.`,
+          `THE LIGHTS JUST GOT DIMMER AND SO DID OUR ODDS.`
+        ]);
+      } else if (kind === 'policy_C') {
+        line = pick([
+          `ANOTHER RED?! WHO'S LYING HERE?`,
+          `RED AGAIN. SHOCKING. TRULY SHOCKING.`,
+          `OH GREAT, MORE RED FOR THE COLLECTION.`,
+          `SOMEBODY AT THAT END OF THE TABLE IS SMIRKING.`,
+          `BAD DECK OR BAD COMRADES? PLACE YOUR BETS.`,
+          `EVERY RED FEELS LIKE A PERSONAL ATTACK.`,
+          `WELL, THAT'S NOT IDEAL.`,
+          `I'M STARTING TO THINK NOT EVERYONE HERE IS WHITE.`,
+          `SURE, BLAME THE DECK. CLASSIC EXCUSE.`,
+          `MY BORSHCHT JUST TURNED COLD.`,
+          `ANOTHER RED. TIME TO START POINTING FINGERS.`,
+          `WE ARE SPEEDRUNNING A DISASTER.`,
+          `WHO SHUFFLED THIS DECK? STALIN?!`,
+          `EXPLANATIONS. NOW.`,
+          `THAT CARD HIT THE TABLE LIKE A BRICK.`,
+          `NOT GREAT, COMRADES. NOT GREAT AT ALL.`
+        ]);
+      } else if (kind === 'chaos') {
+        line = pick([
+          `CHAOS! THE DECK RUNS MOSCOW NOW.`,
+          `WE REALLY LET A RANDOM CARD GOVERN US.`,
+          `THREE FAILED VOTES. PEAK POLITICS.`,
+          `THE TOP CARD HAS SPOKEN!`,
+          `CHAOS FLIP — EVERYONE BLAME EVERYONE.`,
+          `DEMOCRACY IN ACTION, FOLKS.`,
+          `AT LEAST THE DECK DOESN'T LIE TO MY FACE.`,
+          `THAT'S WHAT HAPPENS WHEN NOBODY AGREES.`,
+          `CHAOS POLICY! WHAT COULD POSSIBLY GO WRONG?`,
+          `HONESTLY, I TRUST THE DECK MORE THAN HALF OF YOU.`
+        ]);
+      } else if (kind === 'feud') {
+        line = pick([
+          `OH BOY — HERE WE GO!`,
+          `SOMEBODY'S PANTS ARE ON FIRE.`,
+          `CARD FEUD! GRAB THE POPCORN.`,
+          `ONE OF YOU TWO IS LYING THROUGH YOUR TEETH.`,
+          `WELL, WE FOUND AT LEAST ONE COMMUNIST.`,
+          `DRAMA! FINALLY SOME REAL INFORMATION.`,
+          `BOTH OF YOU ARE IN THE PENALTY BOX NOW.`,
+          `I KNEW THAT TICKET SMELLED FUNNY.`,
+          `HE SAID, SHE SAID — MOSCOW EDITION.`,
+          `NOTED. NEITHER OF YOU IS GETTING MY VOTE.`,
+          `OH, THIS IS GETTING SPICY.`,
+          `SOMEBODY'S STORY HAS HOLES IN IT.`,
+          `ONE LIE, TWO SUSPECTS. CLASSIC.`,
+          `WELL THAT'S GOING STRAIGHT INTO THE DOSSIERS.`
+        ]);
+      } else if (kind === 'exec_after') {
+        line = pick([
+          `WELL… THAT ESCALATED QUICKLY.`,
+          `COLD BLOODED.`,
+          `HOPE YOU HAD SOLID INTEL FOR THAT SHOT.`,
+          `NOBODY MOVE. NOBODY BREATHE.`,
+          `AND THEN THERE WERE FEWER…`,
+          `GAME'S STILL ON — SO THAT WASN'T STALIN.`,
+          `WELL, THEY WEREN'T STALIN. BACK TO WORK.`,
+          `I'M SITTING VERY STILL FROM NOW ON.`,
+          `TOUGH CROWD TONIGHT.`,
+          `THAT'S ONE WAY TO SETTLE AN ARGUMENT.`,
+          `REMINDER TO SELF: DON'T ANNOY ${secName}.`,
+          `WHOA. CHECK MY PULSE, I'M SHAKING.`
+        ]);
+      } else if (kind === 'veto_yes') {
+        line = pick([
+          `MUTUAL VETO! SMART MOVE.`,
+          `TRASHED BOTH CARDS. RESPECT.`,
+          `NOW THAT LOOKS LIKE TWO WHITES WORKING TOGETHER.`,
+          `VETO APPROVED — OR IS IT A CLEVER ACT?`,
+          `SAVED US FROM A RED… PROBABLY.`,
+          `CLEAN VETO. WATCH THAT TRACKER THOUGH.`,
+          `BOTH AGREED TO VETO. INTERESTING.`,
+          `NO RED TODAY! NICE SAVE.`
+        ]);
+      } else if (kind === 'veto_no') {
+        line = pick([
+          `VETO DENIED?! THAT'S SUS AS HECK.`,
+          `REFUSING A VETO? BOLD MOVE, ${secName}.`,
+          `WAIT — WHY DID ${secName} REJECT THAT VETO?!`,
+          `OH, ${secName} DEFINITELY WANTED THAT CARD PLAYED.`,
+          `REJECTED VETO! SOUND THE ALARMS!`,
+          `NOTHING SUSPICIOUS ABOUT FORCING A POLICY…`
+        ]);
+      } else if (kind === 'vote_fail') {
+        line = pick([
+          `BACK TO THE DRAWING BOARD.`,
+          `NOBODY TRUSTS ANYBODY AT THIS TABLE.`,
+          `SHOT DOWN! NEXT SECRETARY UP.`,
+          `TRACKER'S CREEPING UP, FOLKS.`,
+          `WELL, THAT TICKET DIDN'T FLY.`,
+          `TOUGH ROOM TONIGHT.`,
+          `GOOD — DIDN'T LIKE THE LOOK OF THAT PAIR.`,
+          `ANOTHER FAILED VOTE. CHAOS IS WATCHING.`,
+          `WE'RE GOING IN CIRCLES, COMRADES.`,
+          `NO DEAL. TRY AGAIN.`
+        ]);
+      } else if (kind === 'inv_C') {
+        line = pick([
+          `CAUGHT RED-HANDED… OR IS IT A FRAME?`,
+          `COMMUNIST?! WAIT — WHO DO WE BELIEVE HERE?`,
+          `OH, SPICY! AN INVESTIGATION FEUD!`,
+          `EITHER ${tgtName} IS COMM OR ${secName} IS LYING.`,
+          `WELL, THAT JUST BLEW THE ROOM WIDE OPEN.`,
+          `BIG ACCUSATION. LET'S SEE HOW THIS AGES.`,
+          `TWO ENTER THE DOSSIER, ONE'S A LIAR.`,
+          `NOTED! STAYING FAR AWAY FROM BOTH OF THEM.`
+        ]);
+      } else if (kind === 'inv_W') {
+        line = pick([
+          `CLEARED AS WHITE… IF WE TRUST ${secName}.`,
+          `TWO WHITES, OR TWO COMMS COVERING EACH OTHER?`,
+          `SURE, "WHITE." TOTALLY BUYING THAT.`,
+          `GOOD NEWS — ASSUMING ${secName} IS HONEST.`,
+          `NICE! COULD BE A REAL CLEAR OR A COMM HUG.`,
+          `FILE CHECKED: WHITE. PROCEED WITH CAUTION.`
+        ]);
+      } else if (kind === 'special') {
+        line = pick([
+          `INTERESTING CHOICE OF SUCCESSOR…`,
+          `HANDING THE GAVEL TO ${tgtName}? BOLD.`,
+          `LET'S SEE WHAT ${tgtName} DOES WITH THAT POWER.`,
+          `SPECIAL ELECTION! EYES ON ${tgtName}.`,
+          `EITHER A TRUSTED ALLY OR A SNEAKY SETUP.`,
+          `SKIPPING THE LINE FOR ${tgtName}, HUH?`
+        ]);
+      }
+      if (!line) return;
+      const evRound = this.round;
+      this.later(() => {
+        if (this.winner || !speaker.alive) return;
+        // Allow reaction even if round ticked slightly on vote_fail/special, just avoid speaking after gameover
+        this.speak(speaker.idx, line);
+      }, delayMs);
     },
 
     log(msg, cls = 'sys') { this.logs.unshift({ msg, cls, round: this.round }); UI.renderDrawer(); },
@@ -9493,14 +9688,15 @@
       SCENE.syncTableState(); UI.updateHUD();
       this.log(`Secretary ${this.players[this.sec].name} nominated ${this.players[premIdx].name} as Premier.`, 'sys');
 
-      const commenters = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec && p.idx !== this.prem)).slice(0, 2);
+      const commentPool = this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec && p.idx !== this.prem);
+      const commenters = this.pickSpeakers(commentPool, 2);
       const voteRound = this.round;
       commenters.forEach((b, ci) => {
         this.later(() => {
           if (this.phase !== 'voting' || this.round !== voteRound || !b.alive) return;
           const leanYes = this.botChooseVote(b.idx, this.sec, this.prem);
           this.speak(b.idx, this.botVoteReason(b.idx, this.sec, this.prem, leanYes));
-        }, 520 + ci * 640);
+        }, 850 + ci * 1650);
       });
 
       const aliveHumans = this.players.filter(p => p.isHuman && p.alive).map(p => p.idx);
@@ -9734,7 +9930,10 @@
           } else {
             this.tracker++; SCENE.syncTableState(); UI.updateHUD();
             if (this.tracker >= 3) this.triggerChaos();
-            else { this.advanceSecretary(); this.startNomination(); }
+            else {
+              if (Math.random() < 0.65) this.sayEventReaction('vote_fail', { exclude: [this.sec, this.prem] }, 350);
+              this.advanceSecretary(); this.startNomination();
+            }
           }
         }, 2500);
       }, 680);
@@ -9745,6 +9944,7 @@
       this.ensureDeck(); const top = this.deck.pop();
       this.emitFX({ kind: 'chaosSlam', card: top });
       this.log(`CHAOS! Top-deck ${top === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'} policy enacted automatically.`, top);
+      this.sayEventReaction('chaos', {}, 750);
       this.enactPolicy(top, true);
     },
 
@@ -9816,10 +10016,12 @@
         this.log(`VETO ACCEPTED by ${this.players[this.sec].name} & ${this.players[this.prem].name}.`, 'W');
         SCENE.syncTableState(); UI.updateHUD(); this.broadcastState();
         if (this.tracker >= 3) return this.triggerChaos();
-        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 500);
+        this.sayEventReaction('veto_yes', { exclude: [this.sec, this.prem], secName: this.players[this.sec].name }, 750);
+        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1600);
       } else {
         this.phase = 'legislative_prem'; this.phaseLocked = false;
         this.speak(this.sec, 'VETO DENIED. PLAY ONE.');
+        this.sayEventReaction('veto_no', { exclude: [this.sec, this.prem], secName: this.players[this.sec].name }, 850);
         this.log(`Veto rejected by ${this.players[this.sec].name}. Premier must enact.`, 'C');
         this.renderClientActionDock(); this.broadcastState();
         if (this.players[this.prem].isHuman) this.startTurnTimer(this.prem, () => this.premierEnact(0));
@@ -9867,17 +10069,32 @@
 
       if (this.white >= 5) return this.later(() => this.endGame('W', 'Five White policies were enacted!'), 1400);
       if (this.comm >= 6) return this.later(() => this.endGame('C', 'Six Communist policies were enacted!'), 1400);
-      if (isChaos) return this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1800);
-      this.later(() => this.runClaimsPhase(), 1400);
+      if (isChaos) return this.later(() => { this.advanceSecretary(); this.startNomination(); }, 2200);
+      // Table reaction to enacted policy (staggered so it doesn't collide with claims)
+      if (!this.winner) {
+        const secNm = this.players[this.sec] ? this.players[this.sec].name : '';
+        const premNm = this.players[this.prem] ? this.players[this.prem].name : '';
+        const rKind = card === 'W' ? 'policy_W' : (enteredSZ ? 'policy_C_sz' : 'policy_C');
+        this.sayEventReaction(rKind, { exclude: [this.sec, this.prem], secName: secNm, premName: premNm }, 620);
+      }
+      this.later(() => this.runClaimsPhase(), 1850);
     },
 
     runClaimsPhase() {
       this.phase = 'claims_sec'; this.phaseLocked = false;
       this.renderClientActionDock(); this.broadcastState();
-      if (this.players[this.sec].isHuman) {
+      const secPl = this.players[this.sec];
+      if (secPl.isHuman) {
         const w = this.drawn.filter(c => c === 'W').length;
         const truth = w === 3 ? '3W' : `${3 - w}C${w ? w + 'W' : ''}`;
-        this.startTurnTimer(this.sec, () => this.afterSecClaim(truth));
+        const pw = this.passed.filter(c => c === 'W').length;
+        const truePass = pw === 2 ? '2W' : pw === 1 ? '1W1C' : '2C';
+        if (this.mode === 'single' && secPl.role === 'W') {
+          // Singleplayer White auto-announces truth (zero dead clicks; Multiplayer keeps Option A)
+          this.later(() => this.afterSecClaim({ draw: truth, passed: truePass }), 850);
+        } else {
+          this.startTurnTimer(this.sec, () => this.afterSecClaim({ draw: truth, passed: truePass }));
+        }
       } else {
         this.afterSecClaim(this.botMakeSecClaim(this.sec, this.drawn, this.enacted));
       }
@@ -9920,12 +10137,18 @@
       this.speak(this.sec, secLine);
       this.phase = 'claims_prem';
       UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
-      if (this.players[this.prem].isHuman) {
+      const premPl = this.players[this.prem];
+      if (premPl.isHuman) {
         const w = this.passed.filter(c => c === 'W').length;
         const truth = w === 2 ? '2W' : w === 1 ? '1W1C' : '2C';
-        this.startTurnTimer(this.prem, () => this.finishAllClaims(sClaim, truth));
+        if (this.mode === 'single' && premPl.role === 'W') {
+          // Singleplayer White Premier auto-announces truth (zero dead clicks; Multiplayer keeps Option A)
+          this.later(() => this.finishAllClaims(sClaim, truth), 1050);
+        } else {
+          this.startTurnTimer(this.prem, () => this.finishAllClaims(sClaim, truth));
+        }
       } else {
-        this.later(() => this.finishAllClaims(sClaim, this.botMakePremClaim(this.prem, this.enacted, this.passed)), 1100);
+        this.later(() => this.finishAllClaims(sClaim, this.botMakePremClaim(this.prem, this.enacted, this.passed)), 1450);
       }
     },
 
@@ -9961,6 +10184,7 @@
           if (Math.random() < 0.48) dRx.push({ seat: bi, type: 'shake', delay: 320 + (bi % 4) * 120 });
         });
         this.emitFX({ kind: 'reactions', list: dRx });
+        this.sayEventReaction('feud', { exclude: [this.sec, this.prem], secName: secP.name, premName: premP.name }, 950);
       }
       this.log(`Enacted ${this.enacted === 'W' ? '★ BLUE' : '☭ RED'} — ${secP.name} claimed ${fmtSecFullClaim(sClaim, sPassed)}, ${premP.name} claimed ${fmtClaim(pClaim)}${conflict ? ' [CARD FEUD!]' : ''}.`, this.enacted);
       BRAIN.observeGovernment(this.sec, this.prem, this.enacted, sClaim, pClaim, conflict);
@@ -10033,26 +10257,49 @@
         this.phaseLocked = true;
         this.speak(secP.idx, `I WILL INVESTIGATE ${tgt.name.toUpperCase()}!`);
         this.broadcastState();
-        // Beat 2 (700ms): Target slides dossier across table to Secretary
-        this.schedule(() => {
+        // Beat 2 (850ms): Target slides dossier across table to Secretary with a funny handover line
+        const invHandoverLines = [
+          `DON'T MIND THE BORSHCHT STAIN.`,
+          `READ IT AND WEEP, COMRADE.`,
+          `HANDS OFF MY STAMP COLLECTION.`,
+          `CLEAN AS FRESH MOSCOW SNOW.`,
+          `CAREFUL — IT'S STILL WARM.`,
+          `NOTHING TO HIDE. IGNORE PAGE TWO.`,
+          `MY MOTHER SAYS I'M A GOOD COMRADE.`,
+          `JUST DON'T READ MY POETRY.`,
+          `TAKE A GOOD LOOK. I'LL WAIT.`,
+          `NO PEEKING AT MY LIBRARY FINES.`,
+          `SLIDING IT OVER. DON'T DROP IT.`,
+          `IT'S TOTALLY BORING, I PROMISE.`,
+          `DOES THIS MAKE ME LOOK INNOCENT?`,
+          `SURE, INVADE MY PRIVACY. CLASSIC MOSCOW.`,
+          `RETURN IT IN ONE PIECE, PLEASE.`,
+          `SPOILER: I'M THE BEST PERSON HERE.`,
+          `HOPE YOU CAN READ MY HANDWRITING.`,
+          `CHECK THE FINE PRINT, COMRADE.`
+        ];
+        this.later(() => {
           this.emitFX({ kind: 'invPass', from: targetIdx, to: this.sec });
-        }, 700);
+          if (!NET.active || !tgt.isHuman) {
+            this.speak(targetIdx, invHandoverLines[Math.floor(Math.random() * invHandoverLines.length)]);
+          }
+        }, 850);
         if (secP.isHuman) {
           // Wait for slide (1.85s) + cover open (0.55s) before showing the declare prompt
-          this.schedule(() => {
+          this.later(() => {
             this.phase = 'power_inv_declare'; this.phaseLocked = false;
             this.renderClientActionDock(); this.broadcastState();
             this.startTurnTimer(this.sec, () => this.finishInvestigation(tgt.party));
-          }, 2600);
+          }, 2750);
           return;
         } else {
           const origDecl = ORIG_AI.lastInvDecl[this.sec + ':' + targetIdx];
           let claimParty = origDecl || tgt.party;
           if (!origDecl && secP.role !== 'W') claimParty = (tgt.party === 'C') ? 'W' : (Math.random() < 0.65 ? 'C' : 'W');
-          // 700ms speech + 1850ms slide + 1450ms open/read = 4000ms before reacting, declaring & returning folder
-          this.schedule(() => {
+          // 850ms speech + 1850ms slide + 1450ms open/read = 4150ms before reacting, declaring & returning folder
+          this.later(() => {
             this.finishInvestigation(claimParty);
-          }, 4000);
+          }, 4150);
           return;
         }
       } else if (pw === 'special') {
@@ -10061,8 +10308,9 @@
         this.sec = targetIdx; this.prem = null; this.round++;
         this.speak(secP.idx, `SPECIAL ELECTION → ${tgt.name}.`);
         this.log(`${secP.name} passed the Special Election to ${tgt.name}.`, 'sys');
+        this.sayEventReaction('special', { exclude: [secP.idx, targetIdx], tgtName: tgt.name }, 950);
         this.broadcastState();
-        this.later(() => this.startNomination(), 480);
+        this.later(() => this.startNomination(), 1500);
         return;
       } else if (pw === 'execution') {
         if (secP.dossier.govs && secP.dossier.govs.length) secP.dossier.govs[secP.dossier.govs.length - 1].power = `Executed ${tgt.name}${tgt.role === 'S' ? ' (STALIN)' : ''}`;
@@ -10071,13 +10319,33 @@
         SCENE.syncTableState();
         AUDIO.syncDeadMute();
         this.speak(this.sec, `ELIMINATING ${tgt.name}.`);
+        const lastWords = [
+          `TELL MY CAT I WAS WHITE!`,
+          `YOU JUST MADE A HUGE MISTAKE!`,
+          `DON'T TOUCH MY BORSHCHT!`,
+          `WAIT — I LEFT THE STOVE ON!`,
+          `SEE YOU IN THE AFTERLIFE, COMRADES.`,
+          `REALLY?! RIGHT BEFORE DINNER?!`,
+          `MY GHOST WILL HAUNT THIS TABLE.`,
+          `RUDE. ABSOLUTELY RUDE.`,
+          `AT LEAST LET ME FINISH MY TEA!`,
+          `YOU'LL REGRET THIS ONE, ${secP.name}!`,
+          `WRONG COMRADE! WRONG COMRADE!`,
+          `TELL MOSCOW I DIED STYLISHLY.`,
+          `OH COME ON, I JUST GOT COMFORTABLE!`,
+          `WELL, THIS RUINS MY WEEKEND.`
+        ];
+        this.later(() => {
+          if (!NET.active || !tgt.isHuman) this.speak(targetIdx, lastWords[Math.floor(Math.random() * lastWords.length)]);
+        }, 650);
         this.later(() => UI.showToast(`☠ ${tgt.name.toUpperCase()} EXECUTED (VC MUTED)`, 'C'), 2550);
         this.log(`${secP.name} EXECUTED ${tgt.name}!`, 'C');
         if (tgt.role === 'S') return this.later(() => this.endGame('W', `Stalin (${tgt.name}) was executed by ${secP.name}!`), 4650);
+        this.sayEventReaction('exec_after', { exclude: [this.sec, targetIdx], secName: secP.name, tgtName: tgt.name }, 2900);
         BRAIN.observeExecution(targetIdx, false);
         ORIG_AI.observeExecution(this, targetIdx);
         this.broadcastState();
-        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 4650);
+        this.later(() => { this.advanceSecretary(); this.startNomination(); }, 4800);
         return;
       }
       this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1600);
@@ -10110,8 +10378,9 @@
       this.speak(this.sec, `${tgt.name} = ${declared === 'W' ? 'WHITE ★' : 'COMM ☭'}.`);
       UI.showToast(`${secP.name} declared ${tgt.name}: ${declared === 'W' ? '★ WHITE' : '☭ COMMUNIST'}`, declared);
       this.log(`${secP.name} investigated ${tgt.name} and declared: ${declared === 'W' ? 'WHITE ★' : '☭ COMMUNIST'}.`, declared);
+      this.sayEventReaction(declared === 'C' ? 'inv_C' : 'inv_W', { exclude: [this.sec, this.pendingInvTarget], secName: secP.name, tgtName: tgt.name }, 950);
       UI.updateHUD(); this.broadcastState();
-      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1600);
+      this.later(() => { this.advanceSecretary(); this.startNomination(); }, 2300);
     },
 
     endGame(winner, reason) {
@@ -10217,134 +10486,70 @@
       const hasFeud = BRAIN.inActiveFeud(secIdx) || BRAIN.inActiveFeud(premIdx);
       const inSZ = this.comm >= 3;
       const isCNS = BRAIN.cns.has(premIdx);
+      const midOrLate = (this.round >= 3 || this.comm >= 1 || this.white >= 2);
 
-      // Wild multi-directional Communist & Stalin bluffing (~62% of the time when a Comm/Stalin speaks)
-      if (me && me.role !== 'W' && Math.random() < 0.62) {
-        const ticketHasComm = (secP.role !== 'W' || premP.role !== 'W');
-        const stalinWinTicket = inSZ && premP.role === 'S';
-        const roll = Math.random();
-
-        // Stalin trying to sound like the most wholesome, nervous White at the table
-        if (me.role === 'S' && roll < 0.45) {
-          return pick([
-            `JUST WANT A CLEAN BLUE, COMRADES.`,
-            `LET'S NOT OVERTHINK THIS ONE.`,
-            `KEEP IT SIMPLE, KEEP IT CLEAN.`,
-            `HOPING FOR BLUES THIS ROUND.`,
-            `MY NERVES CAN'T TAKE ANOTHER RED.`,
-            `PLAY IT SAFE, PEOPLE.`
-          ]);
-        }
-
-        // Direction 1: Fake Super-White / Paranoid Cop (even when voting YES or hiding)
-        if (roll < 0.28) {
-          return pick([
-            `WATCHING ${secName} & ${premName} LIKE A HAWK.`,
-            `WE NEED BLUES, PEOPLE. STAY SHARP.`,
-            `EVERYONE'S ACTING WAY TOO CALM.`,
-            `IF A RED DROPS HERE, I'M CALLING IT.`,
-            `SOMETHING SMELLS OFF AT THIS TABLE.`,
-            `DON'T BLINK ON THIS TICKET.`,
-            `MY TRUST LEVEL IS AT ZERO TODAY.`
-          ]);
-        }
-
-        // Direction 2: Bus-throw / fake suspicion on a fellow Comm (when not risking Stalin win)
-        if (ticketHasComm && !stalinWinTicket && roll < 0.50) {
-          const commName = premP.role !== 'W' ? premName : secName;
-          return pick([
-            `NOT SURE I BUY ${commName}, HONESTLY.`,
-            `${commName} HAS BEEN SHADY ALL GAME.`,
-            `KEEPING MY EYE ON ${commName}…`,
-            `${commName} IS SWEATING UNDER THAT LAMP.`,
-            `WHY IS ${commName} SO QUIET?`
-          ]);
-        }
-
-        // Direction 3: Fake-praise or buddy up to a White to build false alliance
-        if (!ticketHasComm && roll < 0.68) {
-          return pick([
-            `ACTUALLY, ${premName} HAS PLAYED CLEAN.`,
-            `GIVE ${secName} A SHOT, THEY'RE FINE.`,
-            `I'VE GOT A GOOD FEELING ABOUT ${premName}.`,
-            `${premName} LOOKS HONEST TO ME.`,
-            `SOLID PAIR, NO COMPLAINTS HERE.`
-          ]);
-        }
-
-        // Direction 4: Goofy / chaotic / reverse-psychology deflection
-        return pick([
-          `FLIP A COIN — HALF OF US ARE LYING.`,
-          `BOLD TO ASSUME ANYONE HERE IS WHITE.`,
-          `I JUST WORK HERE, COMRADES.`,
-          `WHO EVEN KNOWS ANYMORE?`,
-          `TRUST NOBODY. ESPECIALLY NOT ${otherSus}.`,
-          `I'M ONLY HERE FOR THE BORSHCHT.`,
-          `IF THIS GOES RED, I'M MOVING TO SIBERIA.`,
-          `MY GUT SAYS ONE THING, MY HAT SAYS ANOTHER.`,
-          `THIS TABLE NEEDS MORE VODKA AND LESS DRAMA.`
-        ]);
-      }
-
-      // Standard / White / grounded reads (NEVER explicitly announce ДА or НЕТ)
-      if (this.tracker === 2 && willYes) {
-        return pick([
-          `TRACKER'S AT 2 — DON'T RISK CHAOS.`,
-          `ONE MORE FAIL AND THE DECK DECIDES.`,
-          `NOT LETTING THE TOP CARD RUN MOSCOW.`,
-          `HATE THIS, BUT CHAOS IS WORSE.`,
-          `TRACKER AT 2. NO CHOICE BUT TO ROLL.`
-        ]);
-      }
-      if (hasFeud) {
-        return willYes
-          ? pick([
-              `FEUD ON TICKET, BUT WORTH TESTING.`,
-              `RISKY PAIR — LET'S SEE WHAT DROPS.`,
-              `TESTING THIS FEUD. EYES OPEN.`
-            ])
-          : pick([
-              `FEUD ON THIS TICKET. BAD IDEA.`,
-              `STILL WAITING ON THAT CARD STORY.`,
-              `SETTLE THAT FEUD BEFORE GETTING MY VOTE.`,
-              `NOT TOUCHING A FEUD TICKET.`,
-              `ONE OF THEM LIED. HARD PASS.`
-            ]);
-      }
-      if (inSZ && isCNS && willYes) {
-        return pick([
-          `${premName} IS CNS — SAFE HANDS.`,
-          `AT LEAST ${premName} CAN'T BE STALIN.`,
-          `CNS PREMIER. I CAN LIVE WITH THIS.`,
-          `${premName} IS CLEARED. WORKS FOR ME.`,
-          `CLEAN CNS PICK. SMART MOVE.`
-        ]);
-      }
-      if (inSZ && !willYes) {
-        return pick([
-          `STALIN ZONE. ${premName} IS UNCLEARED.`,
-          `ELECTING ${premName} HERE COULD END US.`,
-          `TOO RISKY FOR ${premName} IN STALIN ZONE.`,
-          `NO WAY WE GAMBLE ON ${premName} NOW.`,
-          `MY PALMS ARE SWEATING OVER ${premName}.`,
-          `STICK TO CNS IN STALIN ZONE!`
-        ]);
-      }
-      if (willYes) {
-        return pick([
-          `CLEAN TICKET. LOOKS SOLID.`,
-          `NO RED FLAGS HERE.`,
-          `I'D TRUST ${premName} WITH MY BORSHCHT.`,
-          `FINALLY, A TICKET THAT DOESN'T SMELL.`,
-          `SOLID PAIR. LET'S SEE SOME BLUE.`,
-          `IF THIS TURNS RED I'M MOVING TO SIBERIA.`,
-          `TRUSTING ${premName}. PROBABLY A MISTAKE.`,
-          `LOOKS LEGIT TO ME, COMRADES.`,
-          `BEST OPTION ON THIS SIDE OF THE TABLE.`,
-          `FINE BY ME. DON'T MAKE ME REGRET IT.`
-        ]);
-      }
-      return pick([
+      // 100% SHARED pools used by BOTH Whites and Communists (zero role-exclusive text tells!)
+      const POOL_TRACKER2 = [
+        `TRACKER'S AT 2 — DON'T RISK CHAOS.`,
+        `ONE MORE FAIL AND THE DECK DECIDES.`,
+        `NOT LETTING THE TOP CARD RUN MOSCOW.`,
+        `HATE THIS, BUT CHAOS IS WORSE.`,
+        `TRACKER AT 2. NO CHOICE BUT TO ROLL.`,
+        `RATHER TRUST THEM THAN A RANDOM CARD.`
+      ];
+      const POOL_FEUD_TEST = [
+        `FEUD ON TICKET, BUT WORTH TESTING.`,
+        `RISKY PAIR — LET'S SEE WHAT DROPS.`,
+        `TESTING THIS FEUD. EYES OPEN.`,
+        `CHAOTIC TICKET. MIGHT ACTUALLY LEARN SOMETHING.`
+      ];
+      const POOL_FEUD_NO = [
+        `FEUD ON THIS TICKET. BAD IDEA.`,
+        `STILL WAITING ON THAT CARD STORY.`,
+        `SETTLE THAT FEUD BEFORE GETTING MY VOTE.`,
+        `NOT TOUCHING A FEUD TICKET.`,
+        `ONE OF THEM LIED. HARD PASS.`,
+        `WHY ARE WE REWARDING A FEUD?`
+      ];
+      const POOL_SZ_CNS = [
+        `${premName} IS CNS — SAFE HANDS.`,
+        `AT LEAST ${premName} CAN'T BE STALIN.`,
+        `CNS PREMIER. I CAN LIVE WITH THIS.`,
+        `${premName} IS CLEARED. WORKS FOR ME.`,
+        `CLEAN CNS PICK. SMART MOVE.`,
+        `CNS IN STALIN ZONE — I'LL TAKE IT.`
+      ];
+      const POOL_SZ_RISK = [
+        `STALIN ZONE. ${premName} IS UNCLEARED.`,
+        `ELECTING ${premName} HERE COULD END US.`,
+        `TOO RISKY FOR ${premName} IN STALIN ZONE.`,
+        `NO WAY WE GAMBLE ON ${premName} NOW.`,
+        `MY PALMS ARE SWEATING OVER ${premName}.`,
+        `STICK TO CNS IN STALIN ZONE!`,
+        `WE'RE ONE BAD VOTE FROM GAME OVER.`
+      ];
+      const POOL_APPROVE = [
+        `CLEAN TICKET. LOOKS SOLID.`,
+        `NO RED FLAGS HERE.`,
+        `I'D TRUST ${premName} WITH MY BORSHCHT.`,
+        `FINALLY, A TICKET THAT DOESN'T SMELL.`,
+        `SOLID PAIR. LET'S SEE SOME BLUE.`,
+        `IF THIS TURNS RED I'M MOVING TO SIBERIA.`,
+        `TRUSTING ${premName}. PROBABLY A MISTAKE.`,
+        `LOOKS LEGIT TO ME, COMRADES.`,
+        `BEST OPTION ON THIS SIDE OF THE TABLE.`,
+        `FINE BY ME. DON'T MAKE ME REGRET IT.`,
+        `ACTUALLY, ${premName} HAS PLAYED CLEAN.`,
+        `GIVE ${secName} A SHOT, THEY'RE FINE.`,
+        `I'VE GOT A GOOD FEELING ABOUT ${premName}.`,
+        `${premName} LOOKS HONEST TO ME.`,
+        `SOLID PAIR, NO COMPLAINTS HERE.`,
+        `JUST WANT A CLEAN BLUE, COMRADES.`,
+        `LET'S NOT OVERTHINK THIS ONE.`,
+        `KEEP IT SIMPLE, KEEP IT CLEAN.`,
+        `HOPING FOR BLUES THIS ROUND.`
+      ];
+      const POOL_SKEPTICAL = [
         `SOMETHING SMELLS OFF ABOUT ${topSus}.`,
         `SEEN CLEANER HANDS IN A COAL MINE.`,
         `${topSus} IS BEING WAY TOO QUIET.`,
@@ -10354,8 +10559,58 @@
         `WAIT FOR THE NEXT SECRETARY.`,
         `${topSus} IS SWEATING UNDER THAT LAMP.`,
         `NOT FEELING GOOD ABOUT ${topSus}.`,
-        `HARD PASS VIBES FROM ${topSus}.`
-      ]);
+        `HARD PASS VIBES FROM ${topSus}.`,
+        `NOT SURE I BUY ${topSus}, HONESTLY.`,
+        `${topSus} HAS BEEN SHADY ALL GAME.`,
+        `KEEPING MY EYE ON ${topSus}…`,
+        `WHY IS ${topSus} SO QUIET?`,
+        `WATCHING ${secName} & ${premName} LIKE A HAWK.`,
+        `WE NEED BLUES, PEOPLE. STAY SHARP.`,
+        `EVERYONE'S ACTING WAY TOO CALM.`,
+        `IF A RED DROPS HERE, I'M CALLING IT.`,
+        `SOMETHING SMELLS OFF AT THIS TABLE.`,
+        `DON'T BLINK ON THIS TICKET.`,
+        `MY TRUST LEVEL IS AT ZERO TODAY.`
+      ];
+      const POOL_GOOFY_CHAOS = [
+        `FLIP A COIN — HALF OF US ARE LYING.`,
+        `BOLD TO ASSUME ANYONE HERE IS WHITE.`,
+        `I JUST WORK HERE, COMRADES.`,
+        `WHO EVEN KNOWS ANYMORE?`,
+        `TRUST NOBODY. ESPECIALLY NOT ${otherSus}.`,
+        `I'M ONLY HERE FOR THE BORSHCHT.`,
+        `MY GUT SAYS ONE THING, MY HAT SAYS ANOTHER.`,
+        `THIS TABLE NEEDS MORE VODKA AND LESS DRAMA.`,
+        `MY NERVES CAN'T TAKE ANOTHER RED.`,
+        `PLAY IT SAFE, PEOPLE.`,
+        `IS IT TOO LATE TO MOVE TO VLADIVOSTOK?`,
+        `EVERYONE LOOKS GUILTY IN CANDLELIGHT.`,
+        `I'M VOTING WITH MY STOMACH TODAY.`,
+        `THIS FEELS LIKE A TRAP. OR A BARGAIN.`,
+        `BLINK TWICE IF YOU'RE STALIN.`,
+        `HONESTLY, MY CAT READS ROOMS BETTER THAN US.`
+      ];
+
+      // Determine apparent stance (Whites always reflect real stance; Comms only do mid/late-game red herrings or double-fakes using the EXACT SAME pools!)
+      let shownYes = willYes;
+      if (me && me.role !== 'W' && midOrLate) {
+        const stalinWinTicket = inSZ && premP.role === 'S';
+        if (!stalinWinTicket && Math.random() < 0.38) {
+          // Red herring / double-fake: flip apparent verbal stance while using the exact same shared pools
+          shownYes = !willYes;
+        }
+      }
+
+      // ~18% chance for ANY role (White or Comm) to drop pure goofy/chaotic table banter when not in a high-urgency state
+      if (this.tracker < 2 && !inSZ && !hasFeud && Math.random() < 0.18) {
+        return pick(POOL_GOOFY_CHAOS);
+      }
+
+      if (this.tracker === 2 && shownYes) return pick(POOL_TRACKER2);
+      if (hasFeud) return shownYes ? pick(POOL_FEUD_TEST) : pick(POOL_FEUD_NO);
+      if (inSZ && isCNS && shownYes) return pick(POOL_SZ_CNS);
+      if (inSZ && !shownYes) return pick(POOL_SZ_RISK);
+      return shownYes ? pick(POOL_APPROVE) : pick(POOL_SKEPTICAL);
     },
 
     botSecretaryDiscard(secIdx, drawn) {
