@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.0.1</title>
+<title>SNEAKY STALIN 3D — v3.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -314,14 +314,26 @@
     transform: translateY(-46px); opacity: 1; pointer-events: auto; cursor: grab;
   }
   .rr-card-ornate.dragging { cursor: grabbing; transition: none; }
+  /* Neutral antique parchment cover on peeking card until pulled out so faction color stays secret! */
+  .rr-card-ornate.neutral-peek {
+    background: linear-gradient(175deg, #e7d8b4, #cfbb8e) !important;
+    border: 2px solid #967845 !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65) !important;
+  }
+  .rr-card-ornate.neutral-peek .rr-card-inner { opacity: 0; }
   .rr-stage.state-revealed .rr-card-ornate {
     opacity: 1; pointer-events: auto; cursor: default;
-    transform: translateY(-236px) scale(1.03);
+    /* Drops smoothly down to dead-center of viewport once pulled free */
+    transform: translateY(-136px) scale(1.04);
+    transition: transform 0.62s cubic-bezier(0.22, 0.88, 0.28, 1), opacity 0.25s ease;
   }
   .rr-card-pull-lip {
-    display: none; font-family: var(--font-display); font-size: 10px; font-weight: 800;
-    letter-spacing: 2px; color: #f5d88e; text-transform: uppercase;
-    padding: 1px 0 6px; text-align: center;
+    display: none; font-family: var(--font-display); font-size: 10.5px; font-weight: 800;
+    letter-spacing: 2.2px; color: #542116; text-transform: uppercase;
+    padding: 5px 6px 8px; text-align: center;
+    background: linear-gradient(180deg, #ece0c2, #dccaa0);
+    border-bottom: 1px solid rgba(112, 78, 36, 0.42);
+    border-radius: 2px 2px 0 0;
   }
   .rr-stage.state-torn .rr-card-pull-lip { display: block; }
   .rr-card-ornate.role-W {
@@ -836,7 +848,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.0.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -965,7 +977,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.0.1</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.1</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1078,7 +1090,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v3.0.1</span></div>
+    <div><span class="ver-badge">v3.1</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -1199,13 +1211,14 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.0.1</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.1</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <button id="btn-lobby-avatar" title="Customize your 3D character">AVATAR</button>
           <button id="btn-lobby-mic" title="Join live voice chat now"><span class="voice-dot" id="lobby-voice-dot"></span><span id="lobby-mic-label">Join VC</span></button>
           <button id="btn-lobby-vc-reconnect" class="hidden" title="Force-rebuild all voice connections">VC RECONNECT</button>
+          <button id="btn-copy-link" title="Copy direct 1-click invite link">Copy Link</button>
           <button id="btn-copy-code">Copy Code</button>
         </div>
       </div>
@@ -1273,7 +1286,7 @@
         </div>
         <div class="rr-pocket-clip" id="rr-pocket-clip">
           <div class="rr-card-ornate" id="rr-card">
-            <div class="rr-card-pull-lip">↑ PULL CARD OUT ↑</div>
+            <div class="rr-card-pull-lip">↑ СОВЕРШЕННО СЕКРЕТНО ↑</div>
             <div class="rr-card-inner">
               <div class="rr-card-corner tl"></div><div class="rr-card-corner tr"></div>
               <div class="rr-card-corner bl"></div><div class="rr-card-corner br"></div>
@@ -1288,7 +1301,6 @@
       </div>
     </div>
     <div class="rr-footer">
-      <button class="rr-continue-btn hidden" id="rr-continue-btn">BEGIN MATCH</button>
       <div class="rr-timer-track hidden" id="rr-timer-track"><div class="rr-timer-fill" id="rr-timer-fill"></div></div>
       <div class="rr-meta-row">
         <span id="rr-countdown"></span>
@@ -2918,6 +2930,44 @@
           o.connect(fl); fl.connect(gg); gg.connect(bus);
           o.start(now + ni * 0.025); o.stop(now + 1.22);
         });
+      } else if (type === 'chaosSlam') {
+        // Heavy gavel / desk slam + ominous dark brass warning on 3/3 failed elections
+        const thud = ctx.createOscillator(), tg = ctx.createGain();
+        thud.type = 'sine'; thud.frequency.setValueAtTime(112, now); thud.frequency.exponentialRampToValueAtTime(28, now + 0.34);
+        tg.gain.setValueAtTime(0.42, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        thud.connect(tg); tg.connect(bus); thud.start(now); thud.stop(now + 0.40);
+        const sm = mkNoise(0.24, 0.055);
+        const sf = ctx.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 620;
+        const sg = ctx.createGain(); sg.gain.setValueAtTime(0.26, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        sm.connect(sf); sf.connect(sg); sg.connect(bus); sm.start(now);
+        [110.0, 155.56, 207.65].forEach((f, i) => {
+          const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now + 0.08);
+          fl.type = 'lowpass'; fl.frequency.value = 540;
+          g.gain.setValueAtTime(0.001, now + 0.08); g.gain.linearRampToValueAtTime(0.075 / (1 + i * 0.25), now + 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+          o.connect(fl); fl.connect(g); g.connect(bus); o.start(now + 0.08); o.stop(now + 1.2);
+        });
+      } else if (type === 'invCommDismay') {
+        // Tense low minor dismay sting when an investigation declares a player Communist
+        [146.83, 174.61, 207.65].forEach((f, i) => {
+          const o = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now); o.frequency.linearRampToValueAtTime(f * 0.97, now + 0.92);
+          fl.type = 'lowpass'; fl.frequency.value = 460;
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.068 / (1 + i * 0.25), now + 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
+          o.connect(fl); fl.connect(g); g.connect(bus); o.start(now); o.stop(now + 1.0);
+        });
+      } else if (type === 'turnPing') {
+        // Subtle, classy vintage brass desk-bell ping (only when last to vote or 15s idle in MP)
+        [880.0, 1760.0, 2637.0].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime([0.065, 0.028, 0.012][i], now + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + [0.85, 0.55, 0.35][i]);
+          o.connect(g); g.connect(bus); o.start(now); o.stop(now + 0.90);
+        });
       } else if (type === 'execDraw') {
         // Heavy wooden chair scraping back on hall floor + crisp metallic revolver cock
         const scr = mkNoise(0.34, 0.08);
@@ -3969,7 +4019,7 @@
     tex: {}, renderedW: 0, renderedC: 0,
 
     camMode: 'seat',
-    fpYaw: 0, fpPitch: -0.34, targetFpYaw: 0, targetFpPitch: -0.34,
+    fpYaw: 0, fpPitch: -0.06, targetFpYaw: 0, targetFpPitch: -0.06,
     yaw: 0, pitch: 0.92, dist: 14.4,
     targetYaw: 0, targetPitch: 0.92, targetDist: 14.4,
     lookTarget: new THREE.Vector3(0, 0.25, 0),
@@ -4207,6 +4257,24 @@
           [-1.12, 1.12].forEach(mx => add(new THREE.BoxGeometry(0.11, 5.0, 0.16), trimWood, 5.15, 0.10, mx));
           [4.2, 6.1].forEach(wy => add(new THREE.BoxGeometry(6.6, 0.09, 0.14), trimWood, wy, 0.10, 0));
           add(new THREE.BoxGeometry(7.15, 0.10, 0.28), brass, 7.88, 0.14);
+
+          // Falling Moscow winter snow gently drifting outside the double-wide Kremlin window panes
+          const snowN = 120;
+          const snowPos = new Float32Array(snowN * 3);
+          const snowSeeds = [];
+          for (let sn = 0; sn < snowN; sn++) {
+            snowPos[sn * 3]     = (Math.random() - 0.5) * 6.35;
+            snowPos[sn * 3 + 1] = 2.75 + Math.random() * 4.75;
+            snowPos[sn * 3 + 2] = 0.085;
+            snowSeeds.push({ sp: 0.28 + Math.random() * 0.42, ph: Math.random() * 6.28, dr: (Math.random() - 0.5) * 0.35 });
+          }
+          const snowGeo = new THREE.BufferGeometry();
+          snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+          const snowMat = new THREE.PointsMaterial({ color: 0xf4f8ff, size: 0.075, transparent: true, opacity: 0.72, depthWrite: false });
+          const snowPts = new THREE.Points(snowGeo, snowMat);
+          wg.add(snowPts);
+          this.kremlinSnow = snowPts;
+          this.kremlinSnowSeeds = snowSeeds;
         } else if (w === 9) {
           // MAGNIFICENT DOUBLE SOVIET STATE HALL DOORS
           add(new THREE.BoxGeometry(3.7, 5.9, 0.16), darkOak, 2.95, 0.08);
@@ -5605,9 +5673,67 @@
       this.execDimTime = 0;
     },
 
+    clearInvFolder() {
+      if (this.invFolder && this.invFolder.mesh) {
+        this.tableGroup.remove(this.invFolder.mesh);
+      }
+      this.invFolder = null;
+    },
+
+    triggerInvestigationPass(fromSeat, toSeat) {
+      this.clearInvFolder();
+      if (!this.seatPositions[fromSeat] || !this.seatPositions[toSeat]) return;
+      const folder = new THREE.Group();
+      const manila = new THREE.MeshStandardMaterial({ color: 0xc9a568, roughness: 0.78 });
+      const ribbon = new THREE.MeshStandardMaterial({ color: 0xa81d18, roughness: 0.55 });
+      const sealM  = new THREE.MeshStandardMaterial({ color: 0xd93025, roughness: 0.42 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.042, 0.58), manila);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.048, 0.075), ribbon);
+      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.054, 10), sealM);
+      folder.add(body, band, seal);
+      const start = this.seatPositions[fromSeat].clone().multiplyScalar(0.66); start.y = 0.085;
+      const end   = this.seatPositions[toSeat].clone().multiplyScalar(0.68);   end.y = 0.085;
+      folder.position.copy(start);
+      this.tableGroup.add(folder);
+      this.invFolder = { mesh: folder, start, end, t: 0, dur: 0.85, hold: 5.5 };
+      if (this.triggerSeatReach) this.triggerSeatReach(toSeat, end, 380);
+      AUDIO.playFoley('paperRustle');
+    },
+
+    triggerVetoPush(fromSeat, toSeat) {
+      if (!this.seatPositions[fromSeat] || !this.seatPositions[toSeat]) return;
+      const start = this.seatPositions[fromSeat].clone().multiplyScalar(0.66); start.y = 0.08;
+      const end   = this.seatPositions[toSeat].clone().multiplyScalar(0.66);   end.y = 0.08;
+      for (let k = 0; k < 2; k++) {
+        const card = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.018, 0.44),
+          new THREE.MeshStandardMaterial({ color: 0x3a2016, roughness: 0.65 })
+        );
+        const sPos = start.clone(); sPos.x += (k - 0.5) * 0.16;
+        const ePos = end.clone();   ePos.x += (k - 0.5) * 0.16;
+        card.position.copy(sPos);
+        this.tableGroup.add(card);
+        this.flyingCards.push({ mesh: card, start: sPos, end: ePos, t: 0, dur: 0.68, removeOnDone: true });
+      }
+      if (this.triggerSeatReach) this.triggerSeatReach(fromSeat, start.clone().lerp(end, 0.45), 0);
+      AUDIO.playFoley('cardSlide');
+    },
+
+    triggerChaosSlam() {
+      AUDIO.playFoley('chaosSlam');
+      this.shakeTime = 0.52;
+      this.chaosFlashTime = 1.45;
+      // Trigger dramatic table-wide reactions
+      if (G.players) {
+        G.players.forEach(p => {
+          if (p.alive) this.triggerReaction(p.idx, p.party === 'C' ? 'cheer' : 'slump', 180 + (p.idx % 3) * 90);
+        });
+      }
+    },
+
     triggerReaction(seatIdx, type, delayMs = 0, targetSeat = -1) {
       if (seatIdx < 0 || !this.seatMeshes || !this.seatMeshes[seatIdx]) return;
-      const dur = (type === 'glare' || type === 'slump') ? 1.85 : 1.45;
+      const dur = (type === 'glare' || type === 'slump' || type === 'dismay') ? 2.15 : 1.45;
       this.seatReactions[seatIdx] = { type, elapsed: 0, delay: Math.max(0, delayMs) / 1000, dur, targetSeat };
     },
 
@@ -5876,7 +6002,7 @@
       this.seatMeshes.forEach((m, i) => {
         m.visible = !(mode === 'seat' && G.mode !== 'watch' && i === G.mySeatIdx);
       });
-      if (mode === 'seat') { this.targetFpYaw = 0; this.targetFpPitch = -0.34; }
+      if (mode === 'seat') { this.targetFpYaw = 0; this.targetFpPitch = -0.06; }
       else if (mode === 'board') { this.targetYaw = 0; this.targetPitch = 1.44; this.targetDist = isPortrait ? 7.4 : 5.3; this.targetLook.set(0, 0.05, -0.05); }
       else if (mode === 'room') { this.targetYaw = 0.0; this.targetPitch = isPortrait ? 0.88 : 0.84; this.targetDist = isPortrait ? 19.2 : 16.0; this.targetLook.set(0, isPortrait ? -0.55 : -0.35, 0.35); }
     },
@@ -5902,6 +6028,22 @@
         document.querySelectorAll('#remote-audio-sink audio').forEach(a => a.play().catch(() => {}));
       });
       window.addEventListener('pointermove', e => {
+        // Option 1: Free-cursor 1st-person head look (runs on mouse hover WITHOUT clicking, pauses over HUD/buttons)
+        if (!this.dragging && this.activePointers.size === 0 && !this.isCameraLocked()) {
+          if (this.camMode === 'seat' && (e.pointerType === 'mouse' || !e.pointerType) && !document.body.classList.contains('is-mobile')) {
+            const overHud = e.target && e.target.closest && e.target.closest('#top-bar, #action-panel, #side-drawer, #role-popover, .top-drop-pop, #mobile-menu-pop, .seat-tag, button, select, input');
+            if (!overHud) {
+              const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+              const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+              const curve = (v) => {
+                const a = Math.max(0, Math.abs(v) - 0.06) / 0.94;
+                return Math.sign(v) * Math.pow(a, 1.2);
+              };
+              this.targetFpYaw = Math.max(-1.15, Math.min(1.15, curve(nx) * 0.82));
+              this.targetFpPitch = Math.max(-0.46, Math.min(0.32, -0.06 - curve(ny) * 0.28));
+            }
+          }
+        }
         if (!this.activePointers.has(e.pointerId)) return;
         this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (this.activePointers.size >= 2) {
@@ -5918,24 +6060,7 @@
           this.lastPinchDist = d;
           return;
         }
-        if (this.isCameraLocked()) return;
-        if (!this.dragging) {
-          // Option 1: Free-cursor head look in 1st-person (pauses cleanly when hovering HUD panels/buttons)
-          if (this.camMode === 'seat' && e.pointerType === 'mouse' && !document.body.classList.contains('is-mobile')) {
-            const overHud = e.target && e.target.closest && e.target.closest('#top-bar, #action-panel, #side-drawer, #role-popover, .top-drop-pop, #mobile-menu-pop, .seat-tag, button, select, input');
-            if (!overHud) {
-              const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-              const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
-              const curve = (v) => {
-                const a = Math.max(0, Math.abs(v) - 0.07) / 0.93;
-                return Math.sign(v) * Math.pow(a, 1.25);
-              };
-              this.targetFpYaw = Math.max(-1.15, Math.min(1.15, curve(nx) * 0.78));
-              this.targetFpPitch = Math.max(-0.56, Math.min(0.22, -0.15 - curve(ny) * 0.30));
-            }
-          }
-          return;
-        }
+        if (this.isCameraLocked() || !this.dragging) return;
         const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
         this.lastX = e.clientX; this.lastY = e.clientY;
         const mob = document.body.classList.contains('is-mobile');
@@ -6028,7 +6153,7 @@
             }
           }
         }
-        const eyeX = sx, eyeY = 2.28 + fpStandY + Math.sin(t * 1.1) * 0.012 + sy, eyeZ = 5.55 + fpKickZ;
+        const eyeX = sx, eyeY = 1.12 + fpStandY + Math.sin(t * 1.1) * 0.010 + sy, eyeZ = 5.48 + fpKickZ;
         this.camera.position.set(eyeX, eyeY, eyeZ);
         const dirX = Math.sin(this.fpYaw) * Math.cos(this.fpPitch);
         const dirY = Math.sin(this.fpPitch);
@@ -6078,6 +6203,18 @@
           dp.setX(d, dp.getX(d) + Math.sin(t * 0.5 + sd.ph) * 0.0018);
         }
         dp.needsUpdate = true;
+      }
+      if (this.kremlinSnow && this.kremlinSnowSeeds) {
+        const sp = this.kremlinSnow.geometry.attributes.position;
+        for (let k = 0; k < this.kremlinSnowSeeds.length; k++) {
+          const sd = this.kremlinSnowSeeds[k];
+          let y = sp.getY(k) - sd.sp * 0.011;
+          let x = sp.getX(k) + Math.sin(t * 0.8 + sd.ph) * 0.0038 + sd.dr * 0.002;
+          if (y < 2.72) { y = 7.52; x = (Math.random() - 0.5) * 6.35; }
+          if (x > 3.18) x = -3.18; else if (x < -3.18) x = 3.18;
+          sp.setY(k, y); sp.setX(k, x);
+        }
+        sp.needsUpdate = true;
       }
 
       if (this.activeExec) {
@@ -6135,7 +6272,20 @@
       }
       if (this.trackerPawn.userData.targetX !== undefined) this.trackerPawn.position.x += (this.trackerPawn.userData.targetX - this.trackerPawn.position.x) * 0.14;
       if (this.trackerMat) {
-        const dangerTracker = (typeof G !== 'undefined' && G.tracker === 2);
+        if (this.chaosFlashTime > 0) this.chaosFlashTime = Math.max(0, this.chaosFlashTime - 0.016);
+        if (this.invFolder) {
+          const iv = this.invFolder;
+          iv.t = Math.min(1, iv.t + 0.016 / iv.dur);
+          const ease = 1 - Math.pow(1 - iv.t, 3);
+          iv.mesh.position.lerpVectors(iv.start, iv.end, ease);
+          iv.mesh.position.y = 0.085 + Math.sin(ease * Math.PI) * 0.14;
+          iv.mesh.rotation.y = ease * Math.PI * 0.45;
+          if (iv.t >= 1) {
+            iv.hold -= 0.016;
+            if (iv.hold <= 0) this.clearInvFolder();
+          }
+        }
+        const dangerTracker = (typeof G !== 'undefined' && G.tracker === 2) || (this.chaosFlashTime > 0);
         if (dangerTracker) {
           const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
           this.trackerMat.emissive.setHex(0xd9261c);
@@ -6258,20 +6408,20 @@
                 rig.armL.elbow.rotation.x += (-0.18 - rig.armL.elbow.rotation.x) * 0.36;
               }
             } else {
-              // Collapse: Slump forward lifelessly over their edge of the table
-              tgtBgY = -0.14;
-              tgtBgZ = 0.30;
-              tLeanX = 0.88;
-              tHeadX = 0.36;
-              tHeadY = 0.56;
-              tHeadZ = 0.30;
+              // Collapse: Slump forward lifelessly resting ON TOP of their edge of the table (zero clipping)
+              tgtBgY = 0.06;
+              tgtBgZ = 0.08;
+              tLeanX = 0.60;
+              tHeadX = 0.24;
+              tHeadY = 0.54;
+              tHeadZ = 0.28;
               if (rig) {
-                rig.armR.pivot.rotation.x += (-1.12 - rig.armR.pivot.rotation.x) * 0.14;
-                rig.armR.pivot.rotation.z += (0.28 - rig.armR.pivot.rotation.z) * 0.14;
-                rig.armR.elbow.rotation.x += (-0.38 - rig.armR.elbow.rotation.x) * 0.14;
-                rig.armL.pivot.rotation.x += (-1.18 - rig.armL.pivot.rotation.x) * 0.14;
-                rig.armL.pivot.rotation.z += (-0.28 - rig.armL.pivot.rotation.z) * 0.14;
-                rig.armL.elbow.rotation.x += (-0.32 - rig.armL.elbow.rotation.x) * 0.14;
+                rig.armR.pivot.rotation.x += (-1.28 - rig.armR.pivot.rotation.x) * 0.14;
+                rig.armR.pivot.rotation.z += (0.26 - rig.armR.pivot.rotation.z) * 0.14;
+                rig.armR.elbow.rotation.x += (-0.30 - rig.armR.elbow.rotation.x) * 0.14;
+                rig.armL.pivot.rotation.x += (-1.32 - rig.armL.pivot.rotation.x) * 0.14;
+                rig.armL.pivot.rotation.z += (-0.26 - rig.armL.pivot.rotation.z) * 0.14;
+                rig.armL.elbow.rotation.x += (-0.26 - rig.armL.elbow.rotation.x) * 0.14;
               }
             }
             const spd = (ex.fired && ex.elapsed < 3.08) ? 0.36 : 0.13;
@@ -6286,22 +6436,22 @@
               rig.headGroup.rotation.z += (tHeadZ - rig.headGroup.rotation.z) * spd;
             }
           } else if (dead) {
-            // Permanent lifeless slump forward over the player's edge of the table
-            bg.position.y += (-0.14 - bg.position.y) * 0.08;
-            bg.position.z += (0.30 - bg.position.z) * 0.08;
+            // Permanent lifeless slump resting ON TOP of the player's table edge (zero clipping)
+            bg.position.y += (0.06 - bg.position.y) * 0.08;
+            bg.position.z += (0.08 - bg.position.z) * 0.08;
             bg.rotation.x += (0 - bg.rotation.x) * 0.08;
             if (rig) {
-              rig.upperBody.rotation.x += (0.88 - rig.upperBody.rotation.x) * 0.08;
+              rig.upperBody.rotation.x += (0.60 - rig.upperBody.rotation.x) * 0.08;
               rig.upperBody.rotation.y += (0 - rig.upperBody.rotation.y) * 0.08;
-              rig.headGroup.rotation.x += (0.36 - rig.headGroup.rotation.x) * 0.08;
-              rig.headGroup.rotation.y += (0.56 - rig.headGroup.rotation.y) * 0.08;
-              rig.headGroup.rotation.z += (0.30 - rig.headGroup.rotation.z) * 0.08;
-              rig.armR.pivot.rotation.x += (-1.12 - rig.armR.pivot.rotation.x) * 0.08;
-              rig.armR.pivot.rotation.z += (0.28 - rig.armR.pivot.rotation.z) * 0.08;
-              rig.armR.elbow.rotation.x += (-0.38 - rig.armR.elbow.rotation.x) * 0.08;
-              rig.armL.pivot.rotation.x += (-1.18 - rig.armL.pivot.rotation.x) * 0.08;
-              rig.armL.pivot.rotation.z += (-0.28 - rig.armL.pivot.rotation.z) * 0.08;
-              rig.armL.elbow.rotation.x += (-0.32 - rig.armL.elbow.rotation.x) * 0.08;
+              rig.headGroup.rotation.x += (0.24 - rig.headGroup.rotation.x) * 0.08;
+              rig.headGroup.rotation.y += (0.54 - rig.headGroup.rotation.y) * 0.08;
+              rig.headGroup.rotation.z += (0.28 - rig.headGroup.rotation.z) * 0.08;
+              rig.armR.pivot.rotation.x += (-1.28 - rig.armR.pivot.rotation.x) * 0.08;
+              rig.armR.pivot.rotation.z += (0.26 - rig.armR.pivot.rotation.z) * 0.08;
+              rig.armR.elbow.rotation.x += (-0.30 - rig.armR.elbow.rotation.x) * 0.08;
+              rig.armL.pivot.rotation.x += (-1.32 - rig.armL.pivot.rotation.x) * 0.08;
+              rig.armL.pivot.rotation.z += (-0.26 - rig.armL.pivot.rotation.z) * 0.08;
+              rig.armL.elbow.rotation.x += (-0.26 - rig.armL.elbow.rotation.x) * 0.08;
             }
           } else {
             // Alive: stand tall if executing, otherwise sit naturally at chair
@@ -6484,6 +6634,17 @@
                     targetHeadX += 0.10 * env;
                     tSX -= 0.48 * env; tEX += 0.35 * env;
                     headLerpY = 0.28; headLerpX = 0.22;
+                  } else if (react.type === 'dismay') {
+                    // Visceral dismay/shock when declaring a Communist investigation: recoil back, slow grim headshake, accusing glance
+                    targetLeanX -= 0.24 * env;
+                    if (react.targetSeat >= 0 && this.seatPositions[react.targetSeat]) {
+                      const locD = m.worldToLocal(this.seatPositions[react.targetSeat].clone());
+                      targetHeadY = Math.max(-0.85, Math.min(0.85, Math.atan2(locD.x, Math.max(0.2, locD.z)) * 0.85));
+                    }
+                    targetHeadY += Math.sin(prog * Math.PI * 4.0) * 0.22 * env;
+                    targetHeadX -= 0.16 * env;
+                    tSX -= 0.56 * env; tEX += 0.34 * env;
+                    headLerpY = 0.26; headLerpX = 0.22;
                   } else if (react.type === 'shrug') {
                     // Defensive palms-up arm lift + slight head tilt
                     targetLeanX -= 0.06 * env;
@@ -6508,11 +6669,26 @@
             rig.armR.elbow.rotation.x += (tEX - rig.armR.elbow.rotation.x) * 0.18;
             rig.armR.elbow.rotation.y += (tEY - rig.armR.elbow.rotation.y) * 0.18;
 
-            // Subtle idle life on left arm resting on armrest
+            // Live Multiplayer VC Avatar Body Language: expressive lean, head cadence & two-hand gestures!
+            if (isVcTalking && !this.activeExec) {
+              const vcWave = Math.sin(t * 6.4 + i * 1.3);
+              const vcWave2 = Math.cos(t * 4.3 + i * 2.1);
+              rig.upperBody.rotation.x += ((targetLeanX + 0.095 + vcWave2 * 0.025) - rig.upperBody.rotation.x) * 0.14;
+              rig.headGroup.rotation.x += ((targetHeadX - 0.06 + vcWave * 0.075) - rig.headGroup.rotation.x) * 0.20;
+              rig.headGroup.rotation.z += ((vcWave2 * 0.065) - rig.headGroup.rotation.z) * 0.16;
+              if (!reach && !holdingCards) {
+                rig.armR.pivot.rotation.x += ((rRest.sx - 0.34 - Math.abs(vcWave) * 0.24) - rig.armR.pivot.rotation.x) * 0.18;
+                rig.armR.elbow.rotation.x += ((rRest.ex + 0.22 + vcWave * 0.18) - rig.armR.elbow.rotation.x) * 0.18;
+              }
+            }
+
+            // Subtle idle life on left arm resting on armrest (elevates into conversational gestures on live VC)
             const lRest = rig.armL.rest;
-            const speakGesture = isSpeaking ? Math.sin(t * 5.2 + i) * 0.08 : 0;
-            rig.armL.pivot.rotation.x += ((lRest.sx - speakGesture) - rig.armL.pivot.rotation.x) * 0.14;
-            rig.armL.elbow.rotation.x += ((lRest.ex - speakGesture * 0.6) - rig.armL.elbow.rotation.x) * 0.14;
+            const speakGesture = isVcTalking
+              ? (0.28 + Math.abs(Math.cos(t * 5.8 + i * 1.7)) * 0.24)
+              : (isSpeaking ? Math.sin(t * 5.2 + i) * 0.08 : 0);
+            rig.armL.pivot.rotation.x += ((lRest.sx - speakGesture) - rig.armL.pivot.rotation.x) * 0.16;
+            rig.armL.elbow.rotation.x += ((lRest.ex + (isVcTalking ? 0.20 + Math.sin(t * 5.1 + i) * 0.16 : -speakGesture * 0.6)) - rig.armL.elbow.rotation.x) * 0.16;
 
             // Animate Henry's rising briar pipe smoke
             if (rig.pipeSmoke) {
@@ -8128,6 +8304,45 @@
       const secP = this.players[this.sec];
       const premP = this.prem !== null ? this.players[this.prem] : null;
 
+      // Subtle MP "Your Turn" brass ping: fires ONLY if you're the last human left to vote, OR after 15s idle on your turn
+      if (NET.active && amHumanAlive && !this.winner) {
+        const myActionNow =
+          (this.phase === 'nominate' && this.sec === this.mySeatIdx) ||
+          (this.phase === 'voting' && !votedSeats.includes(this.mySeatIdx)) ||
+          (this.phase === 'legislative_sec' && this.sec === this.mySeatIdx) ||
+          (this.phase === 'legislative_prem' && this.prem === this.mySeatIdx) ||
+          (this.phase === 'veto_confirm' && this.sec === this.mySeatIdx) ||
+          ((this.phase === 'power' || this.phase === 'power_inv_declare') && this.sec === this.mySeatIdx);
+        const turnKey = `${this.round}:${this.phase}:${this.sec}:${this.prem}`;
+        if (myActionNow) {
+          if (this._mpPingKey !== turnKey) {
+            this._mpPingKey = turnKey;
+            this._mpPinged = false;
+            clearTimeout(this._mpPingTimer);
+            this._mpPingTimer = setTimeout(() => {
+              if (this._mpPingKey === turnKey && !this._mpPinged && !this.winner) {
+                this._mpPinged = true;
+                AUDIO.playFoley('turnPing');
+              }
+            }, 15000);
+          }
+          // Immediate gentle ping if voting & you are the LAST alive human left!
+          if (this.phase === 'voting' && !this._mpPinged) {
+            const aliveHumans = this.players.filter(p => p.alive && p.isHuman);
+            const othersAllVoted = aliveHumans.length > 1 && aliveHumans.every(p => p.idx === this.mySeatIdx || votedSeats.includes(p.idx));
+            if (othersAllVoted) {
+              this._mpPinged = true;
+              clearTimeout(this._mpPingTimer);
+              AUDIO.playFoley('turnPing');
+            }
+          }
+        } else {
+          this._mpPingKey = '';
+          this._mpPinged = false;
+          clearTimeout(this._mpPingTimer);
+        }
+      }
+
       if (NET.active && NET.isSpectator && !this.winner) {
         const openBots = this.players.filter(p => !p.isHuman && p.alive);
         const btns = [];
@@ -8441,6 +8656,14 @@
         if (fx.enteredSZ) setTimeout(() => AUDIO.playFoley('stalinZone'), 420);
       } else if (fx.kind === 'executeAnim') {
         SCENE.triggerExecution(fx.shooter, fx.target, !!fx.wasStalin);
+      } else if (fx.kind === 'invPass') {
+        SCENE.triggerInvestigationPass(fx.from, fx.to);
+      } else if (fx.kind === 'invClear') {
+        SCENE.clearInvFolder();
+      } else if (fx.kind === 'vetoPush') {
+        SCENE.triggerVetoPush(fx.from, fx.to);
+      } else if (fx.kind === 'chaosSlam') {
+        SCENE.triggerChaosSlam();
       } else if (fx.kind === 'foley') {
         AUDIO.playFoley(fx.sound);
       } else if (fx.kind === 'endWin') {
@@ -8828,6 +9051,7 @@
     triggerChaos() {
       this.tracker = 0; this.lastSec = null; this.lastPrem = null;
       this.ensureDeck(); const top = this.deck.pop();
+      this.emitFX({ kind: 'chaosSlam', card: top });
       this.log(`CHAOS! Top-deck ${top === 'W' ? 'WHITE ★' : 'COMMUNIST ☭'} policy enacted automatically.`, top);
       this.enactPolicy(top, true);
     },
@@ -8877,6 +9101,7 @@
 
     handleVetoRequest() {
       this.stopTurnTimer(); this.phase = 'veto_confirm';
+      this.emitFX({ kind: 'vetoPush', from: this.prem, to: this.sec });
       this.speak(this.prem, 'REQUESTING VETO.');
       this.renderClientActionDock(); this.broadcastState();
       if (this.players[this.sec].isHuman) {
@@ -9100,6 +9325,7 @@
 
       if (pw === 'investigate') {
         tgt.investigated = true;
+        this.emitFX({ kind: 'invPass', from: targetIdx, to: this.sec });
         this.pendingInvTarget = targetIdx;
         this.pendingInvTrueParty = tgt.party;
         if (secP.isHuman) {
@@ -9150,6 +9376,14 @@
       ORIG_AI.observeInvestigation(this, this.sec, this.pendingInvTarget, declared, this.pendingInvTrueParty);
       secP.dossier.investigations.push(`R${this.round}: Checked ${tgt.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
       tgt.dossier.investigations.push(`R${this.round}: Checked by ${secP.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
+      this.emitFX({ kind: 'invClear' });
+      if (declared === 'C') {
+        this.emitFX({ kind: 'foley', sound: 'invCommDismay' });
+        this.emitFX({ kind: 'reactions', list: [
+          { seat: this.sec, type: 'dismay', delay: 40, target: this.pendingInvTarget },
+          { seat: this.pendingInvTarget, type: 'shrug', delay: 220 }
+        ]});
+      }
       this.speak(this.sec, `${tgt.name} = ${declared === 'W' ? 'WHITE ★' : 'COMM ☭'}.`);
       UI.showToast(`${secP.name} declared ${tgt.name}: ${declared === 'W' ? '★ WHITE' : '☭ COMMUNIST'}`, declared);
       this.log(`${secP.name} investigated ${tgt.name} and declared: ${declared === 'W' ? 'WHITE ★' : '☭ COMMUNIST'}.`, declared);
@@ -9355,14 +9589,13 @@
       const tearPeel = document.getElementById('rr-tear-peel');
       const card = document.getElementById('rr-card');
       const banner = document.getElementById('rr-prompt-banner');
-      const contBtn = document.getElementById('rr-continue-btn');
       const me = G.players[G.mySeatIdx];
       if (!ov || !stage || !tearZone || !tearRem || !tearPeel || !card || !me || !me.role || G.mode === 'watch') {
         if (onDone) onDone();
         return;
       }
       const isS = me.role === 'S', isC = me.role === 'C';
-      card.className = 'rr-card-ornate ' + (isS ? 'role-S' : isC ? 'role-C' : 'role-W');
+      card.className = 'rr-card-ornate neutral-peek ' + (isS ? 'role-S' : isC ? 'role-C' : 'role-W');
       document.getElementById('rr-seal').textContent = (isS || isC) ? '☭' : '★';
       document.getElementById('rr-role-title').textContent = isS ? 'STALIN' : isC ? 'COMMUNIST' : 'WHITE';
 
@@ -9410,7 +9643,6 @@
       const vcNote = document.getElementById('rr-vc-note');
       if (vcNote) vcNote.classList.toggle('hidden', !isMP);
       if (timerTrack) timerTrack.classList.toggle('hidden', !isMP);
-      if (contBtn) contBtn.classList.add('hidden');
       if (isMP) {
         AUDIO.openingRevealMuted = true;
         AUDIO.syncDeadMute();
@@ -9464,15 +9696,12 @@
         if (step === 'revealed') return;
         step = 'revealed';
         readyToDismiss = !fromActivePointer;
-        card.classList.remove('dragging');
+        card.classList.remove('dragging', 'neutral-peek');
         card.style.transform = '';
         stage.className = 'rr-stage state-revealed';
         AUDIO.playFoley((isS || isC) ? 'cardRevealC' : 'cardRevealW');
-        if (banner) banner.textContent = isMP ? 'MEMORIZE YOUR IDENTITY' : 'IDENTITY REVEALED';
-        if (!isMP) {
-          if (contBtn) contBtn.classList.remove('hidden');
-          if (cdEl) cdEl.textContent = 'CLICK ANYWHERE OR PRESS BEGIN MATCH';
-        }
+        if (banner) banner.textContent = isMP ? 'MEMORIZE YOUR IDENTITY' : 'CLICK ANYWHERE TO CONTINUE';
+        if (!isMP && cdEl) cdEl.textContent = '';
       };
 
       // Step 1: Smooth tear-as-you-go horizontal drag (with incremental fiber-rip SFX every ~18px)
@@ -9540,6 +9769,7 @@
         const dy = cDrag.startY - e.clientY; // positive when pulling UP
         cDrag.moved = Math.max(cDrag.moved, Math.abs(dy));
         pullPx = Math.max(0, Math.min(205, cDrag.startPull + dy));
+        if (pullPx >= 46) card.classList.remove('neutral-peek');
         const sc = 1 + (pullPx / 205) * 0.03;
         card.style.transform = `translateY(${(-46 - pullPx).toFixed(1)}px) scale(${sc.toFixed(3)})`;
         if (Math.abs(e.clientY - cDrag.lastSfxY) >= 24) {
@@ -9587,7 +9817,6 @@
         tearZone.onpointerdown = tearZone.onpointermove = tearZone.onpointerup = tearZone.onpointercancel = null;
         card.onpointerdown = card.onpointermove = card.onpointerup = card.onpointercancel = null;
         ov.onpointerdown = null;
-        if (contBtn) contBtn.onclick = null;
         ov.classList.add('hidden');
         stage.className = 'rr-stage state-sealed';
         if (AUDIO.openingRevealMuted) {
@@ -9617,12 +9846,7 @@
             finishReveal();
           }
         };
-        if (contBtn) {
-          contBtn.onclick = (e) => {
-            e.stopPropagation();
-            if (step === 'revealed') finishReveal();
-          };
-        }
+
       }
     },
 
@@ -10068,6 +10292,30 @@
     }
   }
   document.getElementById('btn-copy-code').addEventListener('click', () => copyRoomCode(document.getElementById('btn-copy-code')));
+  document.getElementById('btn-copy-link')?.addEventListener('click', () => {
+    if (!NET.roomCode) return;
+    const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(NET.roomCode)}`;
+    const btn = document.getElementById('btn-copy-link');
+    const done = () => { if (btn) { const orig = btn.textContent; btn.textContent = 'Link Copied!'; setTimeout(() => { btn.textContent = orig; }, 1600); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => {});
+    } else {
+      try { const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done(); } catch (e) {}
+    }
+  });
+  // Auto-open Online Join panel and pre-fill room code if opened via ?room=XXXX invite link
+  (() => {
+    const inviteRoom = new URLSearchParams(location.search).get('room');
+    if (inviteRoom && inviteRoom.trim()) {
+      const code = inviteRoom.trim().toUpperCase().slice(0, 8);
+      const multiBtn = document.querySelector('#mode-pills [data-mode="multi"]');
+      if (multiBtn) multiBtn.click();
+      const inp = document.getElementById('inp-room-code');
+      if (inp) { inp.value = code; inp.focus(); }
+      const st = document.getElementById('entry-online-status');
+      if (st) st.textContent = `Invite link loaded for room ${code} — click Join Room!`;
+    }
+  })();
   document.getElementById('hud-room-code').addEventListener('click', () => copyRoomCode(document.getElementById('hud-room-code')));
   document.getElementById('btn-leave-lobby').addEventListener('click', async () => {
     await NET.disconnect();
