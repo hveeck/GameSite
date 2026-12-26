@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.3</title>
+<title>SNEAKY STALIN 3D — v3.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -987,7 +987,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.3 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.4 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1116,7 +1116,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.3</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.4</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1231,7 +1231,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v3.3</div>
+      <div class="title-stamp">MOSCOW · 1953 · v3.4</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1363,7 +1363,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.3</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.4</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -6054,7 +6054,8 @@
       const slotW = isW ? 148 : 134, slotH = 196, gap = isW ? 26 : 18;
       const startX = (1024 - (slots * slotW + (slots - 1) * gap)) / 2;
       const cx = startX + index * (slotW + gap) + slotW / 2;
-      const cy = 100 + slotH / 2;
+      const slotY = isW ? 82 : 94;
+      const cy = slotY + slotH / 2;
       const wx = (cx / 1024 - 0.5) * 4.1;
       const wz = (isW ? -1.05 : 0.85) + (cy / 384 - 0.5) * 1.54;
       return new THREE.Vector3(wx, 0.118, wz);
@@ -7409,7 +7410,10 @@
               const isPrivComm = priv[t] === 'communist';
               const inAnyDispute = disputes.some(d => d.p1 === t || d.p2 === t);
               const whitesPassed = (og.policyHistory || []).filter(h => (h.president === t || h.chancellor === t) && h.policy === 'white').length;
-              let U = 3.2 * pS + 1.15 * (pF - pS) + (isPrivComm ? 1.4 : 0) + (inAnyDispute ? 0.35 : 0) - Math.min(0.6, whitesPassed * 0.22) + Math.random() * 0.08;
+              const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
+              // Game theory: in Stalin Zone, prioritize killing Stalin over shooting Confirmed Not Stalin (unless 5 Comm crunch or no non-CNS suspects)
+              const cnsPenalty = (isCns && og.communistPolicies < 5) ? 1.35 : (isCns ? 0.45 : 0);
+              let U = 3.6 * pS + 1.15 * (pF - pS) + (isPrivComm ? 1.25 : 0) + (inAnyDispute ? 0.35 : 0) - cnsPenalty - Math.min(0.65, whitesPassed * 0.24) + Math.random() * 0.07;
               if (U > bestU) { bestU = U; best = t; }
             }
             return best;
@@ -7629,6 +7633,21 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
+        // v3.4 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
+          const B = this.eng.BRAIN;
+          for (let h = 0; h < B.H; h++) {
+            const sRole = B.hRole[h][sec];
+            const pRole = B.hRole[h][prem];
+            const mult = (sRole === 0 && pRole === 0) ? 0.02 : ((sRole !== 0 && pRole !== 0) ? 0.80 : 1.35);
+            B.wPub[h] *= mult;
+            if (B.wObs) {
+              for (let o = 0; o < B.wObs.length; o++) {
+                if (o !== sec && o !== prem && B.wObs[o]) B.wObs[o][h] *= mult;
+              }
+            }
+          }
+        }
       } catch (e) {}
     },
 
@@ -7663,7 +7682,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v3.3 Hard logic: a White Secretary never falsely declares another White Communist
+        // v3.4 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7710,13 +7729,13 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v3.3: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v3.4: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
               pick = cnsElig[0].idx;
-            } else if (isBad(pick) || isAccusedComm(pick)) {
-              const cleanElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx));
+            } else if (isBad(pick) || isAccusedComm(pick) || BRAIN.inActiveFeud(pick)) {
+              const cleanElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
               if (cleanElig.length) {
                 cleanElig.sort((a, b) => {
                   const sa = (v && v.F ? v.F[a.idx] : 0.35) + (inSZ && !BRAIN.cns.has(a.idx) ? (v && v.S ? v.S[a.idx] * 3.5 : 0.4) : 0) - (BRAIN.cns.has(a.idx) && inSZ ? 0.5 : 0);
@@ -7739,43 +7758,86 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v3.3 Sharpened White Voting Guard: Accused-Communist, Active-Feud & Stalin-Zone discipline
+          // v3.4 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
-          if (me && me.role === 'W' && res === true && botIdx !== g3d.sec && botIdx !== g3d.prem) {
+          if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
             const v = this.eng.brainView(botIdx);
+            const pF = (v && v.F) ? v.F : [];
             const pS = (v && v.S && typeof v.S[g3d.prem] === 'number') ? v.S[g3d.prem] : 0;
-            const pFSec = (v && v.F && typeof v.F[g3d.sec] === 'number') ? v.F[g3d.sec] : 0;
-            const pFPrem = (v && v.F && typeof v.F[g3d.prem] === 'number') ? v.F[g3d.prem] : 0;
+            const pFSec = typeof pF[g3d.sec] === 'number' ? pF[g3d.sec] : 0.35;
+            const pFPrem = typeof pF[g3d.prem] === 'number' ? pF[g3d.prem] : 0.35;
             const priv = (og.botInvestigations && og.botInvestigations[botIdx]) || {};
             const disp = og.disputes || [];
             const invLog = og.invLog || [];
+            const n = g3d.players.length;
             const feudTicket = disp.some(d => (d.p1 === botIdx && (d.p2 === g3d.sec || d.p2 === g3d.prem)) || (d.p2 === botIdx && (d.p1 === g3d.sec || d.p1 === g3d.prem)));
             const isCrediblyAccused = (idx) => invLog.some(iv =>
               iv.target === idx && iv.declared === 'Communist' &&
-              (iv.by === botIdx || (v && v.F ? (v.F[iv.by] || 0) < 0.65 : true))
+              (iv.by === botIdx || (typeof pF[iv.by] === 'number' ? pF[iv.by] < 0.65 : true))
+            );
+            // Helper: is player in an unresolved feud where their opponent is NOT already proven evil (pF < 0.80)?
+            const inUnresolvedFeud = (idx) => BRAIN.feuds.some(f => {
+              if (!g3d.players[f.a]?.alive || !g3d.players[f.b]?.alive) return false;
+              if (f.a !== idx && f.b !== idx) return false;
+              const opp = f.a === idx ? f.b : f.a;
+              return (typeof pF[opp] === 'number' ? pF[opp] < 0.80 : true);
+            });
+            // Find next alive Secretary in rotation for lookahead coordination
+            let nextSec = -1;
+            for (let step = 1; step <= n; step++) {
+              const cand = (g3d.sec + step) % n;
+              if (g3d.players[cand] && g3d.players[cand].alive) { nextSec = cand; break; }
+            }
+            const pFNext = (nextSec >= 0 && typeof pF[nextSec] === 'number') ? pF[nextSec] : 0.35;
+            const nextIsClean = nextSec >= 0 && pFNext < 0.30 && !inUnresolvedFeud(nextSec) && !isCrediblyAccused(nextSec) && priv[nextSec] !== 'communist';
+            const nextIsSketchy = nextSec >= 0 && (pFNext > 0.52 || inUnresolvedFeud(nextSec) || isCrediblyAccused(nextSec) || priv[nextSec] === 'communist');
+            const anyCleanCnsElig = g3d.players.some(p =>
+              g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) &&
+              (typeof pF[p.idx] === 'number' ? pF[p.idx] < 0.48 : true) &&
+              !isCrediblyAccused(p.idx) && !inUnresolvedFeud(p.idx) && priv[p.idx] !== 'communist'
             );
 
-            if (g3d.tracker < 2) {
-              if (priv[g3d.sec] === 'communist' || priv[g3d.prem] === 'communist' || feudTicket) return false;
-              // Reject tickets containing someone publicly accused of being a Communist by a non-discredited investigator
-              if (isCrediblyAccused(g3d.sec) || isCrediblyAccused(g3d.prem)) return false;
-              // Reject active policy-feud tickets when either player carries elevated suspicion
-              if ((BRAIN.inActiveFeud(g3d.sec) && pFSec > 0.46) || (BRAIN.inActiveFeud(g3d.prem) && pFPrem > 0.46)) return false;
+            // A) SMART YES OVERRIDES (prevent paranoid Chaos loops & skip sketchy upcoming Secretaries)
+            if (res === false) {
+              const ticketClean = !feudTicket && priv[g3d.sec] !== 'communist' && priv[g3d.prem] !== 'communist' &&
+                !isCrediblyAccused(g3d.sec) && !isCrediblyAccused(g3d.prem) &&
+                !inUnresolvedFeud(g3d.sec) && !inUnresolvedFeud(g3d.prem);
+              // 1. At tracker=2 & 5 Comm, a CNS Premier (can't lose to Stalin + has Veto!) beats a fatal Chaos flip
+              if (g3d.tracker === 2 && g3d.comm >= 5 && BRAIN.cns.has(g3d.prem) && priv[g3d.prem] !== 'communist') {
+                return true;
+              }
+              // 2. Clean CNS ticket in Stalin Zone when nextSec is NOT dramatically cleaner -> smart YES
+              if (g3d.comm >= 3 && BRAIN.cns.has(g3d.prem) && ticketClean && pFSec < 0.36 && pFPrem < 0.36 && !(g3d.tracker < 2 && nextIsClean && pFNext < pFSec - 0.16)) {
+                return true;
+              }
+              // 3. Clean safe ticket right before a sketchy Secretary -> vote YES to block passing the gavel to a suspect!
+              const safeInSZ = (g3d.comm < 3) || BRAIN.cns.has(g3d.prem) || (!anyCleanCnsElig && pS < 0.12);
+              if (ticketClean && safeInSZ && pFSec < 0.34 && pFPrem < 0.34 && nextIsSketchy) {
+                return true;
+              }
             }
-            if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem)) {
-              // Even at tracker === 2, never gamble on a credibly accused Premier or extreme Stalin suspect
-              if (isCrediblyAccused(g3d.prem) || pS >= 0.34) return false;
+
+            // B) HARD NO GUARDS (Feud Box, Accused Comm, CNS Discipline & Coordinate-NO to Better Secretary)
+            if (res === true) {
               if (g3d.tracker < 2) {
-                const n = g3d.players.length;
-                // Red flag if Secretary bypassed a clean eligible CNS Premier
-                const anyCleanCnsElig = g3d.players.some(p =>
-                  g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isCrediblyAccused(p.idx) && !BRAIN.inActiveFeud(p.idx)
-                );
-                if (anyCleanCnsElig && (pFSec > 0.28 || pS > 0.10)) return false;
-                const stalinLimit = n >= 9 ? 0.14 : (n >= 7 ? 0.17 : 0.23);
-                if (pS >= stalinLimit) return false;
-                if (pFSec > 0.42 || pFPrem > 0.42) return false;
+                if (priv[g3d.sec] === 'communist' || priv[g3d.prem] === 'communist' || feudTicket) return false;
+                if (isCrediblyAccused(g3d.sec) || isCrediblyAccused(g3d.prem)) return false;
+                // Put BOTH halves of an unresolved policy feud in the box — one of them is 100% Communist
+                if (inUnresolvedFeud(g3d.sec) || inUnresolvedFeud(g3d.prem)) return false;
+                // Coordinate NO in Stalin Zone / Execution Gun rounds (3-4 Comm) to hand the gavel to a much cleaner nextSec
+                if (g3d.comm >= 3 && nextIsClean && pFSec > 0.38 && pFNext < pFSec - 0.14) return false;
+              }
+              if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem)) {
+                // Even at tracker=2, never gamble on a credibly accused Premier or extreme Stalin suspect (unless 5 Comm fatal chaos)
+                if (isCrediblyAccused(g3d.prem) || (pS >= 0.34 && g3d.comm < 5)) return false;
+                if (g3d.tracker < 2) {
+                  // Hard CNS discipline: if a trustworthy CNS is eligible, Whites do NOT risk an unconfirmed Premier
+                  if (anyCleanCnsElig) return false;
+                  const stalinLimit = n >= 9 ? 0.14 : (n >= 7 ? 0.17 : 0.23);
+                  if (pS >= stalinLimit) return false;
+                  if (pFSec > 0.42 || pFPrem > 0.42) return false;
+                }
               }
             }
           }
