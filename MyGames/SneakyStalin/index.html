@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.4</title>
+<title>SNEAKY STALIN 3D — v3.5.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -987,7 +987,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.4 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.5.5 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1116,7 +1116,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.4</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.5.5</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1231,7 +1231,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v3.4</div>
+      <div class="title-stamp">MOSCOW · 1953 · v3.5.5</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1363,7 +1363,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.4</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.5.5</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -6338,12 +6338,15 @@
                 return Math.sign(v) * Math.pow(a, 1.2);
               };
               this.targetFpYaw = Math.max(-1.15, Math.min(1.15, curve(nx) * 0.82));
-              // Tight vertical clamp + top/bottom HUD deadzone so voting below or clicking top options never tilts camera off the table
+              // Asymmetric vertical look: UP stays tight & top-bar protected, DOWN opens smoothly to inspect table & boards
               const yRatio = e.clientY / Math.max(1, window.innerHeight);
-              const inVerticalHudBand = (yRatio < 0.14 || yRatio > 0.78);
-              this.targetFpPitch = inVerticalHudBand
-                ? -0.06
-                : Math.max(-0.14, Math.min(0.03, -0.06 - curve(ny) * 0.085));
+              if (yRatio < 0.14) {
+                this.targetFpPitch = -0.06;
+              } else if (ny < 0) {
+                this.targetFpPitch = Math.min(0.03, -0.06 - curve(ny) * 0.09);
+              } else {
+                this.targetFpPitch = Math.max(-0.42, -0.06 - curve(ny) * 0.36);
+              }
             }
           }
         }
@@ -7122,8 +7125,12 @@
 
     isEvil(hyp, idx) { return hyp.s === idx || !!(hyp.cMask & (1 << idx)); },
 
+    activeFeudCount(idx) {
+      return this.feuds.filter(f => G.players[f.a]?.alive && G.players[f.b]?.alive && (f.a === idx || f.b === idx)).length;
+    },
+
     inActiveFeud(idx) {
-      return this.feuds.some(f => G.players[f.a]?.alive && G.players[f.b]?.alive && (f.a === idx || f.b === idx));
+      return this.activeFeudCount(idx) > 0;
     },
 
     view(observerIdx = -1) {
@@ -7161,6 +7168,10 @@
 
     observeInvestigation(invIdx, targetIdx, claimedParty, trueParty) {
       this.invDeclared[targetIdx] = { by: invIdx, party: claimedParty };
+      if (claimedParty === 'C') {
+        const dup = this.feuds.some(f => (f.a === invIdx && f.b === targetIdx && f.type === 'inv'));
+        if (!dup) this.feuds.push({ a: invIdx, b: targetIdx, type: 'inv' });
+      }
       const priv = this.bot[invIdx];
       if (priv) {
         for (let h = 0; h < this.hyps.length; h++) {
@@ -7411,9 +7422,14 @@
               const inAnyDispute = disputes.some(d => d.p1 === t || d.p2 === t);
               const whitesPassed = (og.policyHistory || []).filter(h => (h.president === t || h.chancellor === t) && h.policy === 'white').length;
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
-              // Game theory: in Stalin Zone, prioritize killing Stalin over shooting Confirmed Not Stalin (unless 5 Comm crunch or no non-CNS suspects)
-              const cnsPenalty = (isCns && og.communistPolicies < 5) ? 1.35 : (isCns ? 0.45 : 0);
-              let U = 3.6 * pS + 1.15 * (pF - pS) + (isPrivComm ? 1.25 : 0) + (inAnyDispute ? 0.35 : 0) - cnsPenalty - Math.min(0.65, whitesPassed * 0.24) + Math.random() * 0.07;
+              const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
+              const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
+              // v3.5.5 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
+              const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
+              const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
+              const cnsPenalty = (isCns && !isObviousComm && og.communistPolicies < 5) ? 1.10 : 0;
+              let U = obviousCommBonus + highConfStalinBonus + 2.4 * pS + 1.65 * pF + (inAnyDispute ? 0.35 : 0) - cnsPenalty - Math.min(0.65, whitesPassed * 0.24) + Math.random() * 0.06;
               if (U > bestU) { bestU = U; best = t; }
             }
             return best;
@@ -7633,7 +7649,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v3.4 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v3.5.5 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7682,7 +7698,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v3.4 Hard logic: a White Secretary never falsely declares another White Communist
+        // v3.5.5 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7729,7 +7745,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v3.4: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v3.5.5: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -7758,7 +7774,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v3.4 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v3.5.5 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -10429,7 +10445,8 @@
         const selectable =
           (G.phase === 'nomination' && amSec && G.isEligiblePremier(i)) ||
           (G.phase === 'power' && amSec && p.alive && i !== G.sec && (G.activePower !== 'investigate' || !p.investigated));
-        const feuding = BRAIN.inActiveFeud(i);
+        const feudCnt = BRAIN.activeFeudCount(i);
+        const feuding = feudCnt > 0;
 
         const showVote = (G.phase !== 'nomination' && G.phase !== 'voting' && G.lastVoteRound === G.round && G.lastVotes && G.lastVotes[i] !== undefined)
           || (G.phase === 'vote_reveal' && G.votes[i] !== undefined);
@@ -10449,10 +10466,10 @@
         if (p.aiReplaced) pills += `<span class="pill ai-sub">AI</span>`;
         if (BRAIN.cns.has(i)) pills += `<span class="pill cns">CNS</span>`;
         if (!p.alive) pills += `<span class="pill dead">DEAD</span>`;
-        if (feuding && p.alive) pills += `<span class="pill feud">FEUD</span>`;
+        if (feuding && p.alive) pills += `<span class="pill feud">${feudCnt > 1 ? 'FEUD x' + feudCnt : 'FEUD'}</span>`;
 
 
-        if (NET.active && NET.isSpectator && NET.spectatorRevealRoles && p.role) {
+        if (((NET.active && NET.isSpectator && NET.spectatorRevealRoles) || G.winner || G.phase === 'gameover') && p.role) {
           pills += p.role === 'S' ? `<span class="pill revS">STALIN</span>` : p.role === 'C' ? `<span class="pill revC">☭ COMM</span>` : `<span class="pill revW">★ WHITE</span>`;
         }
         if (G.phase === 'voting' && p.alive) {
@@ -10531,10 +10548,11 @@
         if (i === G.sec) badges.push('<span class="pill sec">SEC</span>');
         if (i === G.prem) badges.push('<span class="pill prem">PREM</span>');
         if (BRAIN.cns.has(i)) badges.push('<span class="pill cns">CNS</span>');
-        if (BRAIN.inActiveFeud(i)) badges.push('<span class="pill feud">FEUD</span>');
+        const dFeudCnt = BRAIN.activeFeudCount(i);
+        if (dFeudCnt > 0) badges.push(`<span class="pill feud">${dFeudCnt > 1 ? 'FEUD x' + dFeudCnt : 'FEUD'}</span>`);
         if (p.aiReplaced) badges.push('<span class="pill ai-sub">AI</span>');
         if (!p.alive) badges.push('<span class="pill dead">DEAD</span>');
-        if (NET.active && NET.isSpectator && NET.spectatorRevealRoles && p.role) {
+        if (((NET.active && NET.isSpectator && NET.spectatorRevealRoles) || G.winner || G.phase === 'gameover') && p.role) {
           badges.push(p.role === 'S' ? '<span class="pill revS">STALIN</span>' : p.role === 'C' ? '<span class="pill revC">☭ COMM</span>' : '<span class="pill revW">★ WHITE</span>');
         }
 
@@ -10579,7 +10597,7 @@
 
       const brainEl = document.getElementById('drawer-brain');
       if (G.mode === 'watch' || G.mode === 'single') {
-        if (G.mode === 'single' && !G.showSoloStats) {
+        if (G.mode === 'single' && !G.showSoloStats && !G.winner && G.phase !== 'gameover') {
           brainEl.innerHTML = `<div style="padding:12px 6px;text-align:center;">
             <div style="font-size:11px;color:#9a8d78;margin-bottom:6px;">HIDDEN IN SOLO</div>
             <button id="btn-toggle-solo-stats" class="primary" style="padding:7px 14px;font-size:12px;">SHOW STATS</button>
@@ -10620,13 +10638,14 @@
             const feuds = (d.govs || []).filter(g => g.conflict).length;
 
             const pills = [];
-            if (G.mode === 'watch' && p.role) {
+            if ((G.mode === 'watch' || G.winner || G.phase === 'gameover') && p.role) {
               pills.push(p.role === 'S' ? '<span class="pill revS">STALIN</span>' : p.role === 'C' ? '<span class="pill revC">☭ COMM</span>' : '<span class="pill revW">★ WHITE</span>');
             }
             if (i === G.sec) pills.push('<span class="pill sec">SEC</span>');
             if (i === G.prem) pills.push('<span class="pill prem">PREM</span>');
             if (BRAIN.cns && BRAIN.cns.has(i)) pills.push('<span class="pill cns">CNS</span>');
-            if (BRAIN.inActiveFeud(i)) pills.push('<span class="pill feud">FEUD</span>');
+            const bFeudCnt = BRAIN.activeFeudCount(i);
+            if (bFeudCnt > 0) pills.push(`<span class="pill feud">${bFeudCnt > 1 ? 'FEUD x' + bFeudCnt : 'FEUD'}</span>`);
             if (BRAIN.vetoClears && BRAIN.vetoClears[i]) pills.push('<span class="pill" style="background:rgba(110,190,145,0.22);color:#9ef2be;">VETO ✓</span>');
             if (!p.alive) pills.push('<span class="pill dead">DEAD</span>');
 
