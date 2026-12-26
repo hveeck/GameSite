@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.1.1</title>
+<title>SNEAKY STALIN 3D — v3.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -680,32 +680,171 @@
   .bar-bg { flex: 1; height: 7px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
   .bar-fill { height: 100%; background: linear-gradient(90deg, #d9934c, #c93b2b); }
 
-  /* Start Screen & Online Lobby Modal */
+  /* Start Screen & Online Lobby Modal — Soviet Noir 1953 Live-3D Dossier */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 50;
-    background: radial-gradient(circle at center, rgba(24, 15, 11, 0.72), rgba(9, 6, 4, 0.88));
-    backdrop-filter: blur(6px);
-    display: flex; align-items: center; justify-content: center; padding: 14px;
+    background: linear-gradient(96deg, rgba(8, 5, 4, 0.88) 0%, rgba(12, 8, 5, 0.70) 36%, rgba(10, 7, 5, 0.18) 68%, rgba(7, 4, 3, 0.44) 100%);
+    display: flex; align-items: center; justify-content: flex-start; padding: 24px 36px;
+  }
+  #setup-modal::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 72% 48%, transparent 32%, rgba(5, 3, 2, 0.62) 100%);
+  }
+  .menu-audio-btn {
+    position: fixed; top: 18px; right: 22px; z-index: 62;
+    padding: 7px 13px; border-radius: 999px;
+    background: rgba(16, 11, 8, 0.80);
+    border: 1px solid rgba(217, 180, 108, 0.45);
+    color: var(--gold-bright); font-size: 10.5px; font-weight: 800;
+    letter-spacing: 1.1px; text-transform: uppercase; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    transition: border-color 0.18s, background 0.18s, transform 0.12s;
+  }
+  .menu-audio-btn:hover { border-color: var(--gold-bright); background: rgba(28, 19, 13, 0.92); transform: translateY(-1px); }
+  .menu-audio-btn.needs-unlock {
+    border-color: #e5b869; color: #ffe5aa;
+    animation: menuAudioPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes menuAudioPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(217, 180, 108, 0.45), 0 8px 24px rgba(0,0,0,0.6); }
+    50% { box-shadow: 0 0 0 7px rgba(217, 180, 108, 0), 0 8px 24px rgba(0,0,0,0.6); }
   }
   .start-card {
-    width: min(560px, 100%); max-height: 94vh; overflow-y: auto;
-    background: linear-gradient(180deg, #211712 0%, #150f0c 100%);
-    border: 1px solid var(--gold); border-radius: 18px; padding: 22px 24px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.85); text-align: center;
+    position: relative; z-index: 52;
+    width: min(442px, 100%); max-height: 92vh; overflow-y: auto;
+    background:
+      radial-gradient(circle at 18% 8%, rgba(165, 38, 28, 0.14), transparent 52%),
+      linear-gradient(180deg, rgba(24, 17, 13, 0.95) 0%, rgba(13, 9, 7, 0.96) 100%);
+    border: 1px solid rgba(217, 180, 108, 0.62);
+    outline: 1px solid rgba(217, 180, 108, 0.22);
+    outline-offset: -6px;
+    border-radius: 6px; padding: 22px 24px 20px;
+    box-shadow: 0 28px 72px rgba(0,0,0,0.88), inset 0 1px 0 rgba(255,228,170,0.12);
+    text-align: center;
   }
-  .emblem { font-size: 38px; color: #d94130; line-height: 1; text-shadow: 0 0 20px rgba(217, 65, 48, 0.45); margin-bottom: 4px; }
-  .start-title { margin: 0; font-size: 30px; font-weight: 900; letter-spacing: 2px; color: var(--gold-bright); text-transform: uppercase; font-family: Georgia, serif; }
-  .start-sub { font-size: 12.5px; color: var(--muted); letter-spacing: 0.6px; margin: 4px 0 18px; }
-  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 16px; }
+  .start-card::before, .start-card::after {
+    content: ''; position: absolute; width: 16px; height: 16px; pointer-events: none;
+    border-color: var(--gold-bright); border-style: solid; opacity: 0.78;
+  }
+  .start-card::before { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .start-card::after { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+  .dossier-head-block { margin-bottom: 15px; }
+  .emblem {
+    font-size: 32px; color: #cf3628; line-height: 1;
+    text-shadow: 0 0 22px rgba(207, 54, 40, 0.55); margin-bottom: 4px;
+  }
+  .start-title {
+    margin: 0; font-size: 29px; font-weight: 900; letter-spacing: 3.2px;
+    color: var(--gold-bright); text-transform: uppercase; font-family: Georgia, 'Times New Roman', serif;
+    text-shadow: 0 2px 14px rgba(0,0,0,0.75);
+  }
+  .title-rule {
+    height: 1px; margin: 9px auto 8px; width: 78%;
+    background: linear-gradient(90deg, transparent, rgba(217, 180, 108, 0.72), transparent);
+  }
+  .title-stamp {
+    display: inline-block; font-size: 10px; font-weight: 800;
+    letter-spacing: 2.2px; color: #c9b592; text-transform: uppercase;
+  }
+  .mode-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    margin-bottom: 14px; border: 1px solid rgba(217, 180, 108, 0.34);
+    border-radius: 5px; overflow: hidden; background: rgba(0,0,0,0.34);
+  }
   .mode-card {
-    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px 10px; cursor: pointer; text-align: left;
+    background: transparent; border: none; border-right: 1px solid rgba(217, 180, 108, 0.22);
+    border-radius: 0; padding: 9px 6px; cursor: pointer; text-align: center;
+    transition: background 0.16s, color 0.16s;
+  }
+  .mode-card:last-child { border-right: none; }
+  .mode-card:hover { background: rgba(217, 180, 108, 0.11); }
+  .mode-card.selected {
+    background: linear-gradient(180deg, rgba(168, 36, 28, 0.42), rgba(112, 22, 18, 0.52));
+    box-shadow: inset 0 -2px 0 var(--gold-bright);
+  }
+  .mode-card h3 {
+    margin: 0; font-size: 11px; color: #c9baa0; font-weight: 800;
+    letter-spacing: 1.1px; text-transform: uppercase;
+  }
+  .mode-card.selected h3 { color: var(--gold-bright); }
+  .identity-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end;
+    margin-bottom: 11px;
+  }
+  .avatar-compact {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 8px; border-radius: 7px;
+    background: rgba(217, 180, 108, 0.08);
+    border: 1px solid rgba(217, 180, 108, 0.28);
+    height: 36px; box-sizing: border-box;
+  }
+  .avatar-compact-lbl {
+    font-size: 10.5px; font-weight: 800; color: var(--gold-bright);
+    max-width: 82px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .opts-toggle-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 11px; margin-top: 10px; border-radius: 7px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(217, 180, 108, 0.24);
+    color: var(--gold); font-size: 10.5px; font-weight: 800;
+    letter-spacing: 0.9px; text-transform: uppercase; cursor: pointer;
     transition: border-color 0.15s, background 0.15s;
   }
-  .mode-card:hover { border-color: var(--gold); background: rgba(217,180,108,0.1); }
-  .mode-card.selected { border-color: var(--gold-bright); background: rgba(217,180,108,0.18); box-shadow: 0 0 18px rgba(217,180,108,0.22); }
-  .mode-card h3 { margin: 0 0 4px; font-size: 13px; color: var(--gold-bright); font-weight: 800; }
-  .mode-card p { margin: 0; font-size: 11px; color: #bfb19a; line-height: 1.35; }
+  .opts-toggle-btn:hover { border-color: var(--gold-bright); background: rgba(217, 180, 108, 0.09); }
+  .opts-summary-tag { font-size: 10px; font-weight: 600; color: #b5a68e; letter-spacing: 0.3px; text-transform: none; }
+  .opts-drawer {
+    margin-top: 8px; padding-top: 10px;
+    border-top: 1px solid rgba(217, 180, 108, 0.16);
+  }
+  .spectate-callout {
+    text-align: left; margin-bottom: 11px; padding: 10px 12px; border-radius: 7px;
+    background: linear-gradient(135deg, rgba(168, 36, 28, 0.16), rgba(217, 180, 108, 0.07));
+    border: 1px solid rgba(217, 180, 108, 0.34);
+  }
+  .spectate-callout-title {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 1px;
+    color: var(--gold-bright); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .spectate-callout p { margin: 0; font-size: 11.5px; color: #d6c8b2; line-height: 1.42; }
+  .cta-enter-hall {
+    width: 100%; padding: 13px 16px; font-size: 13.5px; font-weight: 900;
+    letter-spacing: 2px; text-transform: uppercase; border-radius: 5px;
+    background: linear-gradient(180deg, #a6281e 0%, #7a1812 100%) !important;
+    border: 1px solid var(--gold-bright) !important;
+    color: #fff2d6 !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255, 224, 160, 0.25);
+    transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
+  }
+  .cta-enter-hall:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 14px 30px rgba(0,0,0,0.68); }
+  /* Upgraded Spectate AI Brain Cards */
+  .brain-summary-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin-bottom: 10px; padding: 7px 8px; border-radius: 7px;
+    background: rgba(217, 180, 108, 0.08); border: 1px solid rgba(217, 180, 108, 0.24);
+    text-align: center;
+  }
+  .brain-stat-k { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; font-weight: 800; }
+  .brain-stat-v { font-size: 12.5px; color: var(--gold-bright); font-weight: 900; margin-top: 1px; }
+  .brain-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(217, 180, 108, 0.18);
+    border-radius: 8px; padding: 8px 9px; margin-bottom: 7px; text-align: left;
+  }
+  .brain-card.dead { opacity: 0.56; border-color: rgba(255,255,255,0.08); }
+  .brain-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+  .brain-card-name { font-size: 12px; font-weight: 800; color: var(--cream); }
+  .brain-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 5px; }
+  .brain-bar-lbl { display: flex; justify-content: space-between; font-size: 9.5px; color: #cfc0a8; font-weight: 700; margin-bottom: 2px; }
+  .brain-bar-track { height: 5px; background: rgba(255,255,255,0.09); border-radius: 99px; overflow: hidden; }
+  .brain-bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
+  .brain-meta-row { font-size: 10px; color: #b7a88f; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+  .brain-mind-row {
+    font-size: 10.5px; color: #dfd2bc; padding-top: 5px;
+    border-top: 1px dashed rgba(217, 180, 108, 0.16); line-height: 1.4;
+  }
+  @media (max-width: 720px) {
+    .modal-backdrop { justify-content: center; padding: 14px; }
+    .menu-audio-btn { top: 10px; right: 12px; padding: 5px 10px; font-size: 9.5px; }
+  }
 
   .setup-section {
     text-align: left; background: rgba(0,0,0,0.24);
@@ -848,7 +987,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.1.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.2 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -977,7 +1116,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.1.1</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.2</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1086,42 +1225,48 @@
 
 <!-- Clean Soviet Start Screen + Real Online Lobby (Host / Join with Room Code) -->
 <div class="modal-backdrop" id="setup-modal">
+  <button id="btn-menu-music" class="menu-audio-btn" title="Toggle menu music &amp; ambience">MUSIC: ON</button>
   <div class="start-card">
-    <div class="emblem">☭</div>
-    <h1 class="start-title">Sneaky Stalin</h1>
-    <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v3.1.1</span></div>
+    <div class="dossier-head-block">
+      <div class="emblem">☭</div>
+      <h1 class="start-title">Sneaky Stalin</h1>
+      <div class="title-rule"></div>
+      <div class="title-stamp">MOSCOW · 1953 · v3.2</div>
+    </div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
-      <div class="mode-grid">
+      <div class="mode-grid" id="mode-pills">
         <div class="mode-card selected" data-mode="single">
-          <h3>☭ SOLO</h3>
-          <p>Test &amp; play 1st-person against intelligent AI bots with live dossiers.</p>
+          <h3>SOLO</h3>
         </div>
         <div class="mode-card" data-mode="multi">
           <h3>MULTIPLAYER</h3>
-          <p>Create or join a room with a code. 1st-person POV, live VC &amp; bot fill.</p>
         </div>
         <div class="mode-card" data-mode="watch">
           <h3>SPECTATE</h3>
-          <p>Watch an all-AI table play with live live odds &amp; dossiers.</p>
         </div>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:7px 11px;border-radius:10px;background:rgba(217,180,108,0.08);border:1px solid rgba(217,180,108,0.28);">
-        <div style="text-align:left;min-width:0;">
-          <div style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);font-weight:800;">AVATAR</div>
-          <div id="avatar-summary-lbl" style="font-size:12.5px;font-weight:800;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Custom Character</div>
-        </div>
-        <button id="btn-open-avatar" class="primary" style="padding:5px 10px;font-size:11px;white-space:nowrap;">CUSTOMIZE</button>
+      <div class="spectate-callout hidden" id="spectate-callout">
+        <div class="spectate-callout-title">AI Brain Showcase · Live Deduction Lab</div>
+        <p>Watch an all-AI Soviet council play out live. Open <strong>DOSSIERS (D) → AI BRAIN</strong> to inspect every bot's true role, live suspicion &amp; Stalin odds, vote history, feuds, and who each bot trusts or suspects most.</p>
       </div>
 
       <!-- Singleplayer / Spectate Settings -->
       <div class="setup-section" id="panel-local-settings">
-        <div class="setting-row" id="row-name-timer">
-          <label class="setting-label">NAME</label>
-          <input type="text" class="text-input" id="inp-name" value="Comrade You" maxlength="16" />
+        <div class="identity-row" id="row-name-timer">
+          <div>
+            <label class="setting-label">NAME</label>
+            <input type="text" class="text-input" id="inp-name" value="Comrade You" maxlength="16" />
+          </div>
+          <div>
+            <label class="setting-label">AVATAR</label>
+            <div class="avatar-compact">
+              <span id="avatar-summary-lbl" class="avatar-compact-lbl">Custom</span>
+              <button id="btn-open-avatar" class="primary" style="padding:4px 8px;font-size:10px;white-space:nowrap;">EDIT</button>
+            </div>
+          </div>
         </div>
 
         <div class="setting-row">
@@ -1136,37 +1281,44 @@
           </div>
         </div>
 
-        <div class="setting-row" id="row-role-pref">
-          <label class="setting-label">ROLE</label>
-          <div class="pill-row" id="role-pills">
-            <button class="pill-btn selected" data-role="random">RANDOM</button>
-            <button class="pill-btn" data-role="W">★ WHITE</button>
-            <button class="pill-btn" data-role="C">☭ COMM</button>
-            <button class="pill-btn" data-role="S">STALIN</button>
-          </div>
-        </div>
+        <button type="button" class="opts-toggle-btn" id="btn-toggle-opts">
+          <span id="opts-toggle-caret">MATCH OPTIONS ▾</span>
+          <span class="opts-summary-tag" id="opts-summary-tag">Random · Intelligent · 3D</span>
+        </button>
 
-        <div class="setting-row" id="row-diff">
-          <label class="setting-label">BOTS</label>
-          <div class="pill-row" id="diff-pills">
-            <button class="pill-btn" data-diff="beginner">SIMPLE</button>
-            <button class="pill-btn selected" data-diff="advanced">INTELLIGENT</button>
+        <div class="opts-drawer hidden" id="opts-drawer">
+          <div class="setting-row" id="row-role-pref">
+            <label class="setting-label">ROLE</label>
+            <div class="pill-row" id="role-pills">
+              <button class="pill-btn selected" data-role="random">RANDOM</button>
+              <button class="pill-btn" data-role="W">★ WHITE</button>
+              <button class="pill-btn" data-role="C">☭ COMM</button>
+              <button class="pill-btn" data-role="S">STALIN</button>
+            </div>
           </div>
-        </div>
 
-        <div class="setting-row" id="row-presence">
-          <label class="setting-label">YOUR SWAY AT THE TABLE</label>
-          <div class="pill-row" id="presence-pills">
-            <button class="pill-btn selected" data-presence="normie">EARN IT</button>
-            <button class="pill-btn" data-presence="boss">RUN IT</button>
+          <div class="setting-row" id="row-diff">
+            <label class="setting-label">BOTS</label>
+            <div class="pill-row" id="diff-pills">
+              <button class="pill-btn" data-diff="beginner">SIMPLE</button>
+              <button class="pill-btn selected" data-diff="advanced">INTELLIGENT</button>
+            </div>
           </div>
-        </div>
 
-        <div class="setting-row" id="row-view-style">
-          <label class="setting-label">VIEW</label>
-          <div class="pill-row" id="view-pills">
-            <button class="pill-btn selected" data-view="3d">3D</button>
-            <button class="pill-btn" data-view="2d">2D</button>
+          <div class="setting-row" id="row-presence">
+            <label class="setting-label">YOUR SWAY AT THE TABLE</label>
+            <div class="pill-row" id="presence-pills">
+              <button class="pill-btn selected" data-presence="normie">EARN IT</button>
+              <button class="pill-btn" data-presence="boss">RUN IT</button>
+            </div>
+          </div>
+
+          <div class="setting-row" id="row-view-style">
+            <label class="setting-label">VIEW</label>
+            <div class="pill-row" id="view-pills">
+              <button class="pill-btn selected" data-view="3d">3D</button>
+              <button class="pill-btn" data-view="2d">2D</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1202,7 +1354,7 @@
       </div>
 
       <div id="row-local-start">
-        <button class="primary" id="btn-start-match" style="width:100%;padding:12px;font-size:14px;">Play vs Bots</button>
+        <button class="primary cta-enter-hall" id="btn-start-match">ENTER THE HALL</button>
       </div>
 
     </div>
@@ -1211,7 +1363,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.1.1</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.2</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -2311,16 +2463,113 @@
     ctx: null, enabled: true, panners: [],
     micActive: false, micStream: null,
 
+    ambNode: null,
+    ambGain: null,
+    ambLfo: null,
+    ambBellTimer: null,
+    ambCrackleTimer: null,
+
     init(skipMusic = false) {
       if (this.ctx) {
-        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        if (this.ctx.state === 'suspended') this.ctx.resume().then(() => this.updateSfxUI()).catch(() => {});
         if (!skipMusic && !this.musicMuted && !this.musicTimer) this.startMusic();
+        this.updateSfxUI();
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
+      this.ctx.onstatechange = () => {
+        this.updateSfxUI();
+        if (this.ctx && this.ctx.state === 'running' && !this.musicMuted && !this.musicTimer) {
+          this.startMusic();
+        }
+      };
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().then(() => this.updateSfxUI()).catch(() => {});
+      }
       if (!skipMusic && !this.musicMuted && !this.musicTimer) this.startMusic();
+      this.updateSfxUI();
+    },
+
+    startMenuAmbience() {
+      if (this.musicMuted || !this.ctx || this.ctx.state !== 'running') return;
+      if (this.ambNode) return;
+      const ctx = this.ctx, now = ctx.currentTime;
+      // 1. Dark dreary Moscow winter wind outside the tall Kremlin window
+      const len = Math.floor(ctx.sampleRate * 4.0);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        lastOut = (lastOut + 0.03 * white) / 1.03;
+        data[i] = lastOut * 3.2;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 230; bp.Q.value = 2.4;
+      // Slow eerie wind gust modulation
+      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 0.11;
+      const lfoG = ctx.createGain(); lfoG.gain.value = 115;
+      lfo.connect(lfoG); lfoG.connect(bp.frequency);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.16, now + 1.8);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(now); lfo.start(now);
+      this.ambNode = src; this.ambGain = g; this.ambLfo = lfo;
+
+      // 2. Subtle warm candle / hearth crackle pops
+      const crackle = () => {
+        if (!this.ambNode || this.musicMuted || !this.ctx || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        const cb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.018), this.ctx.sampleRate);
+        const cd = cb.getChannelData(0);
+        for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.0035));
+        const cs = this.ctx.createBufferSource(); cs.buffer = cb;
+        const cf = this.ctx.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 1800 + Math.random() * 1400; cf.Q.value = 1.6;
+        const cg = this.ctx.createGain(); cg.gain.value = 0.025 + Math.random() * 0.028;
+        cs.connect(cf); cf.connect(cg); cg.connect(this.ctx.destination); cs.start(t);
+        this.ambCrackleTimer = setTimeout(crackle, 420 + Math.random() * 1650);
+      };
+      this.ambCrackleTimer = setTimeout(crackle, 900);
+
+      // 3. Distant muffled Spasskaya Tower Kremlin bell toll every ~19s
+      const tollBell = () => {
+        if (!this.ambNode || this.musicMuted || !this.ctx || this.ctx.state !== 'running') return;
+        const t = this.ctx.currentTime;
+        const partials = [
+          { f: 110.0, a: 0.068, d: 5.2 },
+          { f: 218.5, a: 0.036, d: 3.6 },
+          { f: 261.8, a: 0.022, d: 2.8 },
+          { f: 329.2, a: 0.014, d: 2.2 }
+        ];
+        partials.forEach(p => {
+          const o = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), bg = this.ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(p.f, t);
+          flt.type = 'lowpass'; flt.frequency.value = 540;
+          bg.gain.setValueAtTime(0.0005, t);
+          bg.gain.linearRampToValueAtTime(p.a, t + 0.045);
+          bg.gain.exponentialRampToValueAtTime(0.0005, t + p.d);
+          o.connect(flt); flt.connect(bg); bg.connect(this.ctx.destination);
+          o.start(t); o.stop(t + p.d + 0.1);
+        });
+        this.ambBellTimer = setTimeout(tollBell, 17500 + Math.random() * 6500);
+      };
+      this.ambBellTimer = setTimeout(tollBell, 4200);
+    },
+
+    stopMenuAmbience() {
+      if (this.ambBellTimer) { clearTimeout(this.ambBellTimer); this.ambBellTimer = null; }
+      if (this.ambCrackleTimer) { clearTimeout(this.ambCrackleTimer); this.ambCrackleTimer = null; }
+      if (this.ambGain && this.ctx) {
+        try { this.ambGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.25); } catch (e) {}
+      }
+      const n = this.ambNode, l = this.ambLfo;
+      this.ambNode = null; this.ambGain = null; this.ambLfo = null;
+      if (n || l) setTimeout(() => { try { if (n) n.stop(); if (l) l.stop(); } catch (e) {} }, 450);
     },
 
     setupTableVoices(positions) {
@@ -2379,7 +2628,8 @@
       const now = this.ctx.currentTime;
       const vcActive = typeof NET !== 'undefined' && NET.active && !NET.isSpectator;
       const someoneTalking = vcActive && ((NET.vcTalkingPeers && NET.vcTalkingPeers.size > 0) || this.micActive);
-      const targetMusic = this.musicMuted ? 0.0001 : (someoneTalking ? 0.09 : (vcActive ? 0.165 : 0.28));
+      const inActiveMatch = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
+      const targetMusic = this.musicMuted ? 0.0001 : (!inActiveMatch ? 0.52 : (someoneTalking ? 0.09 : (vcActive ? 0.165 : 0.30)));
       const targetSfx = someoneTalking ? 0.68 : (vcActive ? 0.82 : 0.92);
       if (this.musicGain) this.musicGain.gain.setTargetAtTime(targetMusic, now, 0.22);
       if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(targetSfx, now, 0.18);
@@ -2399,14 +2649,14 @@
       }
       this.syncVcDuck();
       if (this.musicTimer) return;
-      // 3-state Soviet score: 'calm' (Lobby & Post-Game parlour folk), 'tense' (Pre-SZ noir), 'stalin' (Stalin Zone)
-      const calmBass  = [73.42, 0, 110.00, 0, 87.31, 0, 110.00, 0, 98.00, 0, 73.42, 0, 82.41, 0, 110.00, 0];
-      const calmMel   = [293.66, 329.63, 349.23, 440.00, 392.00, 349.23, 329.63, 293.66, 349.23, 392.00, 440.00, 349.23, 329.63, 293.66, 261.63, 293.66];
+      // 3-state Soviet score: 'menu' (Brooding 1953 Moscow Noir), 'tense' (Pre-SZ noir), 'stalin' (Stalin Zone)
+      const calmBass  = [73.42, 0, 0, 58.27, 55.00, 0, 0, 69.30, 73.42, 0, 65.41, 0, 61.74, 0, 55.00, 0];
+      const calmMel   = [293.66, 0, 349.23, 329.63, 277.18, 0, 293.66, 0, 349.23, 392.00, 349.23, 329.63, 277.18, 293.66, 220.00, 0];
       const calmChords = [
-        [146.83, 174.61, 220.00], // Dm warm
-        [174.61, 220.00, 261.63], // F major warm Soviet folk lift
-        [196.00, 233.08, 293.66], // Gm
-        [164.81, 220.00, 261.63]  // Am/C gentle cadence
+        [146.83, 174.61, 220.00], // Dm brooding
+        [146.83, 174.61, 233.08], // Bbmaj7/D dark suspension
+        [138.59, 174.61, 220.00], // A7b9 Soviet noir tension
+        [146.83, 174.61, 207.65]  // Dm(b5) cold shadow
       ];
       const bassLine = [73.42, 0, 55.00, 69.30, 58.27, 0, 55.00, 69.30, 73.42, 0, 87.31, 82.41, 73.42, 0, 69.30, 55.00];
       const szBass   = [73.42, 73.42, 58.27, 69.30, 55.00, 58.27, 69.30, 73.42, 73.42, 87.31, 82.41, 73.42, 69.30, 58.27, 55.00, 69.30];
@@ -2428,45 +2678,73 @@
         const inActiveMatch = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
         const st = this.musicStep++;
 
-        // CALM SOVIET PARLOUR THEME (Lobby / Start Menu / Post-Game after victory stinger)
+        // BROODING 1953 SOVIET NOIR MENU SCORE + WINTER AMBIENCE (Title Screen / Lobby / Post-Game)
         if (!inActiveMatch) {
           this.stalinZoneDrama = false;
-          if (this.droneOsc1) this.stopDrone();
+          if (!this.ambNode) this.startMenuAmbience();
+          // Deep bowed contrabass pedal drone for dark Soviet hall atmosphere
+          if (!this.droneOsc1) {
+            this.droneGain = this.ctx.createGain();
+            this.droneGain.gain.setValueAtTime(0.001, now);
+            this.droneGain.gain.linearRampToValueAtTime(0.115, now + 1.8);
+            const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = 185;
+            this.droneFilter = dFlt;
+            this.droneOsc1 = this.ctx.createOscillator(); this.droneOsc1.type = 'sawtooth'; this.droneOsc1.frequency.value = 73.42;
+            this.droneOsc2 = this.ctx.createOscillator(); this.droneOsc2.type = 'sawtooth'; this.droneOsc2.frequency.value = 110.22;
+            this.droneOsc1.connect(dFlt); this.droneOsc2.connect(dFlt);
+            dFlt.connect(this.droneGain); this.droneGain.connect(this.musicGain);
+            this.droneOsc1.start(now); this.droneOsc2.start(now);
+          } else if (this.droneGain) {
+            this.droneGain.gain.setTargetAtTime(0.115, now, 0.7);
+            if (this.droneFilter) this.droneFilter.frequency.setTargetAtTime(185, now, 0.7);
+          }
+          // 1. Slow bowed Russian contrabass line
           const cb = calmBass[st % calmBass.length];
           if (cb > 0) {
             const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(cb, now);
-            flt.type = 'lowpass'; flt.frequency.value = 260;
-            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.24, now + 0.035);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
-            osc.connect(flt); flt.connect(g); g.connect(this.musicGain); osc.start(now); osc.stop(now + 0.76);
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(cb, now);
+            flt.type = 'lowpass'; flt.frequency.value = 240;
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.27, now + 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 1.18);
+            osc.connect(flt); flt.connect(g); g.connect(this.musicGain); osc.start(now); osc.stop(now + 1.24);
           }
-          // Warm balalaika folk melody
+          // 2. Haunting plucked D-harmonic-minor balalaika / domra motif
           const cm = calmMel[st % calmMel.length];
-          if (st % 2 === 0 || st % 4 === 3) {
+          if (cm > 0) {
             const mo = this.ctx.createOscillator(), mf = this.ctx.createBiquadFilter(), mg = this.ctx.createGain();
-            mo.type = 'triangle'; mo.frequency.setValueAtTime(cm, now + 0.01);
-            mf.type = 'lowpass'; mf.frequency.value = 1050;
-            mg.gain.setValueAtTime(0.001, now + 0.01); mg.gain.linearRampToValueAtTime(0.092, now + 0.028);
-            mg.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-            mo.connect(mf); mf.connect(mg); mg.connect(this.musicGain); mo.start(now + 0.01); mo.stop(now + 0.45);
+            mo.type = 'triangle'; mo.frequency.setValueAtTime(cm, now + 0.015);
+            mf.type = 'bandpass'; mf.frequency.value = 920; mf.Q.value = 1.4;
+            mg.gain.setValueAtTime(0.001, now + 0.015); mg.gain.linearRampToValueAtTime(0.135, now + 0.032);
+            mg.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+            mo.connect(mf); mf.connect(mg); mg.connect(this.musicGain); mo.start(now + 0.015); mo.stop(now + 0.66);
           }
-          // Warm vintage accordion / bayan chords every 4 steps
+          // 3. Dark Soviet bayan / muted brass minor swells every 4 steps
           if (st % 4 === 0) {
             const ch = calmChords[Math.floor(st / 4) % calmChords.length];
             ch.forEach((cf, ci) => {
               const o = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-              o.type = 'sine'; o.frequency.setValueAtTime(cf, now + ci * 0.025);
-              flt.type = 'lowpass'; flt.frequency.value = 640;
-              g.gain.setValueAtTime(0.001, now + ci * 0.025);
-              g.gain.linearRampToValueAtTime(0.088, now + ci * 0.025 + 0.14);
-              g.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+              o.type = ci === 0 ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(cf, now + ci * 0.035);
+              flt.type = 'lowpass'; flt.frequency.setValueAtTime(340, now);
+              flt.frequency.linearRampToValueAtTime(620, now + 0.85);
+              flt.frequency.exponentialRampToValueAtTime(280, now + 2.35);
+              g.gain.setValueAtTime(0.001, now + ci * 0.035);
+              g.gain.linearRampToValueAtTime(0.095 / (1 + ci * 0.25), now + ci * 0.035 + 0.28);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 2.45);
               o.connect(flt); flt.connect(g); g.connect(this.musicGain);
-              o.start(now + ci * 0.025); o.stop(now + 2.1);
+              o.start(now + ci * 0.035); o.stop(now + 2.55);
             });
+          }
+          // 4. Distant muffled timpani pulse on bar starts
+          if (st % 8 === 0) {
+            const th = this.ctx.createOscillator(), tg = this.ctx.createGain();
+            th.type = 'sine'; th.frequency.setValueAtTime(56, now); th.frequency.exponentialRampToValueAtTime(27, now + 0.28);
+            tg.gain.setValueAtTime(0.001, now); tg.gain.linearRampToValueAtTime(0.18, now + 0.025);
+            tg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            th.connect(tg); tg.connect(this.musicGain); th.start(now); th.stop(now + 0.38);
           }
           return;
         }
+        if (this.ambNode) this.stopMenuAmbience();
 
         // 6-stage escalating Soviet thriller score: 0 = Start baseline, 1-2 = rising pre-SZ, 3 = SZ start baseline, 4-5 = escalating SZ climax
         const lvl = Math.max(0, Math.min(5, G.comm || 0));
@@ -2662,7 +2940,7 @@
         if (!this.musicTimer) return;
         tick();
         const inActive = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
-        const delayMs = inActive ? stepMsByLvl[Math.max(0, Math.min(5, G.comm || 0))] : 515;
+        const delayMs = inActive ? stepMsByLvl[Math.max(0, Math.min(5, G.comm || 0))] : 590;
         this.musicTimer = setTimeout(loop, delayMs);
       };
       this.musicTimer = setTimeout(loop, 515);
@@ -2677,6 +2955,7 @@
     stopMusic() {
       if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
       this.stopDrone();
+      this.stopMenuAmbience();
       if (this.musicGain && this.ctx) {
         this.musicGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.12);
       }
@@ -2702,6 +2981,12 @@
       if (b) { b.textContent = this.sfxMuted ? 'SFX: OFF' : 'SFX: ON'; b.classList.toggle('active', !this.sfxMuted); }
       if (m) m.textContent = this.sfxMuted ? 'SFX: OFF' : 'SFX: ON';
       if (bm) { bm.textContent = this.musicMuted ? 'MUSIC: OFF' : 'MUSIC: ON'; bm.classList.toggle('active', !this.musicMuted); }
+      const mBtn = document.getElementById('btn-menu-music');
+      if (mBtn) {
+        const suspended = !this.musicMuted && (!this.ctx || this.ctx.state !== 'running');
+        mBtn.classList.toggle('needs-unlock', suspended);
+        mBtn.textContent = this.musicMuted ? 'MUSIC: OFF' : (suspended ? 'CLICK FOR AUDIO' : 'MUSIC: ON');
+      }
       if (mm) mm.textContent = this.musicMuted ? 'MUSIC: OFF' : 'MUSIC: ON';
     },
     playFoley(type) {
@@ -6133,7 +6418,18 @@
 
       let sx = 0, sy = 0;
       if (this.shakeTime > 0) { this.shakeTime -= 0.016; const s = this.shakeTime * 0.24; sx = (Math.random() - 0.5) * s; sy = (Math.random() - 0.5) * s; }
-      if (this.camMode === 'seat') {
+      const onTitleMenu = (() => {
+        const sm = document.getElementById('setup-modal');
+        return sm && !sm.classList.contains('hidden');
+      })();
+      if (onTitleMenu) {
+        // Slow atmospheric Kremlin council hall orbit while on the Soviet Noir title screen
+        const a = Math.sin(t * 0.085) * 0.56;
+        const r = 6.75;
+        const cy = 2.42 + Math.sin(t * 0.14) * 0.16;
+        this.camera.position.set(Math.sin(a) * r, cy, Math.cos(a) * r);
+        this.camera.lookAt(0.55, 1.32, -0.85);
+      } else if (this.camMode === 'seat') {
         // Seated 1st-person eye position right at your chair looking across the council table
         let fpStandY = 0, fpKickZ = 0;
         if (this.activeExec && typeof G !== 'undefined' && G.mode !== 'watch') {
@@ -10164,40 +10460,102 @@
           const hasOrig = ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView;
           const pubOrig = hasOrig ? ORIG_AI.eng.brainView(-1) : null;
           const pubV = BRAIN.pub ? BRAIN.view(-1) : null;
+          const aliveCnt = G.players.filter(p => p.alive).length;
           const toggleHtml = G.mode === 'single'
             ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="font-size:11px;color:var(--gold);font-weight:700;">Live AI Table Stats (${G.presence === 'boss' ? 'Boss' : 'Normie'})</span>
+                <span style="font-size:11px;color:var(--gold);font-weight:700;">Live AI Table Stats (${G.presence === 'boss' ? 'Run It' : 'Earn It'})</span>
                 <button id="btn-toggle-solo-stats" style="font-size:10.5px;padding:3px 8px;">HIDE</button>
               </div>`
-            : `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Spectator View — Public Posterior:</div>`;
+            : `<div class="brain-summary-strip">
+                <div><div class="brain-stat-k">Score</div><div class="brain-stat-v">★ ${G.white}/5 · ☭ ${G.comm}/6</div></div>
+                <div><div class="brain-stat-k">Round / Chaos</div><div class="brain-stat-v">R${G.round} · ${G.chaos}/3</div></div>
+                <div><div class="brain-stat-k">Council Alive</div><div class="brain-stat-v">${aliveCnt} / ${G.players.length}</div></div>
+              </div>`;
 
-          const pubRows = G.players.map((p, i) => {
+          const reasonTag = (idx) => {
+            if (BRAIN.inActiveFeud(idx)) return 'In active feud';
+            if (BRAIN.vetoClears && BRAIN.vetoClears.has(idx)) return 'Cleared by veto';
+            if (BRAIN.whitePassed && BRAIN.whitePassed[idx] > 0) return `Passed ★ White (${BRAIN.whitePassed[idx]}x)`;
+            if (BRAIN.cns && BRAIN.cns.has(idx)) return 'Confirmed not Stalin';
+            const dd = G.players[idx] && G.players[idx].dossier;
+            if (dd && dd.szVotesYes > 0) return `Voted ДА in Stalin Zone (${dd.szVotesYes}x)`;
+            if (dd && dd.govs && dd.govs.some(g => g.enacted === 'C')) return 'Served on Red gov';
+            return 'Vote & table read';
+          };
+
+          const cardsHtml = G.players.map((p, i) => {
             const pe = pubOrig && pubOrig.F ? Math.round(pubOrig.F[i] * 100) : (pubV ? Math.round(pubV[i].pE * 100) : 0);
             const ps = pubOrig && pubOrig.S ? Math.round(pubOrig.S[i] * 100) : (pubV ? Math.round(pubV[i].pS * 100) : 0);
-            return `<div class="brain-row"><span style="width:78px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}${!p.alive ? ' ✕' : ''}</span>
-              <div class="bar-bg"><div class="bar-fill" style="width:${pe}%"></div></div>
-              <span style="width:78px;text-align:right;font-size:10.5px;color:#e5d6bd;">Sus:${pe}% S:${ps}%</span></div>`;
+            const d = p.dossier || { govs: [], votesYes: 0, votesNo: 0, szVotesYes: 0, vetoes: 0 };
+            const wGovs = (d.govs || []).filter(g => g.enacted === 'W').length;
+            const cGovs = (d.govs || []).filter(g => g.enacted === 'C').length;
+            const feuds = (d.govs || []).filter(g => g.conflict).length;
+
+            const pills = [];
+            if (G.mode === 'watch' && p.role) {
+              pills.push(p.role === 'S' ? '<span class="pill revS">STALIN</span>' : p.role === 'C' ? '<span class="pill revC">☭ COMM</span>' : '<span class="pill revW">★ WHITE</span>');
+            }
+            if (i === G.sec) pills.push('<span class="pill sec">SEC</span>');
+            if (i === G.prem) pills.push('<span class="pill prem">PREM</span>');
+            if (BRAIN.cns && BRAIN.cns.has(i)) pills.push('<span class="pill cns">CNS</span>');
+            if (BRAIN.inActiveFeud(i)) pills.push('<span class="pill feud">FEUD</span>');
+            if (BRAIN.vetoClears && BRAIN.vetoClears.has(i)) pills.push('<span class="pill" style="background:rgba(110,190,145,0.22);color:#9ef2be;">VETO ✓</span>');
+            if (!p.alive) pills.push('<span class="pill dead">DEAD</span>');
+
+            const commCol = pe >= 60 ? '#e05246' : pe >= 35 ? '#e0a952' : '#5db882';
+            const stalinCol = ps >= 35 ? '#d93829' : ps >= 18 ? '#d9a441' : '#7b8fa6';
+
+            let mindHtml = '';
+            if (hasOrig && p.alive && !p.isHuman) {
+              const bv = ORIG_AI.eng.brainView(i);
+              const others = G.players.filter(o => o.alive && o.idx !== i);
+              if (bv && bv.F && others.length) {
+                const bySus = [...others].sort((a, b) => bv.F[a.idx] - bv.F[b.idx]);
+                const mostTrusted = bySus[0];
+                const topSus = bySus[bySus.length - 1];
+                const byStalin = [...others].sort((a, b) => (bv.S ? bv.S[b.idx] - bv.S[a.idx] : 0));
+                const topStalin = byStalin[0];
+                const trustPct = Math.round((1 - bv.F[mostTrusted.idx]) * 100);
+                const susPct = Math.round(bv.F[topSus.idx] * 100);
+                const stPct = bv.S ? Math.round(bv.S[topStalin.idx] * 100) : 0;
+                const youStr = (G.mode === 'single' && G.mySeatIdx >= 0 && G.mySeatIdx !== i)
+                  ? `<div>Trusts You: <strong style="color:var(--gold-bright);">${Math.round(ORIG_AI.humanTrustWeight(G, i, G.mySeatIdx) * 100)}%</strong></div>`
+                  : '';
+                mindHtml = `<div class="brain-mind-row">
+                  <div>Trusts <strong style="color:#8ce8a8;">${mostTrusted.name}</strong> (${trustPct}% · ${reasonTag(mostTrusted.idx)})</div>
+                  <div>Suspects <strong style="color:#ff9482;">${topSus.name}</strong> (${susPct}% · ${reasonTag(topSus.idx)})</div>
+                  <div>Top Stalin Read: <strong style="color:#ffd180;">${topStalin.name}</strong> (${stPct}%)</div>
+                  ${youStr}
+                </div>`;
+              }
+            }
+
+            return `<div class="brain-card ${p.alive ? '' : 'dead'}">
+              <div class="brain-card-head">
+                <span class="brain-card-name">${p.name}</span>
+                <div style="display:flex;gap:3px;flex-wrap:wrap;">${pills.join('')}</div>
+              </div>
+              <div class="brain-bars">
+                <div>
+                  <div class="brain-bar-lbl"><span>Table Comm Odds</span><strong>${pe}%</strong></div>
+                  <div class="brain-bar-track"><div class="brain-bar-fill" style="width:${pe}%;background:${commCol};"></div></div>
+                </div>
+                <div>
+                  <div class="brain-bar-lbl"><span>Table Stalin Odds</span><strong>${ps}%</strong></div>
+                  <div class="brain-bar-track"><div class="brain-bar-fill" style="width:${ps}%;background:${stalinCol};"></div></div>
+                </div>
+              </div>
+              <div class="brain-meta-row">
+                <span>Votes: <strong>${d.votesYes || 0} ДА / ${d.votesNo || 0} НЕТ</strong></span>
+                <span>Govs: <strong>${wGovs}★ / ${cGovs}☭</strong></span>
+                ${feuds ? `<span style="color:#ff9482;">Feuds: <strong>${feuds}</strong></span>` : ''}
+                ${d.szVotesYes ? `<span style="color:#ffd180;">SZ ДА: <strong>${d.szVotesYes}</strong></span>` : ''}
+              </div>
+              ${mindHtml}
+            </div>`;
           }).join('');
 
-          let whoRows = '';
-          if (hasOrig) {
-            whoRows = `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.1);font-size:11px;color:var(--gold);font-weight:700;margin-bottom:5px;">Who Trusts / Suspects Who</div>` +
-              G.players.filter(p => p.alive && !p.isHuman).map(bot => {
-                const bv = ORIG_AI.eng.brainView(bot.idx);
-                if (!bv || !bv.F) return '';
-                const others = G.players.filter(o => o.alive && o.idx !== bot.idx);
-                if (!others.length) return '';
-                others.sort((a, b) => bv.F[a.idx] - bv.F[b.idx]);
-                const mostTrusted = others[0], topSus = others[others.length - 1];
-                const youStr = (G.mode === 'single' && G.mySeatIdx >= 0 && G.mySeatIdx !== bot.idx)
-                  ? ` · Trust You: <strong>${Math.round(ORIG_AI.humanTrustWeight(G, bot.idx, G.mySeatIdx) * 100)}%</strong>`
-                  : '';
-                return `<div style="font-size:10.5px;color:#d6c8b0;padding:4px 6px;margin-bottom:4px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
-                  <strong style="color:var(--gold-bright);">${bot.name}</strong>: Trusts <span style="color:#8ce8a8;">${mostTrusted.name}</span> (${Math.round((1 - bv.F[mostTrusted.idx]) * 100)}%) · Suspects <span style="color:#ff9482;">${topSus.name}</span> (${Math.round(bv.F[topSus.idx] * 100)}%)${youStr}
-                </div>`;
-              }).join('');
-          }
-          brainEl.innerHTML = toggleHtml + pubRows + whoRows;
+          brainEl.innerHTML = toggleHtml + cardsHtml;
         }
         const tBtn = document.getElementById('btn-toggle-solo-stats');
         if (tBtn) tBtn.addEventListener('click', () => { G.showSoloStats = !G.showSoloStats; this.renderDrawer(); });
@@ -10227,15 +10585,86 @@
     document.getElementById('row-local-start').classList.toggle('hidden', isMulti);
     document.getElementById('panel-multi-entry').classList.toggle('hidden', !isMulti);
     document.getElementById('row-name-timer').classList.toggle('hidden', isWatch);
-    document.getElementById('row-role-pref').classList.toggle('hidden', isWatch);
-    document.getElementById('row-diff').classList.toggle('hidden', isWatch);
-    document.getElementById('row-presence').classList.toggle('hidden', isWatch);
-    document.getElementById('row-view-style').classList.toggle('hidden', isWatch);
-    document.getElementById('btn-start-match').textContent = isWatch ? 'Watch Bots Play' : (SETUP.view === '2d' ? 'Play Classic 2D' : 'Play vs Bots');
+    const sc = document.getElementById('spectate-callout');
+    if (sc) sc.classList.toggle('hidden', !isWatch);
+    const optBtn = document.getElementById('btn-toggle-opts');
+    const optDrw = document.getElementById('opts-drawer');
+    if (optBtn) optBtn.classList.toggle('hidden', isWatch);
+    if (optDrw && isWatch) optDrw.classList.add('hidden');
+    const sumTag = document.getElementById('opts-summary-tag');
+    if (sumTag) {
+      const rMap = { random: 'Random', W: 'White', C: 'Comm', S: 'Stalin' };
+      const dMap = { beginner: 'Simple', advanced: 'Intelligent' };
+      sumTag.textContent = `${rMap[SETUP.role] || 'Random'} · ${dMap[SETUP.diff] || 'Intelligent'} · ${SETUP.view.toUpperCase()}`;
+    }
+    document.getElementById('btn-start-match').textContent = isWatch ? 'WATCH AI COUNCIL' : (SETUP.view === '2d' ? 'ENTER CLASSIC 2D' : 'ENTER THE HALL');
     if (isMulti && !NET.active) {
       NET.ensureDirectoryChannel().then(() => NET.renderPublicRooms()).catch(() => {});
     }
   }
+
+  // Collapsible Match Options Drawer + Tactile Menu SFX
+  const btnToggleOpts = document.getElementById('btn-toggle-opts');
+  if (btnToggleOpts) {
+    btnToggleOpts.addEventListener('click', () => {
+      AUDIO.init();
+      AUDIO.play('click');
+      const drw = document.getElementById('opts-drawer');
+      const open = drw.classList.toggle('hidden') === false;
+      const caret = document.getElementById('opts-toggle-caret');
+      if (caret) caret.textContent = open ? 'MATCH OPTIONS ▴' : 'MATCH OPTIONS ▾';
+    });
+  }
+  const btnMenuMusic = document.getElementById('btn-menu-music');
+  if (btnMenuMusic) {
+    btnMenuMusic.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!AUDIO.musicMuted && (!AUDIO.ctx || AUDIO.ctx.state !== 'running')) {
+        AUDIO.init();
+        if (AUDIO.ctx && AUDIO.ctx.state === 'suspended') AUDIO.ctx.resume().catch(() => {});
+        AUDIO.startMusic();
+        AUDIO.updateSfxUI();
+      } else {
+        AUDIO.init();
+        AUDIO.toggleMusicMute();
+      }
+      AUDIO.play('click');
+    });
+  }
+  // Tactile menu SFX on all setup pills & mode segments
+  document.querySelectorAll('#setup-modal .mode-card, #setup-modal .pill-btn').forEach(el => {
+    el.addEventListener('click', () => { AUDIO.init(); AUDIO.play('click'); });
+  });
+
+  // Guaranteed fresh-open menu audio: attempt immediate start on load + unlock instantly on first gesture anywhere
+  (function armFreshMenuAudio() {
+    const tryStart = () => {
+      try {
+        AUDIO.init();
+        if (AUDIO.ctx && AUDIO.ctx.state === 'suspended') {
+          AUDIO.ctx.resume().then(() => {
+            if (!AUDIO.musicMuted && !AUDIO.musicTimer) AUDIO.startMusic();
+            AUDIO.updateSfxUI();
+          }).catch(() => {});
+        } else if (AUDIO.ctx && AUDIO.ctx.state === 'running' && !AUDIO.musicMuted && !AUDIO.musicTimer) {
+          AUDIO.startMusic();
+        }
+        AUDIO.updateSfxUI();
+      } catch (e) {}
+    };
+    tryStart();
+    const unlockOnce = () => {
+      tryStart();
+      if (AUDIO.ctx && AUDIO.ctx.state === 'running') {
+        ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(ev =>
+          window.removeEventListener(ev, unlockOnce, true)
+        );
+      }
+    };
+    ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(ev =>
+      window.addEventListener(ev, unlockOnce, { capture: true, passive: true })
+    );
+  })();
 
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', () => { SETUP.mode = c.dataset.mode; syncSetupUI(); }));
   document.querySelectorAll('#count-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.count = parseInt(b.dataset.count, 10); syncSetupUI(); }));
