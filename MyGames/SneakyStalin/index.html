@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v2.3</title>
+<title>SNEAKY STALIN 3D — v2.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -151,6 +151,40 @@
   @keyframes bubbleSnap {
     0% { opacity: 0; transform: translate(-50%, 8px) scale(0.88); }
     100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  #btn-drawer {
+    background: linear-gradient(180deg, rgba(84, 58, 22, 0.94), rgba(46, 30, 12, 0.96)) !important;
+    border: 1px solid var(--gold-bright) !important;
+    border-left: 3px solid var(--gold-bright) !important;
+    color: #fff2cc !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px !important;
+    padding: 5px 11px !important;
+    box-shadow: 0 0 12px rgba(217, 180, 108, 0.22);
+    margin-right: 4px;
+  }
+  #btn-drawer:hover {
+    background: linear-gradient(180deg, rgba(112, 78, 30, 0.98), rgba(66, 44, 16, 0.98)) !important;
+    box-shadow: 0 0 16px rgba(240, 206, 130, 0.36);
+  }
+  .top-drop-pop {
+    position: fixed; z-index: 48; min-width: 158px;
+    background: rgba(13, 10, 9, 0.97); border: 1px solid var(--gold);
+    border-top: 2px solid var(--gold-bright); padding: 6px;
+    display: flex; flex-direction: column; gap: 5px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+  }
+  .top-drop-pop.hidden { display: none !important; }
+  .top-drop-pop button {
+    width: 100%; text-align: left; justify-content: flex-start;
+    padding: 7px 10px; font-size: 11px; letter-spacing: 0.8px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .top-drop-pop button.active {
+    background: rgba(199, 158, 70, 0.24) !important;
+    border-color: var(--gold-bright) !important;
+    color: #fff2cc !important;
   }
   #policy-flash {
     position: fixed; inset: 0; pointer-events: none; z-index: 42; opacity: 0;
@@ -316,27 +350,30 @@
 
   #action-dock {
     position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-    z-index: 22; width: min(580px, calc(100vw - 24px));
+    z-index: 22; width: min(620px, calc(100vw - 20px));
+    max-height: calc(100vh - 76px); display: flex; flex-direction: column;
     background: var(--panel); border: 1px solid var(--gold);
     border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(10px);
     box-shadow: 0 12px 34px rgba(0,0,0,0.68);
   }
-  #timer-bar-wrap { width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+  #timer-bar-wrap { width: 100%; height: 4px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 8px; flex-shrink: 0; }
   #timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #59b378, #d9b46c); transition: width 0.25s linear, background 0.25s; }
   #timer-bar-fill.low { background: #e04b3b; }
-  #action-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.4px; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  #action-desc { font-size: 12px; color: #dfd3be; line-height: 1.4; margin-bottom: 9px; }
+  #action-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.4px; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
+  #action-desc { font-size: 12px; color: #dfd3be; line-height: 1.4; margin-bottom: 9px; flex-shrink: 0; }
   #action-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center; }
   #action-controls.persuade-list {
-    flex-direction: column; align-items: stretch; flex-wrap: nowrap;
-    max-height: 40vh; overflow-y: auto; padding-right: 4px; gap: 6px;
+    display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+    justify-content: flex-start; flex: 1 1 auto; min-height: 0;
+    max-height: min(56vh, 380px); overflow-y: auto; padding: 2px 4px 2px 0; gap: 5px;
+    scrollbar-width: thin; scrollbar-color: rgba(217,180,108,0.5) transparent;
   }
   .persuade-btn {
-    width: 100%; text-align: left; white-space: normal; line-height: 1.38;
-    font-size: 12.5px; font-weight: 600; padding: 9px 12px; border-radius: 9px;
-    background: rgba(24, 18, 14, 0.94); color: #f5ebd8;
+    width: 100%; flex: 0 0 auto; text-align: left; white-space: normal; word-break: break-word;
+    line-height: 1.32; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 2px;
+    background: rgba(24, 18, 14, 0.96); color: #f5ebd8;
     border: 1px solid rgba(217, 180, 108, 0.35); border-left: 4px solid var(--gold);
-    display: flex; flex-direction: column; gap: 2px;
+    display: block; height: auto; min-height: 34px;
   }
   .persuade-btn:hover { background: rgba(42, 31, 22, 0.98); border-color: var(--gold-bright); }
   .persuade-btn.yes { border-left-color: #59b378; background: rgba(18, 34, 24, 0.94); }
@@ -571,7 +608,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v2.3 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v2.5 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -700,7 +737,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v2.3</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v2.5</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -714,17 +751,28 @@
   </div>
   <div class="hud-group">
     <button id="btn-role" title="Peek at your secret dossier"><span class="mob-hide">My </span>Role</button>
-    <button id="btn-cam-seat" class="mob-hide" title="First-person seat view (click again to recenter)">1st-Person</button>
-    <button id="btn-cam-board" class="mob-hide" title="Overhead view of policy boards">Board</button>
-    <button id="btn-cam-room" class="active mob-hide" title="Wide room orbit view">Orbit</button>
+    <button id="btn-drawer" title="Open Player Dossiers & Council Log">DOSSIERS</button>
     <button id="btn-pause" class="hidden mob-hide" title="Pause turn clock">PAUSE</button>
-    <button id="btn-sfx" class="mob-hide" title="Mute or unmute audio">AUDIO: ON</button>
-    <button id="btn-mic" class="mob-hide" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
-    <button id="btn-vc-reconnect" class="hidden mob-hide" title="Force-rebuild all voice connections">↻ VC</button>
-    <button id="btn-drawer">Dossiers</button>
-    <button id="btn-new" class="mob-hide" title="Leave & Return to Title Screen">Menu</button>
+    <button id="btn-cam-menu" class="mob-hide" title="Change camera view"><span id="cam-menu-label">ORBIT</span> ▾</button>
+    <button id="btn-audio-menu" class="mob-hide" title="Music, SFX & Voice Chat settings"><span class="voice-dot" id="audio-menu-dot" style="display:none;"></span>AUDIO ▾</button>
+    <button id="btn-new" class="mob-hide" title="Leave & Return to Title Screen">MENU</button>
     <button id="btn-mob-menu" title="Camera, voice, status & menu" aria-label="Menu">☰</button>
   </div>
+</div>
+
+<!-- Camera View Dropdown -->
+<div id="cam-dropdown" class="top-drop-pop hidden">
+  <button id="btn-cam-room" class="active" title="Wide room orbit view">ORBIT</button>
+  <button id="btn-cam-seat" title="First-person seat view (click again to recenter)">1ST-PERSON</button>
+  <button id="btn-cam-board" title="Overhead view of policy boards">BOARD</button>
+</div>
+
+<!-- Audio & VC Dropdown -->
+<div id="audio-dropdown" class="top-drop-pop hidden">
+  <button id="btn-music" title="Toggle background music">MUSIC: ON</button>
+  <button id="btn-sfx" title="Toggle sound effects">SFX: ON</button>
+  <button id="btn-mic" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: OFF</span></button>
+  <button id="btn-vc-reconnect" class="hidden" title="Force-rebuild all voice connections">VC RECONNECT</button>
 </div>
 
 <!-- Mobile Dropdown Menu -->
@@ -744,7 +792,8 @@
   </div>
   <div class="mob-menu-sec">Table Controls</div>
   <div class="mob-menu-row two">
-    <button id="mob-btn-sfx">AUDIO: ON</button>
+    <button id="mob-btn-music">MUSIC: ON</button>
+    <button id="mob-btn-sfx">SFX: ON</button>
     <button id="mob-btn-mic">VC: OFF</button>
     <button id="mob-btn-vc-reconn" class="hidden">REBUILD VC</button>
     <button id="mob-btn-pause" class="hidden">PAUSE</button>
@@ -806,7 +855,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v2.3</span></div>
+    <div><span class="ver-badge">v2.5</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -927,12 +976,13 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.3</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.5</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <button id="btn-lobby-avatar" title="Customize your 3D character">AVATAR</button>
           <button id="btn-lobby-mic" title="Join live voice chat now"><span class="voice-dot" id="lobby-voice-dot"></span><span id="lobby-mic-label">Join VC</span></button>
+          <button id="btn-lobby-vc-reconnect" class="hidden" title="Force-rebuild all voice connections">VC RECONNECT</button>
           <button id="btn-copy-code">Copy Code</button>
         </div>
       </div>
@@ -1127,7 +1177,7 @@
   };
   function fmtClaim(code) { return CLAIM_LABELS[code] || code; }
   function fmtShort(code) {
-    return ({ '3C': '3R', '2C1W': '2R 1B', '1C2W': '1R 2B', '3W': '3B', '2C': '2R', '1W1C': '1R 1B', '2W': '2B' })[code] || code;
+    return ({ '3C': '3 Reds', '2C1W': '2 Reds 1 Blue', '1C2W': '1 Red 2 Blues', '3W': '3 Blues', '2C': '2 Reds', '1W1C': '1 Red 1 Blue', '2W': '2 Blues' })[code] || code;
   }
   function defaultSecPassed(sClaim, enacted) {
     if (sClaim === '3W') return '2W';
@@ -1925,24 +1975,38 @@
       addPaperDistress(ctx, 256, 360, 600);
       ctx.strokeStyle = '#1c5434'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
       ctx.strokeStyle = '#c79e46'; ctx.lineWidth = 2; ctx.strokeRect(26, 26, 204, 308);
-      ctx.fillStyle = '#17472b'; ctx.font = 'bold 92px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('ДА', 128, 202);
+      ctx.fillStyle = '#1f6a3e'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✓', 128, 122);
+      ctx.fillStyle = '#17472b'; ctx.font = 'bold 88px Georgia, serif'; ctx.fillText('ДА', 128, 226);
     } else if (kind === 'NEIN') {
       ctx.fillStyle = '#181210'; ctx.fillRect(0, 0, 256, 360);
       addPaperDistress(ctx, 256, 360, 600);
       ctx.strokeStyle = '#b3281d'; ctx.lineWidth = 14; ctx.strokeRect(12, 12, 232, 336);
       ctx.strokeStyle = '#c79e46'; ctx.lineWidth = 2; ctx.strokeRect(26, 26, 204, 308);
-      ctx.fillStyle = '#e8685a'; ctx.font = 'bold 76px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('НЕТ', 128, 202);
+      ctx.fillStyle = '#d93829'; ctx.font = 'bold 52px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✕', 128, 122);
+      ctx.fillStyle = '#e8685a'; ctx.font = 'bold 74px Georgia, serif'; ctx.fillText('НЕТ', 128, 226);
     }
     return new THREE.CanvasTexture(c);
   }
 
-  function makePlaqueTexture(text, bg, fg) {
+  function makePlaqueTexture(text, bg, fg, emblem = '★') {
     const c = document.createElement('canvas'); c.width = 512; c.height = 128;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
-    ctx.strokeStyle = '#d9b46c'; ctx.lineWidth = 8; ctx.strokeRect(6, 6, 500, 116);
-    ctx.fillStyle = fg; ctx.font = 'bold 48px Georgia, serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
+    const grd = ctx.createLinearGradient(0, 0, 0, 128);
+    grd.addColorStop(0, bg); grd.addColorStop(0.5, '#17110d'); grd.addColorStop(1, bg);
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, 512, 128);
+    addPaperDistress(ctx, 512, 128, 260);
+    // Double gilded Constructivist frame + corner brass rivets
+    ctx.strokeStyle = '#cfa758'; ctx.lineWidth = 7; ctx.strokeRect(6, 6, 500, 116);
+    ctx.strokeStyle = 'rgba(240, 206, 130, 0.55)'; ctx.lineWidth = 2; ctx.strokeRect(16, 16, 480, 96);
+    [[26, 26], [486, 26], [26, 102], [486, 102]].forEach(([rx, ry]) => {
+      ctx.fillStyle = '#e8c476'; ctx.beginPath(); ctx.arc(rx, ry, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#4a3210'; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+    // Flanking emblems + engraved serif title
+    ctx.fillStyle = '#d9b46c'; ctx.font = 'bold 28px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(emblem, 58, 65); ctx.fillText(emblem, 454, 65);
+    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.font = 'bold 46px Georgia, serif'; ctx.fillText(text, 258, 68);
+    ctx.fillStyle = fg; ctx.fillText(text, 256, 65);
     return new THREE.CanvasTexture(c);
   }
 
@@ -1956,13 +2020,13 @@
     init(skipMusic = false) {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        if (!skipMusic && !this.sfxMuted && !this.musicTimer) this.startMusic();
+        if (!skipMusic && !this.musicMuted && !this.musicTimer) this.startMusic();
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
-      if (!skipMusic && !this.sfxMuted && !this.musicTimer) this.startMusic();
+      if (!skipMusic && !this.musicMuted && !this.musicTimer) this.startMusic();
     },
 
     setupTableVoices(positions) {
@@ -1977,6 +2041,7 @@
     },
 
     sfxMuted: loadPref('sfx_muted', '0') === '1',
+    musicMuted: loadPref('music_muted', '0') === '1',
     musicTimer: null,
     musicStep: 0,
     musicGain: null,
@@ -2020,27 +2085,35 @@
       const now = this.ctx.currentTime;
       const vcActive = typeof NET !== 'undefined' && NET.active && !NET.isSpectator;
       const someoneTalking = vcActive && ((NET.vcTalkingPeers && NET.vcTalkingPeers.size > 0) || this.micActive);
-      const targetMusic = this.sfxMuted ? 0.0001 : (someoneTalking ? 0.068 : (vcActive ? 0.125 : 0.21));
+      const targetMusic = this.musicMuted ? 0.0001 : (someoneTalking ? 0.09 : (vcActive ? 0.165 : 0.28));
       const targetSfx = someoneTalking ? 0.68 : (vcActive ? 0.82 : 0.92);
       if (this.musicGain) this.musicGain.gain.setTargetAtTime(targetMusic, now, 0.22);
       if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(targetSfx, now, 0.18);
     },
 
     startMusic() {
-      if (this.sfxMuted || !this.enabled) return;
+      if (this.musicMuted || !this.enabled) return;
       if (!this.ctx) this.init(true);
       else if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       if (!this.ctx) return;
       if (!this.musicGain) {
         this.musicGain = this.ctx.createGain();
-        this.musicGain.gain.value = 0.21;
+        this.musicGain.gain.value = 0.28;
         // Warm vintage tape lowpass on the music bus
         const mLp = this.ctx.createBiquadFilter(); mLp.type = 'lowpass'; mLp.frequency.value = 2100;
         this.musicGain.connect(mLp); mLp.connect(this.ctx.destination);
       }
       this.syncVcDuck();
       if (this.musicTimer) return;
-      // Denser brooding D-harmonic-minor noir-Soviet score (pre-SZ & intense Stalin Zone)
+      // 3-state Soviet score: 'calm' (Lobby & Post-Game parlour folk), 'tense' (Pre-SZ noir), 'stalin' (Stalin Zone)
+      const calmBass  = [73.42, 0, 110.00, 0, 87.31, 0, 110.00, 0, 98.00, 0, 73.42, 0, 82.41, 0, 110.00, 0];
+      const calmMel   = [293.66, 329.63, 349.23, 440.00, 392.00, 349.23, 329.63, 293.66, 349.23, 392.00, 440.00, 349.23, 329.63, 293.66, 261.63, 293.66];
+      const calmChords = [
+        [146.83, 174.61, 220.00], // Dm warm
+        [174.61, 220.00, 261.63], // F major warm Soviet folk lift
+        [196.00, 233.08, 293.66], // Gm
+        [164.81, 220.00, 261.63]  // Am/C gentle cadence
+      ];
       const bassLine = [73.42, 0, 55.00, 69.30, 58.27, 0, 55.00, 69.30, 73.42, 0, 87.31, 82.41, 73.42, 0, 69.30, 55.00];
       const szBass   = [73.42, 73.42, 58.27, 69.30, 55.00, 58.27, 69.30, 73.42, 73.42, 87.31, 82.41, 73.42, 69.30, 58.27, 55.00, 69.30];
       const balalaika = [293.66, 349.23, 277.18, 293.66, 233.08, 293.66, 220.00, 277.18];
@@ -2051,14 +2124,60 @@
         [146.83, 174.61, 207.65]  // Dm(b5) noir suspense
       ];
       const tick = () => {
-        if (this.sfxMuted || !this.ctx || this.ctx.state !== 'running') return;
-        this.syncVcDuck();
-        const inSZ = (typeof G !== 'undefined' && G.players && G.players.length > 0 && G.comm >= 3);
-        if (inSZ) this.stalinZoneDrama = true;
-        else if (typeof G !== 'undefined' && G.comm === 0 && G.round <= 1) this.stalinZoneDrama = false;
-        const dramatic = this.stalinZoneDrama;
+        if (this.musicMuted || !this.ctx || this.ctx.state !== 'running') return;
         const now = this.ctx.currentTime;
+        if (this.musicHoldUntil && now < this.musicHoldUntil) {
+          if (this.droneOsc1) this.stopDrone();
+          return;
+        }
+        this.syncVcDuck();
+        const inActiveMatch = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
         const st = this.musicStep++;
+
+        // CALM SOVIET PARLOUR THEME (Lobby / Start Menu / Post-Game after victory stinger)
+        if (!inActiveMatch) {
+          this.stalinZoneDrama = false;
+          if (this.droneOsc1) this.stopDrone();
+          const cb = calmBass[st % calmBass.length];
+          if (cb > 0) {
+            const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(cb, now);
+            flt.type = 'lowpass'; flt.frequency.value = 260;
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.16, now + 0.035);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc.connect(flt); flt.connect(g); g.connect(this.musicGain); osc.start(now); osc.stop(now + 0.76);
+          }
+          // Warm balalaika folk melody
+          const cm = calmMel[st % calmMel.length];
+          if (st % 2 === 0 || st % 4 === 3) {
+            const mo = this.ctx.createOscillator(), mf = this.ctx.createBiquadFilter(), mg = this.ctx.createGain();
+            mo.type = 'triangle'; mo.frequency.setValueAtTime(cm, now + 0.01);
+            mf.type = 'lowpass'; mf.frequency.value = 1050;
+            mg.gain.setValueAtTime(0.001, now + 0.01); mg.gain.linearRampToValueAtTime(0.058, now + 0.028);
+            mg.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            mo.connect(mf); mf.connect(mg); mg.connect(this.musicGain); mo.start(now + 0.01); mo.stop(now + 0.45);
+          }
+          // Warm vintage accordion / bayan chords every 4 steps
+          if (st % 4 === 0) {
+            const ch = calmChords[Math.floor(st / 4) % calmChords.length];
+            ch.forEach((cf, ci) => {
+              const o = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+              o.type = 'sine'; o.frequency.setValueAtTime(cf, now + ci * 0.025);
+              flt.type = 'lowpass'; flt.frequency.value = 640;
+              g.gain.setValueAtTime(0.001, now + ci * 0.025);
+              g.gain.linearRampToValueAtTime(0.056, now + ci * 0.025 + 0.14);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
+              o.connect(flt); flt.connect(g); g.connect(this.musicGain);
+              o.start(now + ci * 0.025); o.stop(now + 2.1);
+            });
+          }
+          return;
+        }
+
+        const inSZ = (G.comm >= 3);
+        if (inSZ) this.stalinZoneDrama = true;
+        else if (G.comm === 0 && G.round <= 1) this.stalinZoneDrama = false;
+        const dramatic = this.stalinZoneDrama;
         const seq = dramatic ? szBass : bassLine;
         const freq = seq[st % seq.length];
 
@@ -2084,7 +2203,7 @@
           po.frequency.setValueAtTime(pFreq, now + 0.02);
           pf.type = 'bandpass'; pf.frequency.value = dramatic ? 920 : 760; pf.Q.value = 1.6;
           pg.gain.setValueAtTime(0.001, now + 0.02);
-          pg.gain.linearRampToValueAtTime(dramatic ? 0.055 : 0.038, now + 0.032);
+          pg.gain.linearRampToValueAtTime(dramatic ? 0.058 : 0.052, now + 0.032);
           pg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
           po.connect(pf); pf.connect(pg); pg.connect(this.musicGain);
           po.start(now + 0.02); po.stop(now + 0.26);
@@ -2106,67 +2225,86 @@
           });
         }
 
-        // 4. Ghostly high minor-second suspense note every 8 steps (both pre- & post-SZ)
-        if (st % 8 === 6) {
-          const tFreq = dramatic ? 415.30 : 349.23; // Ab4 tritone in SZ, F4 eerie sustain pre-SZ
-          const to = this.ctx.createOscillator(), tf = this.ctx.createBiquadFilter(), tg = this.ctx.createGain();
-          to.type = 'sine';
-          to.frequency.setValueAtTime(tFreq, now);
-          to.frequency.linearRampToValueAtTime(tFreq * (dramatic ? 0.985 : 1.01), now + 1.6);
-          tf.type = 'lowpass'; tf.frequency.value = 900;
-          tg.gain.setValueAtTime(0.001, now);
-          tg.gain.linearRampToValueAtTime(dramatic ? 0.042 : 0.024, now + 0.35);
-          tg.gain.exponentialRampToValueAtTime(0.001, now + 1.7);
-          to.connect(tf); tf.connect(tg); tg.connect(this.musicGain);
-          to.start(now); to.stop(now + 1.75);
+        // 4. Ghostly high minor-second / tritone bowed-string suspense shimmer (+30% pre-SZ & SZ)
+        if (st % 4 === 2 || (dramatic && st % 4 === 0)) {
+          const pair = dramatic ? [415.30, 440.00] : [311.13, 329.63]; // Ab4+A4 razor rub in SZ, Eb4+E4 creeping tension pre-SZ
+          pair.forEach((tFreq, pi) => {
+            const to = this.ctx.createOscillator(), tf = this.ctx.createBiquadFilter(), tg = this.ctx.createGain();
+            to.type = dramatic ? 'sawtooth' : 'sine';
+            to.frequency.setValueAtTime(tFreq, now);
+            to.frequency.linearRampToValueAtTime(tFreq * (dramatic ? 0.988 : 1.008), now + 1.55);
+            tf.type = 'lowpass'; tf.frequency.value = dramatic ? 860 : 720;
+            tg.gain.setValueAtTime(0.001, now);
+            tg.gain.linearRampToValueAtTime((dramatic ? 0.036 : 0.024) / (1 + pi * 0.4), now + 0.30);
+            tg.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+            to.connect(tf); tf.connect(tg); tg.connect(this.musicGain);
+            to.start(now); to.stop(now + 1.7);
+          });
         }
 
-        // 5. Subtle brushed-snare / clock-tick tension pulse
-        if (dramatic || st % 4 === 2) {
+        // 5. Tense pocket-watch / brushed-snare clockwork pulse (every 2 steps pre-SZ, every step in SZ)
+        if (dramatic || st % 2 === 0) {
           const nb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.045), this.ctx.sampleRate);
           const nd = nb.getChannelData(0);
-          for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.014));
+          for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.013));
           const ns = this.ctx.createBufferSource(); ns.buffer = nb;
-          const nf = this.ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = dramatic ? 1850 : 1400; nf.Q.value = 1.8;
-          const ng = this.ctx.createGain(); ng.gain.setValueAtTime(dramatic ? (st % 2 === 0 ? 0.036 : 0.022) : 0.015, now);
+          const nf = this.ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = dramatic ? 1950 : 1480; nf.Q.value = 2.0;
+          const ng = this.ctx.createGain(); ng.gain.setValueAtTime(dramatic ? (st % 2 === 0 ? 0.048 : 0.030) : 0.024, now);
           ng.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
           ns.connect(nf); nf.connect(ng); ng.connect(this.musicGain); ns.start(now);
         }
 
-        // 6. Stalin Zone ominous low cello/brass drone + bowed swells + heartbeat timpani
-        if (dramatic && !this.droneOsc1) {
+        // 6. Continuous dark cello/brass drone (+30% deeper & tenser in both pre-SZ and SZ) + lub-dub heartbeat timpani
+        if (!this.droneOsc1) {
           this.droneGain = this.ctx.createGain();
           this.droneGain.gain.setValueAtTime(0.001, now);
-          this.droneGain.gain.linearRampToValueAtTime(0.095, now + 2.0);
-          const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = 205;
+          this.droneGain.gain.linearRampToValueAtTime(dramatic ? 0.13 : 0.070, now + 1.8);
+          const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = dramatic ? 245 : 172;
+          this.droneFilter = dFlt;
           this.droneOsc1 = this.ctx.createOscillator(); this.droneOsc1.type = 'sawtooth'; this.droneOsc1.frequency.value = 73.42;
           this.droneOsc2 = this.ctx.createOscillator(); this.droneOsc2.type = 'sawtooth'; this.droneOsc2.frequency.value = 110.25;
           this.droneOsc1.connect(dFlt); this.droneOsc2.connect(dFlt);
           dFlt.connect(this.droneGain); this.droneGain.connect(this.musicGain);
           this.droneOsc1.start(now); this.droneOsc2.start(now);
-        } else if (!dramatic && this.droneOsc1) {
-          this.stopDrone();
+        } else if (this.droneGain) {
+          this.droneGain.gain.setTargetAtTime(dramatic ? 0.13 : 0.070, now, 0.7);
+          if (this.droneFilter) this.droneFilter.frequency.setTargetAtTime(dramatic ? 245 : 172, now, 0.7);
         }
-        if (dramatic && st % 2 === 0) {
-          const th = this.ctx.createOscillator(), tg = this.ctx.createGain();
-          th.type = 'sine'; th.frequency.setValueAtTime(62, now); th.frequency.exponentialRampToValueAtTime(32, now + 0.20);
-          tg.gain.setValueAtTime(0.001, now); tg.gain.linearRampToValueAtTime(0.17, now + 0.018);
-          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          th.connect(tg); tg.connect(this.musicGain); th.start(now); th.stop(now + 0.26);
+        // Muffled timpani pulse: double lub-dub heartbeat in SZ, taut pulse on beat 1 & 4 pre-SZ
+        if ((dramatic && st % 2 === 0) || (!dramatic && (st % 4 === 0 || st % 8 === 7))) {
+          const hits = dramatic ? [0, 0.175] : [0];
+          hits.forEach((hd, hi) => {
+            const th = this.ctx.createOscillator(), tg = this.ctx.createGain();
+            th.type = 'sine';
+            th.frequency.setValueAtTime(dramatic ? (hi === 0 ? 64 : 54) : 58, now + hd);
+            th.frequency.exponentialRampToValueAtTime(30, now + hd + 0.19);
+            tg.gain.setValueAtTime(0.001, now + hd);
+            tg.gain.linearRampToValueAtTime(dramatic ? (hi === 0 ? 0.22 : 0.15) : 0.145, now + hd + 0.018);
+            tg.gain.exponentialRampToValueAtTime(0.001, now + hd + 0.23);
+            th.connect(tg); tg.connect(this.musicGain); th.start(now + hd); th.stop(now + hd + 0.25);
+          });
         }
-        if (dramatic && st % 8 === 0) {
-          // Bowed low Soviet brass swell on bar 1
-          [146.83, 207.65].forEach((bf, bi) => {
+        // Bowed low-brass / viola ominous swells (every 4 steps in SZ, every 6 steps pre-SZ)
+        if ((dramatic && st % 4 === 0) || (!dramatic && st % 6 === 3)) {
+          const swFreqs = dramatic ? [73.42, 103.83, 146.83, 155.56] : [146.83, 220.0, 207.65];
+          swFreqs.forEach((bf, bi) => {
             const bo = this.ctx.createOscillator(), bfF = this.ctx.createBiquadFilter(), bg = this.ctx.createGain();
-            bo.type = 'sawtooth'; bo.frequency.setValueAtTime(bf, now);
-            bfF.type = 'lowpass'; bfF.frequency.setValueAtTime(240, now); bfF.frequency.linearRampToValueAtTime(520, now + 0.85); bfF.frequency.exponentialRampToValueAtTime(210, now + 2.0);
-            bg.gain.setValueAtTime(0.001, now); bg.gain.linearRampToValueAtTime(0.052 / (bi + 1), now + 0.65); bg.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+            bo.type = 'sawtooth';
+            bo.frequency.setValueAtTime(bf, now);
+            bo.frequency.linearRampToValueAtTime(bf * (dramatic ? 0.990 : 0.993), now + 1.8);
+            bfF.type = 'lowpass';
+            bfF.frequency.setValueAtTime(dramatic ? 260 : 210, now);
+            bfF.frequency.linearRampToValueAtTime(dramatic ? 620 : 410, now + 0.72);
+            bfF.frequency.exponentialRampToValueAtTime(185, now + 1.9);
+            bg.gain.setValueAtTime(0.001, now);
+            bg.gain.linearRampToValueAtTime((dramatic ? 0.068 : 0.044) / (1 + bi * 0.35), now + 0.55);
+            bg.gain.exponentialRampToValueAtTime(0.001, now + 1.95);
             bo.connect(bfF); bfF.connect(bg); bg.connect(this.musicGain);
-            bo.start(now); bo.stop(now + 2.15);
+            bo.start(now); bo.stop(now + 2.0);
           });
         }
       };
-      this.musicTimer = setInterval(tick, 560);
+      this.musicTimer = setInterval(tick, 515);
     },
 
     stopDrone() {
@@ -2186,15 +2324,24 @@
     toggleSfxMute() {
       this.sfxMuted = !this.sfxMuted;
       savePref('sfx_muted', this.sfxMuted ? '1' : '0');
-      if (this.sfxMuted) this.stopMusic();
+      this.updateSfxUI();
+    },
+    toggleMusicMute() {
+      this.musicMuted = !this.musicMuted;
+      savePref('music_muted', this.musicMuted ? '1' : '0');
+      if (this.musicMuted) this.stopMusic();
       else this.startMusic();
       this.updateSfxUI();
     },
     updateSfxUI() {
       const b = document.getElementById('btn-sfx');
       const m = document.getElementById('mob-btn-sfx');
-      if (b) b.textContent = this.sfxMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
-      if (m) m.textContent = this.sfxMuted ? 'AUDIO: OFF' : 'AUDIO: ON';
+      const bm = document.getElementById('btn-music');
+      const mm = document.getElementById('mob-btn-music');
+      if (b) { b.textContent = this.sfxMuted ? 'SFX: OFF' : 'SFX: ON'; b.classList.toggle('active', !this.sfxMuted); }
+      if (m) m.textContent = this.sfxMuted ? 'SFX: OFF' : 'SFX: ON';
+      if (bm) { bm.textContent = this.musicMuted ? 'MUSIC: OFF' : 'MUSIC: ON'; bm.classList.toggle('active', !this.musicMuted); }
+      if (mm) mm.textContent = this.musicMuted ? 'MUSIC: OFF' : 'MUSIC: ON';
     },
     playFoley(type) {
       if (!this.enabled || this.sfxMuted) return;
@@ -2257,26 +2404,39 @@
         const cg = ctx.createGain(); cg.gain.setValueAtTime(0.09, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
         cl.connect(cf); cf.connect(cg); cg.connect(bus); cl.start(now);
       } else if (type === 'policyW') {
-        // Soft, vintage wooden bureaucratic stamp + dusty 1950s gramophone horn triad
+        // Authentic 1950s heavy wooden desk stamp + parchment wax-seal press + warm muted low horn fifth (no bright modern chime)
         const thud = ctx.createOscillator(), tg = ctx.createGain();
-        thud.type = 'sine'; thud.frequency.setValueAtTime(128, now); thud.frequency.exponentialRampToValueAtTime(38, now + 0.22);
-        tg.gain.setValueAtTime(0.24, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-        thud.connect(tg); tg.connect(bus); thud.start(now); thud.stop(now + 0.28);
-        const snap = mkNoise(0.048, 0.015);
-        const sf = ctx.createBiquadFilter(); sf.type = 'lowpass'; sf.frequency.value = 680;
-        const sg = ctx.createGain(); sg.gain.setValueAtTime(0.11, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        snap.connect(sf); sf.connect(sg); sg.connect(bus); snap.start(now);
-        [293.66, 369.99, 440.0].forEach((f, idx) => {
+        thud.type = 'sine'; thud.frequency.setValueAtTime(116, now); thud.frequency.exponentialRampToValueAtTime(36, now + 0.22);
+        tg.gain.setValueAtTime(0.28, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        thud.connect(tg); tg.connect(bus); thud.start(now); thud.stop(now + 0.30);
+        const press = mkNoise(0.09, 0.028);
+        const pf = ctx.createBiquadFilter(); pf.type = 'bandpass'; pf.frequency.setValueAtTime(420, now); pf.Q.value = 1.3;
+        const pg = ctx.createGain(); pg.gain.setValueAtTime(0.13, now); pg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        press.connect(pf); pf.connect(pg); pg.connect(bus); press.start(now);
+        // Dusty low Soviet brass/horn open fifth (D3 + A3) with tape pitch-drift
+        [146.83, 220.0, 293.66].forEach((f, idx) => {
           const o = ctx.createOscillator(), g = ctx.createGain(), flt = ctx.createBiquadFilter();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(f, now + 0.05 + idx * 0.035);
-          flt.type = 'lowpass'; flt.frequency.setValueAtTime(680, now + 0.05); flt.frequency.exponentialRampToValueAtTime(320, now + 1.05);
-          g.gain.setValueAtTime(0.001, now + 0.05 + idx * 0.035);
-          g.gain.linearRampToValueAtTime(0.062 / (1 + idx * 0.3), now + 0.14 + idx * 0.035);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+          o.type = idx < 2 ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(f * (idx === 1 ? 0.998 : 1.0), now + 0.05);
+          o.frequency.linearRampToValueAtTime(f * 0.995, now + 0.95);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(360, now + 0.05); flt.frequency.exponentialRampToValueAtTime(175, now + 0.95);
+          g.gain.setValueAtTime(0.001, now + 0.05);
+          g.gain.linearRampToValueAtTime(0.068 / (1 + idx * 0.45), now + 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.02);
           o.connect(flt); flt.connect(g); g.connect(bus);
-          o.start(now + 0.05 + idx * 0.035); o.stop(now + 1.2);
+          o.start(now + 0.05); o.stop(now + 1.08);
         });
+      } else if (type === 'plaqueSlide') {
+        // Heavy brass-and-mahogany nameplate sliding across felt & settling onto the oak table
+        const slide = mkNoise(0.24, 0);
+        const sf = ctx.createBiquadFilter(); sf.type = 'bandpass';
+        sf.frequency.setValueAtTime(340, now); sf.frequency.linearRampToValueAtTime(520, now + 0.16); sf.Q.value = 1.5;
+        const sg = ctx.createGain(); sg.gain.setValueAtTime(0.001, now); sg.gain.linearRampToValueAtTime(0.11, now + 0.06); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        slide.connect(sf); sf.connect(sg); sg.connect(bus); slide.start(now);
+        const set = ctx.createOscillator(), setg = ctx.createGain();
+        set.type = 'sine'; set.frequency.setValueAtTime(112, now + 0.19); set.frequency.exponentialRampToValueAtTime(46, now + 0.28);
+        setg.gain.setValueAtTime(0.001, now + 0.19); setg.gain.linearRampToValueAtTime(0.15, now + 0.205); setg.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        set.connect(setg); setg.connect(bus); set.start(now + 0.19); set.stop(now + 0.32);
       } else if (type === 'policyC') {
         // Heavy Soviet iron-press clunk + eerie muffled bass-clarinet/brass minor swell + subtle metallic scrape
         const thud = ctx.createOscillator(), tg = ctx.createGain();
@@ -2425,20 +2585,20 @@
         this.init();
         const ctx = this.ctx;
         if (!ctx) return;
-        if (!this.panners.length && SCENE.seatPositions.length) this.setupTableVoices(SCENE.seatPositions);
-        const dest = this.panners[seatIdx] || ctx.destination;
+        const bus = this.getTapeBus() || ctx.destination;
         const now = ctx.currentTime;
-        const baseFreq = 118 + ((pitchSeed * 37) % 120);
-        [0, 0.11].forEach((offset, k) => {
+        // Soft, muffled 1950s smoky-hall vocal murmur (no modern synth chirp)
+        const baseFreq = 92 + ((pitchSeed * 23) % 68);
+        [0, 0.095].forEach((offset, k) => {
           const osc = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(baseFreq * (k === 0 ? 1 : 1.09), now + offset);
-          osc.frequency.linearRampToValueAtTime(baseFreq * (k === 0 ? 1.06 : 0.94), now + offset + 0.09);
-          flt.type = 'bandpass'; flt.frequency.setValueAtTime(380 + (pitchSeed % 5) * 75, now + offset); flt.Q.value = 2.4;
-          g.gain.setValueAtTime(0.001, now + offset); g.gain.linearRampToValueAtTime(0.048, now + offset + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.095);
-          osc.connect(flt); flt.connect(g); g.connect(dest);
-          osc.start(now + offset); osc.stop(now + offset + 0.1);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(baseFreq * (k === 0 ? 1.0 : 0.95), now + offset);
+          osc.frequency.linearRampToValueAtTime(baseFreq * (k === 0 ? 0.97 : 0.90), now + offset + 0.085);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(310 + (pitchSeed % 4) * 45, now + offset);
+          g.gain.setValueAtTime(0.001, now + offset); g.gain.linearRampToValueAtTime(0.028, now + offset + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.09);
+          osc.connect(flt); flt.connect(g); g.connect(bus);
+          osc.start(now + offset); osc.stop(now + offset + 0.095);
         });
       } catch (e) {}
     },
@@ -2476,6 +2636,8 @@
       const dot = document.getElementById('voice-dot');
       const lbl = document.getElementById('mic-label');
       const lBtn = document.getElementById('btn-lobby-mic');
+      const lReconn = document.getElementById('btn-lobby-vc-reconnect');
+      if (lReconn) lReconn.classList.toggle('hidden', !this.micActive || (typeof NET !== 'undefined' && NET.isSpectator));
       const lDot = document.getElementById('lobby-voice-dot');
       const lLbl = document.getElementById('lobby-mic-label');
       const connCount = Object.values(NET.rtcPeers || {}).filter(pc => pc.connectionState === 'connected' || pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed').length;
@@ -3367,8 +3529,8 @@
       this.tex.cardBack = makeCardTexture('BACK');
       this.tex.ja = makeCardTexture('JA');
       this.tex.nein = makeCardTexture('NEIN');
-      this.tex.secPlaque = makePlaqueTexture('SECRETARY', '#5c3c16', '#f7de9c');
-      this.tex.premPlaque = makePlaqueTexture('PREMIER', '#571913', '#f7de9c');
+      this.tex.secPlaque = makePlaqueTexture('SECRETARY', '#261a0c', '#f5da95', '★');
+      this.tex.premPlaque = makePlaqueTexture('PREMIER', '#45120e', '#f7e1a8', '❖');
 
       // Moody old-money Soviet candlelight balance (darker & higher contrast, flags & faces clearly legible)
       this.renderer.toneMappingExposure = 0.90;
@@ -3675,13 +3837,35 @@
       this.discardPileMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.88), deckMat);
       this.discardPileMesh.position.set(2.75, 0.04, -0.1); this.discardPileMesh.castShadow = true; this.tableGroup.add(this.discardPileMesh);
 
-      const plaqueGeo = new THREE.BoxGeometry(1.15, 0.24, 0.22);
-      const woodPlaqueSide = new THREE.MeshStandardMaterial({ color: 0x3b2412, roughness: 0.55 });
-      this.secPlaque = new THREE.Mesh(plaqueGeo, [woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, new THREE.MeshStandardMaterial({ map: this.tex.secPlaque, roughness: 0.45 }), new THREE.MeshStandardMaterial({ map: this.tex.secPlaque, roughness: 0.45 })]);
-      this.secPlaque.castShadow = true; this.secPlaque.position.set(0, 0.14, 2.8); this.tableGroup.add(this.secPlaque);
+      const buildDeskPlaque = (tex, trimHex) => {
+        const g = new THREE.Group();
+        const darkMahog = new THREE.MeshStandardMaterial({ color: 0x26150b, roughness: 0.42, metalness: 0.12 });
+        const trimBrass = new THREE.MeshStandardMaterial({ color: trimHex, roughness: 0.30, metalness: 0.78 });
+        // Heavy stepped brass & mahogany base plinth
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.055, 0.30), trimBrass);
+        base.position.y = -0.095; base.castShadow = true; base.receiveShadow = true; g.add(base);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.21, 0.22), darkMahog);
+        body.position.y = 0.03; body.castShadow = true; g.add(body);
+        // Top beveled brass crown bar + side caps
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.032, 0.235), trimBrass);
+        topBar.position.y = 0.145; g.add(topBar);
+        [-0.59, 0.59].forEach(sx => {
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.22, 0.24), trimBrass);
+          cap.position.set(sx, 0.03, 0); g.add(cap);
+        });
+        // Engraved front & back metallic nameplates
+        const plateMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.34, metalness: 0.32 });
+        const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 0.20), plateMat);
+        frontPlate.position.set(0, 0.03, 0.114); g.add(frontPlate);
+        const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 0.20), plateMat);
+        backPlate.position.set(0, 0.03, -0.114); backPlate.rotation.y = Math.PI; g.add(backPlate);
+        return g;
+      };
+      this.secPlaque = buildDeskPlaque(this.tex.secPlaque, 0xd4a94e);
+      this.secPlaque.position.set(0, 0.14, 2.8); this.tableGroup.add(this.secPlaque);
 
-      this.premPlaque = new THREE.Mesh(plaqueGeo, [woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, woodPlaqueSide, new THREE.MeshStandardMaterial({ map: this.tex.premPlaque, roughness: 0.45 }), new THREE.MeshStandardMaterial({ map: this.tex.premPlaque, roughness: 0.45 })]);
-      this.premPlaque.castShadow = true; this.premPlaque.position.set(1.5, 0.14, 2.8); this.premPlaque.visible = false; this.tableGroup.add(this.premPlaque);
+      this.premPlaque = buildDeskPlaque(this.tex.premPlaque, 0xb87a3d);
+      this.premPlaque.position.set(1.5, 0.14, 2.8); this.premPlaque.visible = false; this.tableGroup.add(this.premPlaque);
     },
 
     rebuildMatchProps(playerCount, mySeatIdx = 0) {
@@ -4942,6 +5126,8 @@
       document.getElementById('btn-cam-seat').classList.toggle('active', mode === 'seat');
       document.getElementById('btn-cam-board').classList.toggle('active', mode === 'board');
       document.getElementById('btn-cam-room').classList.toggle('active', mode === 'room');
+      const camLbl = document.getElementById('cam-menu-label');
+      if (camLbl) camLbl.textContent = mode === 'seat' ? '1ST-PERSON' : mode === 'board' ? 'BOARD' : 'ORBIT';
       const mSeat = document.getElementById('mob-cam-seat');
       const mBoard = document.getElementById('mob-cam-board');
       const mRoom = document.getElementById('mob-cam-room');
@@ -7030,7 +7216,7 @@
             const opts = ORIG_AI.getPersuasionOptions(this);
             this.cachedPersuasionOpts = opts;
             const listBtns = opts.map((arg, idx) => ({
-              label: `${arg.stance === 'ja' ? 'URGE ДА (YES)' : 'URGE НЕТ (NO)'} — ${arg.text}`,
+              label: `${arg.stance === 'ja' ? '✓ ДА' : '✕ НЕТ'} — ${arg.text}`,
               cls: 'persuade-btn ' + (arg.stance === 'ja' ? 'yes' : 'danger'),
               onClick: () => this.submitMyAction('persuade', { stance: arg.stance, text: arg.text, argIdx: idx })
             }));
@@ -7038,8 +7224,8 @@
             UI.showAction('Address the Comrades', 'Choose a board-grounded argument (bots judge both logic and trust):', listBtns, '', false, true, true);
           } else {
             const btns = [
-              { label: 'ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
-              { label: 'НЕТ (NO)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
+              { label: '✓ ДА', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
+              { label: '✕ НЕТ', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
             ];
             if (!this.persuadedThisVote) {
               btns.push({ label: 'ADDRESS COMRADES', onClick: () => { this.uiVoteDiscussOpen = true; this.renderClientActionDock(votedSeats); } });
@@ -7256,6 +7442,10 @@
       } else if (fx.kind === 'foley') {
         AUDIO.playFoley(fx.sound);
       } else if (fx.kind === 'endWin') {
+        if (AUDIO.ctx) {
+          AUDIO.stopDrone();
+          AUDIO.musicHoldUntil = AUDIO.ctx.currentTime + 2.65;
+        }
         AUDIO.playFoley(fx.winner === 'W' ? 'winW' : 'winC');
       }
     },
@@ -7392,6 +7582,7 @@
       this.stopTurnTimer();
       this.prem = premIdx; this.phase = 'voting'; this.phaseLocked = false; this.pendingHumanVotes = {};
       this.lockedBotVotes = {};
+      this.emitFX({ kind: 'foley', sound: 'plaqueSlide' });
       SCENE.syncTableState(); UI.updateHUD();
       this.log(`Secretary ${this.players[this.sec].name} nominated ${this.players[premIdx].name} as Premier.`, 'sys');
 
@@ -8339,7 +8530,7 @@
         if (G.marks[i] === 'trust') pills += `<span class="pill trust">TRUST</span>`;
 
         const voteStamp = showVote && p.alive
-          ? `<div class="seat-vote-stamp ${voteVal ? 'ja' : 'nein'}">${voteVal ? '✓ ДА (YES)' : '✕ НЕТ (NO)'}</div>`
+          ? `<div class="seat-vote-stamp ${voteVal ? 'ja' : 'nein'}">${voteVal ? '✓ ДА' : '✕ НЕТ'}</div>`
           : '';
         const sp = G.speeches[i];
         const bubble = sp && sp.until > now ? `<div class="speech-bubble">${sp.text}</div>` : '';
@@ -8673,11 +8864,36 @@
   document.getElementById('btn-inspect-board').addEventListener('click', () => document.getElementById('gameover-modal').classList.add('hidden'));
 
   document.getElementById('btn-role').addEventListener('click', () => document.getElementById('role-popover').classList.toggle('hidden'));
-  document.getElementById('btn-cam-seat').addEventListener('click', () => SCENE.setCameraPreset('seat'));
-  document.getElementById('btn-cam-board').addEventListener('click', () => SCENE.setCameraPreset('board'));
-  document.getElementById('btn-cam-room').addEventListener('click', () => SCENE.setCameraPreset('room'));
+  const closeTopDrops = () => {
+    document.getElementById('cam-dropdown')?.classList.add('hidden');
+    document.getElementById('audio-dropdown')?.classList.add('hidden');
+  };
+  const toggleTopDrop = (triggerId, popId) => {
+    const trig = document.getElementById(triggerId), pop = document.getElementById(popId);
+    if (!trig || !pop) return;
+    const wasHidden = pop.classList.contains('hidden');
+    closeTopDrops();
+    if (wasHidden) {
+      const r = trig.getBoundingClientRect();
+      pop.style.top = (r.bottom + 6) + 'px';
+      pop.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+      pop.classList.remove('hidden');
+    }
+  };
+  document.getElementById('btn-cam-menu')?.addEventListener('click', (e) => { e.stopPropagation(); toggleTopDrop('btn-cam-menu', 'cam-dropdown'); });
+  document.getElementById('btn-audio-menu')?.addEventListener('click', (e) => { e.stopPropagation(); toggleTopDrop('btn-audio-menu', 'audio-dropdown'); });
+  document.getElementById('cam-dropdown')?.addEventListener('click', (e) => e.stopPropagation());
+  document.getElementById('audio-dropdown')?.addEventListener('click', (e) => e.stopPropagation());
+  document.addEventListener('click', closeTopDrops);
+  window.addEventListener('resize', closeTopDrops);
+
+  document.getElementById('btn-cam-seat').addEventListener('click', () => { SCENE.setCameraPreset('seat'); closeTopDrops(); });
+  document.getElementById('btn-cam-board').addEventListener('click', () => { SCENE.setCameraPreset('board'); closeTopDrops(); });
+  document.getElementById('btn-cam-room').addEventListener('click', () => { SCENE.setCameraPreset('room'); closeTopDrops(); });
   document.getElementById('btn-pause').addEventListener('click', () => G.toggleMultiplayerPause());
   AUDIO.updateSfxUI();
+  document.getElementById('btn-music')?.addEventListener('click', () => AUDIO.toggleMusicMute());
+  document.getElementById('mob-btn-music')?.addEventListener('click', () => AUDIO.toggleMusicMute());
   document.getElementById('btn-sfx').addEventListener('click', () => AUDIO.toggleSfxMute());
   const mobSfx = document.getElementById('mob-btn-sfx');
   if (mobSfx) mobSfx.addEventListener('click', () => AUDIO.toggleSfxMute());
@@ -8833,6 +9049,7 @@
   document.getElementById('btn-mic').addEventListener('click', () => AUDIO.toggleMic());
   document.getElementById('btn-vc-reconnect').addEventListener('click', () => NET.rebuildVoiceMesh());
   document.getElementById('btn-lobby-mic').addEventListener('click', () => AUDIO.toggleMic());
+  document.getElementById('btn-lobby-vc-reconnect')?.addEventListener('click', () => NET.rebuildVoiceMesh());
   document.getElementById('btn-drawer').addEventListener('click', e => {
     const d = document.getElementById('side-drawer');
     d.classList.toggle('collapsed');
