@@ -625,6 +625,40 @@
     font-family: system-ui, -apple-system, sans-serif; text-transform: none; letter-spacing: 0.1px;
     border-left-width: 3px;
   }
+
+  /* === COMPACT ZERO-SCROLL & WORDLESS MINIMALISM === */
+  .start-card { padding: 14px 18px !important; max-width: 460px !important; max-height: 94vh; overflow-y: auto; }
+  .start-card .emblem { font-size: 26px !important; margin-bottom: 2px !important; }
+  .start-title { font-size: 24px !important; margin: 0 0 2px !important; letter-spacing: 3px !important; }
+  .start-sub { display: none !important; }
+  .ver-badge { margin-bottom: 8px !important; font-size: 10px !important; padding: 2px 7px !important; }
+  .mode-grid { gap: 6px !important; margin-bottom: 8px !important; }
+  .mode-card { padding: 8px 6px !important; text-align: center !important; }
+  .mode-card h3 { font-size: 12px !important; margin: 0 !important; letter-spacing: 1px; }
+  .mode-card p { display: none !important; }
+  .setup-section { padding: 8px 10px !important; margin-bottom: 8px !important; }
+  .setting-row { margin-bottom: 6px !important; }
+  .setting-row:last-child { margin-bottom: 0 !important; }
+  .setting-label { font-size: 10px !important; margin-bottom: 3px !important; letter-spacing: 0.9px; text-transform: uppercase; }
+  .pill-btn { padding: 4px 8px !important; font-size: 11px !important; }
+  .text-input { padding: 5px 8px !important; font-size: 12px !important; }
+  #action-tip { display: none !important; }
+  #gov-plaque {
+    display: flex !important; align-items: center; gap: 12px;
+    padding: 4px 10px !important; font-size: 10.5px !important;
+  }
+  #gov-plaque.hidden { display: none !important; }
+  #gov-plaque .gov-row { gap: 5px !important; margin: 0 !important; }
+  .dossier-card { padding: 5px 7px !important; margin-bottom: 4px !important; }
+  .dossier-head { margin-bottom: 2px !important; }
+  .dossier-name { font-size: 11.5px !important; }
+  .dossier-actions button { padding: 2px 5px !important; font-size: 9.5px !important; }
+  .dos-stats { gap: 6px !important; font-size: 10px !important; margin-bottom: 2px !important; }
+  .dos-votes { gap: 3px !important; margin-top: 2px !important; }
+  .dos-govs, .dos-invs { font-size: 10px !important; margin-top: 2px !important; line-height: 1.25 !important; }
+  .brain-row { padding: 2px 0 !important; font-size: 10.5px !important; }
+  #side-drawer { width: 276px !important; }
+  .log-entry { padding: 4px 6px !important; margin-bottom: 3px !important; font-size: 11px !important; }
 </style>
 </head>
 <body>
@@ -654,8 +688,8 @@
     <button id="btn-cam-seat" class="mob-hide" title="First-person seat view (click again to recenter)">1st-Person</button>
     <button id="btn-cam-board" class="mob-hide" title="Overhead view of policy boards">Board</button>
     <button id="btn-cam-room" class="active mob-hide" title="Wide room orbit view">Orbit</button>
-    <button id="btn-pause" class="hidden mob-hide" title="Host-only: pause or resume the turn clock for discussion">⏸ Pause</button>
-    <button id="btn-sfx" class="mob-hide" title="Mute or unmute game sound effects">🔊</button>
+    <button id="btn-pause" class="hidden mob-hide" title="Pause turn clock">PAUSE</button>
+    <button id="btn-sfx" class="mob-hide" title="Mute or unmute audio">AUDIO: ON</button>
     <button id="btn-mic" class="mob-hide" title="Toggle live voice chat"><span class="voice-dot" id="voice-dot"></span><span id="mic-label">VC: Off</span></button>
     <button id="btn-vc-reconnect" class="hidden mob-hide" title="Force-rebuild all voice connections">↻ VC</button>
     <button id="btn-drawer">Dossiers</button>
@@ -683,8 +717,8 @@
   <div class="mob-menu-row two">
     <button id="mob-btn-sfx">AUDIO: ON</button>
     <button id="mob-btn-mic">VC: OFF</button>
-    <button id="mob-btn-vc-reconn" class="hidden">↻ Rebuild VC</button>
-    <button id="mob-btn-pause" class="hidden">⏸ Pause</button>
+    <button id="mob-btn-vc-reconn" class="hidden">REBUILD VC</button>
+    <button id="mob-btn-pause" class="hidden">PAUSE</button>
   </div>
   <button id="mob-btn-menu" style="border-color:rgba(255,120,100,0.45);color:#ffb3a7;">Leave to Title Menu</button>
 </div>
@@ -696,7 +730,7 @@
     <span class="timer-hud-clock" id="timer-hud-clock">0:40</span>
   </div>
   <div class="timer-hud-track"><div class="timer-hud-fill" id="timer-hud-fill"></div></div>
-  <div class="timer-hud-afk hidden" id="timer-hud-afk">⚠ 1/2 TIMEOUT — NEXT HANDS SEAT TO AI</div>
+  <div class="timer-hud-afk hidden" id="timer-hud-afk">1/2 TIMEOUT — NEXT HANDS SEAT TO AI</div>
 </div>
 
 <!-- Event Announcement Toast -->
@@ -704,9 +738,9 @@
 
 <!-- Bottom-Left Current Government & Card Count Plaque -->
 <div id="gov-plaque" class="hidden">
-  <div class="gov-row"><span class="gov-k">Secretary</span><span class="gov-v sec" id="gov-sec-name">—</span></div>
-  <div class="gov-row"><span class="gov-k">Premier</span><span class="gov-v prem" id="gov-prem-name">Choosing…</span></div>
-  <div class="gov-row"><span class="gov-k">★ Claimed Seen</span><span class="gov-v white" id="gov-w-seen">0 (Cycle 0/6)</span></div>
+  <div class="gov-row"><span class="gov-k">SEC</span><span class="gov-v sec" id="gov-sec-name">—</span></div>
+  <div class="gov-row"><span class="gov-k">PREM</span><span class="gov-v prem" id="gov-prem-name">Choosing…</span></div>
+  <div class="gov-row"><span class="gov-k">★</span><span class="gov-v white" id="gov-w-seen">0 (Cycle 0/6)</span></div>
 </div>
 
 <!-- Secret Role Dossier -->
@@ -749,44 +783,45 @@
     <div id="view-entry">
       <div class="mode-grid">
         <div class="mode-card selected" data-mode="single">
-          <h3>☭ Solo vs Bots</h3>
+          <h3>☭ SOLO</h3>
           <p>Test &amp; play 1st-person against Bayesian AI bots with live dossiers.</p>
         </div>
         <div class="mode-card" data-mode="multi">
-          <h3>🌐 Multiplayer</h3>
+          <h3>MULTIPLAYER</h3>
           <p>Create or join a room with a code. 1st-person POV, live VC &amp; bot fill.</p>
         </div>
         <div class="mode-card" data-mode="watch">
-          <h3>👁 Spectate Bots</h3>
+          <h3>SPECTATE</h3>
           <p>Watch an all-AI table play with live Bayesian odds &amp; dossiers.</p>
         </div>
       </div>
 
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding:7px 11px;border-radius:10px;background:rgba(217,180,108,0.08);border:1px solid rgba(217,180,108,0.28);">
         <div style="text-align:left;min-width:0;">
-          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);font-weight:800;">Table Avatar (Syncs in Multiplayer)</div>
+          <div style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);font-weight:800;">AVATAR</div>
           <div id="avatar-summary-lbl" style="font-size:12.5px;font-weight:800;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Custom Character</div>
         </div>
-        <button id="btn-open-avatar" class="primary" style="padding:7px 12px;font-size:12px;white-space:nowrap;">🎨 Customize</button>
+        <button id="btn-open-avatar" class="primary" style="padding:5px 10px;font-size:11px;white-space:nowrap;">CUSTOMIZE</button>
       </div>
 
       <!-- Singleplayer / Spectate Settings -->
       <div class="setup-section" id="panel-local-settings">
         <div class="grid-2 setting-row" id="row-name-timer">
           <div>
-            <label class="setting-label">Your Name</label>
+            <label class="setting-label">NAME</label>
             <input type="text" class="text-input" id="inp-name" value="Comrade You" maxlength="16" />
           </div>
           <div>
-            <label class="setting-label">Turn Timer</label>
-            <div style="font-size:11.5px;color:#cfc2ac;padding:7px 10px;border-radius:7px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);">
-              Off in Solo — table waits until you play
+            <label class="setting-label">PACING</label>
+            <div class="pill-row" id="speed-pills">
+              <button class="pill-btn selected" data-speed="normal">NORMAL</button>
+              <button class="pill-btn" data-speed="fast">FAST</button>
             </div>
           </div>
         </div>
 
         <div class="setting-row">
-          <label class="setting-label">Players at Table</label>
+          <label class="setting-label">PLAYERS</label>
           <div class="pill-row" id="count-pills">
             <button class="pill-btn" data-count="5">5</button>
             <button class="pill-btn" data-count="6">6</button>
@@ -798,29 +833,29 @@
         </div>
 
         <div class="setting-row" id="row-role-pref">
-          <label class="setting-label">Preferred Allegiance</label>
+          <label class="setting-label">ROLE</label>
           <div class="pill-row" id="role-pills">
-            <button class="pill-btn selected" data-role="random">🎲 Random</button>
-            <button class="pill-btn" data-role="W">★ White</button>
-            <button class="pill-btn" data-role="C">☭ Communist</button>
-            <button class="pill-btn" data-role="S">👤 Stalin</button>
+            <button class="pill-btn selected" data-role="random">RANDOM</button>
+            <button class="pill-btn" data-role="W">★ WHITE</button>
+            <button class="pill-btn" data-role="C">☭ COMM</button>
+            <button class="pill-btn" data-role="S">STALIN</button>
           </div>
         </div>
 
         <div class="setting-row" id="row-diff">
-          <label class="setting-label">Bot Intelligence</label>
+          <label class="setting-label">BOTS</label>
           <div class="pill-row" id="diff-pills">
-            <button class="pill-btn" data-diff="beginner">Beginners</button>
-            <button class="pill-btn selected" data-diff="advanced">Game Theory</button>
-            <button class="pill-btn" data-diff="random">Mixed</button>
+            <button class="pill-btn" data-diff="beginner">CASUAL</button>
+            <button class="pill-btn selected" data-diff="advanced">BAYESIAN</button>
+            <button class="pill-btn" data-diff="random">MIXED</button>
           </div>
         </div>
 
         <div class="setting-row" id="row-presence">
-          <label class="setting-label">Table Presence (Trust &amp; Persuasion)</label>
+          <label class="setting-label">PRESENCE</label>
           <div class="pill-row" id="presence-pills">
-            <button class="pill-btn selected" data-presence="normie">Normie (Earn Trust)</button>
-            <button class="pill-btn" data-presence="boss">Boss (+30% Trust Buff)</button>
+            <button class="pill-btn selected" data-presence="normie">NORMIE</button>
+            <button class="pill-btn" data-presence="boss">BOSS</button>
           </div>
         </div>
 
@@ -858,7 +893,7 @@
           <button class="primary" id="btn-create-room" style="width:100%;padding:11px;font-size:13.5px;">+ Create New Room &amp; Get Invite Code</button>
         </div>
         <div class="lobby-status" id="entry-online-status" style="margin-top:8px;margin-bottom:0;text-align:center;">
-          All rooms are public &amp; viewable live · Empty seats fill with Bayesian AI.
+          Public rooms · Bots fill empty seats.
         </div>
         <div class="pub-rooms-box">
           <div class="pub-rooms-head">
@@ -1756,16 +1791,16 @@
     ctx: null, enabled: true, panners: [],
     micActive: false, micStream: null,
 
-    init() {
+    init(skipMusic = false) {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        if (!this.sfxMuted && !this.musicTimer) this.startMusic();
+        if (!skipMusic && !this.sfxMuted && !this.musicTimer) this.startMusic();
         return;
       }
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
-      if (!this.sfxMuted) this.startMusic();
+      if (!skipMusic && !this.sfxMuted && !this.musicTimer) this.startMusic();
     },
 
     setupTableVoices(positions) {
@@ -1790,7 +1825,8 @@
 
     startMusic() {
       if (this.sfxMuted || !this.enabled) return;
-      this.init();
+      if (!this.ctx) this.init(true);
+      else if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       if (!this.ctx) return;
       if (!this.musicGain) {
         this.musicGain = this.ctx.createGain();
@@ -2483,7 +2519,7 @@
         seated.isHuman = false;
         seated.peerId = null;
         seated.aiReplaced = true;
-        G.log(`🚫 ${kickedName} was kicked by the host — Bayesian AI took over the seat.`, 'C');
+        G.log(`${kickedName} was kicked — AI took over.`, 'C');
         UI.showToast(`🚫 Kicked ${kickedName} — AI took over`, 'C');
         if (G.phase === 'voting' && seated.alive && G.pendingHumanVotes[seated.idx] === undefined) {
           G.pendingHumanVotes[seated.idx] = G.botVote(seated.idx, G.sec, G.prem);
@@ -5646,7 +5682,7 @@
           pl.consecutiveTimeouts++;
           if (pl.consecutiveTimeouts >= 2) {
             pl.isHuman = false; pl.aiReplaced = true;
-            this.log(`⏱ ${pl.name} timed out twice in a row — seat handed over to Bayesian AI.`, 'C');
+            this.log(`${pl.name} timed out — AI took over.`, 'C');
             this.speak(s, `AFK takeover — AI now controls ${pl.name}.`);
           } else {
             this.log(`⏱ ${pl.name} timed out (1/2) — auto-acting. One more hands the seat to AI.`, 'sys');
@@ -7293,7 +7329,7 @@
       if (!me || G.mode === 'watch' || NET.isSpectator) {
         box.innerHTML = NET.isSpectator
           ? `<strong style="color:var(--gold-bright);">Spectating Room ${NET.roomCode}</strong><br/>${NET.spectatorRevealRoles ? 'All roles are revealed on seat tags &amp; dossiers.' : 'Watching in ignorance. You can take over an open bot or reveal all roles in the bottom bar.'}`
-          : `<strong style="color:var(--gold-bright);">Spectator Mode</strong><br/>Watching all ${G.players.length} bots play with live Bayesian odds &amp; dossiers.`;
+          : `<strong style="color:var(--gold-bright);">SPECTATING</strong><br/>${G.players.length}-player bot table.`;
         return;
       }
       const roleTitle = me.role === 'W' ? '★ WHITE COUNCILOR' : me.role === 'S' ? '👤 SNEAKY STALIN' : '☭ COMMUNIST';
@@ -7516,8 +7552,8 @@
             </div>` : ''}
           </div>
           <div class="dos-stats">
-            <span class="dos-stat">Votes: <strong>${d.votesYes} ДА</strong> / <strong>${d.votesNo} НЕТ</strong>${d.szVotesYes ? ` (${d.szVotesYes} SZ)` : ''}</span>
-            <span class="dos-stat">Govs: <strong>${d.govs.length}</strong></span>
+            <span class="dos-stat"><strong>${d.votesYes}</strong> ДА / <strong>${d.votesNo}</strong> НЕТ${d.szVotesYes ? ` · ${d.szVotesYes} SZ` : ''}</span>
+            <span class="dos-stat"><strong>${d.govs.length}</strong> GOV</span>
             ${d.vetoes ? `<span class="dos-stat">Vetoes: <strong>${d.vetoes}</strong></span>` : ''}
           </div>
           ${voteChips}
@@ -7540,8 +7576,8 @@
       if (G.mode === 'watch' || G.mode === 'single') {
         if (G.mode === 'single' && !G.showSoloStats) {
           brainEl.innerHTML = `<div style="padding:12px 6px;text-align:center;">
-            <div style="font-size:12px;color:#e5d6bd;margin-bottom:8px;">AI Trust &amp; Suspicion Stats are hidden by default in Solo.</div>
-            <button id="btn-toggle-solo-stats" class="primary" style="padding:7px 14px;font-size:12px;">Show Live AI Stats</button>
+            <div style="font-size:11px;color:#9a8d78;margin-bottom:6px;">HIDDEN IN SOLO</div>
+            <button id="btn-toggle-solo-stats" class="primary" style="padding:7px 14px;font-size:12px;">SHOW STATS</button>
           </div>`;
         } else {
           const hasOrig = ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView;
@@ -7550,7 +7586,7 @@
           const toggleHtml = G.mode === 'single'
             ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                 <span style="font-size:11px;color:var(--gold);font-weight:700;">Live AI Table Stats (${G.presence === 'boss' ? 'Boss' : 'Normie'})</span>
-                <button id="btn-toggle-solo-stats" style="font-size:10.5px;padding:3px 8px;">Hide Stats</button>
+                <button id="btn-toggle-solo-stats" style="font-size:10.5px;padding:3px 8px;">HIDE</button>
               </div>`
             : `<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Spectator View — Public Posterior:</div>`;
 
