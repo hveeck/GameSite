@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.5.5</title>
+<title>SNEAKY STALIN 3D — v3.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -841,9 +841,71 @@
     font-size: 10.5px; color: #dfd2bc; padding-top: 5px;
     border-top: 1px dashed rgba(217, 180, 108, 0.16); line-height: 1.4;
   }
+  .menu-help-row {
+    margin-top: 10px; padding-top: 9px;
+    border-top: 1px solid rgba(217, 180, 108, 0.16);
+    display: flex; justify-content: center;
+  }
+  .menu-help-btn {
+    background: transparent !important; border: 1px solid rgba(217, 180, 108, 0.30) !important;
+    color: #d6c39e !important; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 1.3px; text-transform: uppercase; padding: 6px 14px; border-radius: 5px;
+    cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .menu-help-btn:hover { border-color: var(--gold-bright) !important; color: var(--gold-bright) !important; background: rgba(217, 180, 108, 0.10) !important; }
+  /* Soviet Field Manual (How To Play) Modal */
+  #help-modal { justify-content: center; padding: 18px; z-index: 70; background: rgba(6, 4, 3, 0.78); backdrop-filter: blur(4px); }
+  .help-card {
+    position: relative; width: min(650px, 100%); max-height: 88vh; display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(25, 17, 13, 0.98) 0%, rgba(13, 9, 7, 0.98) 100%);
+    border: 1px solid rgba(217, 180, 108, 0.65); outline: 1px solid rgba(217, 180, 108, 0.22); outline-offset: -6px;
+    border-radius: 7px; box-shadow: 0 28px 72px rgba(0,0,0,0.92); overflow: hidden; text-align: left;
+  }
+  .help-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 15px 20px 12px; border-bottom: 1px solid rgba(217, 180, 108, 0.24);
+  }
+  .help-title { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 2px; color: var(--gold-bright); text-transform: uppercase; font-family: Georgia, serif; }
+  .help-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+    border-bottom: 1px solid rgba(217, 180, 108, 0.24); background: rgba(0,0,0,0.28);
+  }
+  .help-tab-btn {
+    border: none; border-right: 1px solid rgba(217, 180, 108, 0.18); border-radius: 0;
+    background: transparent; color: #bfb095; font-size: 10.5px; font-weight: 800;
+    letter-spacing: 0.7px; text-transform: uppercase; padding: 9px 6px; cursor: pointer;
+  }
+  .help-tab-btn:last-child { border-right: none; }
+  .help-tab-btn.active { background: rgba(168, 36, 28, 0.36); color: var(--gold-bright); box-shadow: inset 0 -2px 0 var(--gold-bright); }
+  .help-body { padding: 16px 20px 18px; overflow-y: auto; font-size: 12.5px; color: #ddd0ba; line-height: 1.52; }
+  .help-body h3 { margin: 12px 0 5px; font-size: 12.5px; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 1px; }
+  .help-body h3:first-child { margin-top: 0; }
+  .help-body ul { margin: 4px 0 10px; padding-left: 18px; }
+  .help-body li { margin-bottom: 4px; }
+  .help-table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 11.5px; }
+  .help-table th, .help-table td { border: 1px solid rgba(217, 180, 108, 0.22); padding: 5px 8px; text-align: left; }
+  .help-table th { background: rgba(217, 180, 108, 0.12); color: var(--gold-bright); font-weight: 800; }
+  .help-kbd { display: inline-block; padding: 1px 6px; border-radius: 4px; background: rgba(255,255,255,0.09); border: 1px solid rgba(217, 180, 108, 0.38); color: var(--gold-bright); font-size: 11px; font-weight: 800; font-family: monospace; }
+  /* Subtle Stalin Zone Crimson Atmospheric Hall Vignette */
+  #canvas-wrap::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    opacity: 0; transition: opacity 1.1s ease;
+    background: radial-gradient(ellipse at center, transparent 48%, rgba(128, 18, 14, 0.32) 100%);
+  }
+  body.sz-hall-glow #canvas-wrap::after { opacity: 1; }
+  body.sz-hall-climax #canvas-wrap::after {
+    opacity: 1;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(148, 16, 12, 0.48) 100%);
+  }
+  .solo-dos-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; padding: 6px 9px; border-radius: 7px;
+    background: rgba(217, 180, 108, 0.10); border: 1px solid rgba(217, 180, 108, 0.32);
+  }
   @media (max-width: 720px) {
     .modal-backdrop { justify-content: center; padding: 14px; }
     .menu-audio-btn { top: 10px; right: 12px; padding: 5px 10px; font-size: 9.5px; }
+    .help-tabs { grid-template-columns: repeat(2, 1fr); }
   }
 
   .setup-section {
@@ -987,7 +1049,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.5.5 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.6 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1116,7 +1178,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.5.5</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.6</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1134,6 +1196,7 @@
     <button id="btn-pause" class="hidden mob-hide" title="Pause turn clock">PAUSE</button>
     <button id="btn-cam-menu" class="mob-hide" title="Change camera view"><span id="cam-menu-label">ORBIT</span> ▾</button>
     <button id="btn-audio-menu" class="mob-hide" title="Music, SFX & Voice Chat settings"><span class="voice-dot" id="audio-menu-dot" style="display:none;"></span>AUDIO ▾</button>
+    <button id="btn-help" title="How to Play / Field Manual (H or ?)" style="font-weight:900;min-width:30px;">?</button>
     <button id="btn-new" class="mob-hide" title="Leave & Return to Title Screen">MENU</button>
     <button id="btn-mob-menu" title="Camera, voice, status & menu" aria-label="Menu">☰</button>
   </div>
@@ -1141,9 +1204,9 @@
 
 <!-- Camera View Dropdown -->
 <div id="cam-dropdown" class="top-drop-pop hidden">
-  <button id="btn-cam-room" class="active" title="Wide room orbit view">ORBIT</button>
-  <button id="btn-cam-seat" title="First-person seat view (click again to recenter)">1ST-PERSON</button>
-  <button id="btn-cam-board" title="Overhead view of policy boards">BOARD</button>
+  <button id="btn-cam-seat" title="First-person seat view (Hotkey: 1)">1ST-PERSON (1)</button>
+  <button id="btn-cam-board" title="Overhead view of policy boards (Hotkey: 2)">BOARD (2)</button>
+  <button id="btn-cam-room" class="active" title="Wide room orbit view (Hotkey: 3)">ORBIT (3)</button>
 </div>
 
 <!-- Audio & VC Dropdown -->
@@ -1231,7 +1294,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v3.5.5</div>
+      <div class="title-stamp">MOSCOW · 1953 · v3.6</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1357,13 +1420,17 @@
         <button class="primary cta-enter-hall" id="btn-start-match">ENTER THE HALL</button>
       </div>
 
+      <div class="menu-help-row">
+        <button type="button" class="menu-help-btn" id="btn-menu-help">? HOW TO PLAY · FIELD MANUAL</button>
+      </div>
+
     </div>
 
     <!-- Online Waiting Room View (after Creating or Joining a Room Code) -->
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.5.5</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.6</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1468,9 +1535,97 @@
     <div id="go-summary" style="font-size:11.5px;color:#cfc2ac;margin-bottom:12px;"></div>
     <div id="go-roles" style="margin-bottom:16px;font-size:12px;"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="primary cta-enter-hall" id="btn-instant-rematch" style="flex:1 1 100%;padding:11px;font-size:13px;">PLAY AGAIN</button>
       <button class="primary hidden" id="btn-rematch-lobby" style="flex:1;padding:10px;">Back to Room Lobby</button>
-      <button class="primary" id="btn-play-again" style="flex:1;padding:10px;">Back to Title Screen</button>
+      <button id="btn-play-again" style="flex:1;padding:10px;">Back to Title Screen</button>
       <button id="btn-inspect-board" style="padding:10px;">Inspect Table</button>
+    </div>
+  </div>
+</div>
+
+<!-- Soviet Field Manual (How To Play) Modal -->
+<div class="modal-backdrop hidden" id="help-modal">
+  <div class="help-card">
+    <div class="help-head">
+      <h2 class="help-title">Soviet Field Manual · How To Play</h2>
+      <button id="btn-help-close" style="padding:5px 11px;font-size:12px;">✕ Close</button>
+    </div>
+    <div class="help-tabs" id="help-tabs">
+      <button type="button" class="help-tab-btn active" data-htab="basics">Basics &amp; Roles</button>
+      <button type="button" class="help-tab-btn" data-htab="flow">Turns &amp; Feuds</button>
+      <button type="button" class="help-tab-btn" data-htab="powers">Stalin Zone &amp; Powers</button>
+      <button type="button" class="help-tab-btn" data-htab="controls">Controls</button>
+    </div>
+    <div class="help-body">
+      <div class="help-pane" data-hpane="basics">
+        <h3>The Secret Struggle</h3>
+        <p style="margin:0 0 8px;">Players are secretly split into <strong>★ Whites</strong> (the uninformed majority) and <strong>☭ Communists</strong> (the hidden minority, led by <strong>Stalin</strong>). Every match uses a <strong>17-card Policy Deck</strong>: <strong>6 ★ White (Blue)</strong> and <strong>11 ☭ Communist (Red)</strong> cards. When fewer than 3 cards remain, the discard pile reshuffles automatically.</p>
+        <h3>How To Win</h3>
+        <ul>
+          <li><strong>★ Whites Win</strong> by enacting <strong>5 White Policies</strong> OR by <strong>executing Stalin</strong>.</li>
+          <li><strong>☭ Communists Win</strong> by enacting <strong>6 Communist Policies</strong> OR by <strong>electing Stalin as Premier</strong> once <strong>3+ Communist Policies</strong> are on the board (Stalin Zone).</li>
+        </ul>
+        <h3>Role Splits &amp; Secret Knowledge</h3>
+        <table class="help-table">
+          <tr><th>Players</th><th>★ Whites</th><th>☭ Comm</th><th>Stalin</th><th>Who Knows Who</th></tr>
+          <tr><td>5 – 6</td><td>3 – 4</td><td>1</td><td>1</td><td>Communist &amp; Stalin know each other.</td></tr>
+          <tr><td>7 – 8</td><td>4 – 5</td><td>2</td><td>1</td><td>Communists know Stalin &amp; each other; Stalin is blind.</td></tr>
+          <tr><td>9 – 10</td><td>5 – 6</td><td>3</td><td>1</td><td>Communists know Stalin &amp; each other; Stalin is blind.</td></tr>
+        </table>
+      </div>
+      <div class="help-pane hidden" data-hpane="flow">
+        <h3>1. Election Phase</h3>
+        <ul>
+          <li>The rotating <strong>Secretary (SEC)</strong> nominates an eligible <strong>Premier (PREM)</strong>.</li>
+          <li><strong>Term Limits</strong>: The previous Premier is always ineligible. At 6+ alive players, the previous Secretary is also ineligible.</li>
+          <li>Everyone votes simultaneously: <strong>✓ ДА</strong> (Yes) or <strong>✕ НЕТ</strong> (No). A strict majority passes.</li>
+          <li><strong>Chaos Tracker (3/3)</strong>: Three failed elections in a row slam the top card of the deck onto the board (no executive power) and reset term limits.</li>
+        </ul>
+        <h3>2. Legislative Session &amp; Policy Claims</h3>
+        <ul>
+          <li>The Secretary draws <strong>3 cards</strong>, secretly discards 1, and passes 2 to the Premier.</li>
+          <li>The Premier secretly discards 1 and enacts the final policy onto the board.</li>
+          <li>Afterward, both announce what they saw (e.g. <em>1 Red 2 Blues</em>). Communists may lie to frame Whites or hide passed Reds.</li>
+        </ul>
+        <h3>3. Reading Feuds</h3>
+        <ul>
+          <li>A <strong>FEUD</strong> triggers whenever a Secretary claims they passed a Blue choice but the Premier claims they received 2 Reds—OR whenever a Secretary investigates a player and publicly declares them <strong>Communist</strong>.</li>
+          <li>Two honest Whites <strong>never</strong> conflict. In any feud, <strong>at least one of the two is guaranteed to be a Communist</strong>. Players involved in multiple feuds display <strong>FEUD x2</strong> / <strong>FEUD x3</strong> on their nameplate.</li>
+        </ul>
+      </div>
+      <div class="help-pane hidden" data-hpane="powers">
+        <h3>Stalin Zone (3+ Communist Policies)</h3>
+        <ul>
+          <li>Once 3 Red policies are enacted, electing <strong>Stalin</strong> as Premier wins immediately for the Communists.</li>
+          <li><strong>CNS (Confirmed Not Stalin)</strong>: Any player elected Premier in Stalin Zone who does <em>not</em> end the game is permanently marked <strong>CNS</strong>—safe to re-elect later without risking a Stalin election loss.</li>
+        </ul>
+        <h3>Executive Powers (Triggered When a Red Policy Is Enacted)</h3>
+        <table class="help-table">
+          <tr><th>Red #</th><th>5 – 6 Players</th><th>7 – 8 Players</th><th>9 – 10 Players</th></tr>
+          <tr><td>1st Red</td><td>—</td><td>—</td><td>Investigate Party</td></tr>
+          <tr><td>2nd Red</td><td>—</td><td>Investigate Party</td><td>Investigate Party</td></tr>
+          <tr><td>3rd Red</td><td>Policy Peek (Top 3)</td><td>Special Election</td><td>Special Election</td></tr>
+          <tr><td>4th Red</td><td>Execution</td><td>Execution</td><td>Execution</td></tr>
+          <tr><td>5th Red</td><td>Execution + Veto</td><td>Execution + Veto</td><td>Execution + Veto</td></tr>
+        </table>
+        <h3>Veto Power (Unlocked at 5 Red Policies)</h3>
+        <p style="margin:0;">After receiving 2 cards, the Premier may propose a <strong>Veto</strong>. If the Secretary consents, both cards are discarded and the Chaos Tracker advances by +1. If the Secretary refuses, the Premier must enact one of the two cards.</p>
+      </div>
+      <div class="help-pane hidden" data-hpane="controls">
+        <h3>Keyboard &amp; Mouse Controls</h3>
+        <ul>
+          <li><strong>1st-Person Look</strong>: Move your cursor across the hall to look around naturally (pauses automatically over HUD buttons and open panels).</li>
+          <li><span class="help-kbd">1</span> <span class="help-kbd">2</span> <span class="help-kbd">3</span> — Switch camera between <strong>1st-Person</strong>, <strong>Board</strong>, and <strong>Orbit</strong> views.</li>
+          <li><span class="help-kbd">D</span> — Open / close <strong>Dossiers &amp; Council Log</strong> (locks camera while open).</li>
+          <li><span class="help-kbd">H</span> or <span class="help-kbd">?</span> — Open / close this <strong>Field Manual</strong>.</li>
+          <li><span class="help-kbd">Esc</span> — Close any open modal, drawer, or dropdown.</li>
+        </ul>
+        <h3>Inspecting Players</h3>
+        <ul>
+          <li><strong>Click any player's 3D nameplate</strong> to open their <strong>Solo Dossier</strong> (vote record, governments, claims, feuds, and SUS/TRUST tags). Clicking a nameplate never nominates them—use the nomination buttons when it's your turn.</li>
+          <li><strong>Spectate Mode</strong>: Runs an all-AI council and opens the live <strong>AI BRAIN</strong> tab showing every bot's true role, suspicion &amp; Stalin odds, and who each bot trusts or suspects most.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </div>
@@ -5977,23 +6132,43 @@
       this.invFolder = null;
     },
 
+    triggerInvestigationReturn() {
+      if (!this.invFolder) return;
+      this.invFolder.returning = true;
+      this.invFolder.retT = 0;
+      this.invFolder.retDur = 1.45;
+      this.invFolder.closeT = 0;
+      AUDIO.playFoley('paperRustle');
+    },
+
     triggerInvestigationPass(fromSeat, toSeat) {
       this.clearInvFolder();
       if (!this.seatPositions[fromSeat] || !this.seatPositions[toSeat]) return;
       const folder = new THREE.Group();
-      const manila = new THREE.MeshStandardMaterial({ color: 0xc9a568, roughness: 0.78 });
-      const ribbon = new THREE.MeshStandardMaterial({ color: 0xa81d18, roughness: 0.55 });
-      const sealM  = new THREE.MeshStandardMaterial({ color: 0xd93025, roughness: 0.42 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.042, 0.58), manila);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.048, 0.075), ribbon);
-      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.054, 10), sealM);
-      folder.add(body, band, seal);
-      const start = this.seatPositions[fromSeat].clone().multiplyScalar(0.66); start.y = 0.085;
-      const end   = this.seatPositions[toSeat].clone().multiplyScalar(0.68);   end.y = 0.085;
+      const manila = new THREE.MeshStandardMaterial({ color: 0xcfa96a, roughness: 0.76 });
+      const paper  = new THREE.MeshStandardMaterial({ color: 0xefe3c6, roughness: 0.85 });
+      const ribbon = new THREE.MeshStandardMaterial({ color: 0xb01e18, roughness: 0.50 });
+      const sealM  = new THREE.MeshStandardMaterial({ color: 0xd93025, roughness: 0.38 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.028, 0.80), manila);
+      const page = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.012, 0.72), paper);
+      page.position.y = 0.018;
+      // Hinged front cover that opens dramatically once the folder arrives
+      const coverPivot = new THREE.Group();
+      coverPivot.position.set(-0.32, 0.028, 0);
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.018, 0.80), manila);
+      cover.position.set(0.32, 0.008, 0);
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.024, 0.095), ribbon);
+      band.position.set(0.32, 0.010, 0);
+      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.028, 12), sealM);
+      seal.position.set(0.32, 0.016, 0);
+      coverPivot.add(cover, band, seal);
+      folder.add(base, page, coverPivot);
+      const start = this.seatPositions[fromSeat].clone().multiplyScalar(0.66); start.y = 0.095;
+      const end   = this.seatPositions[toSeat].clone().multiplyScalar(0.66);   end.y = 0.095;
       folder.position.copy(start);
       this.tableGroup.add(folder);
-      this.invFolder = { mesh: folder, start, end, t: 0, dur: 0.85, hold: 5.5 };
-      if (this.triggerSeatReach) this.triggerSeatReach(toSeat, end, 380);
+      this.invFolder = { mesh: folder, coverPivot, start, end, t: 0, dur: 1.85, openT: 0, openedSfx: false, hold: 8.5 };
+      if (this.triggerSeatReach) this.triggerSeatReach(toSeat, end, 950);
       AUDIO.playFoley('paperRustle');
     },
 
@@ -6338,15 +6513,8 @@
                 return Math.sign(v) * Math.pow(a, 1.2);
               };
               this.targetFpYaw = Math.max(-1.15, Math.min(1.15, curve(nx) * 0.82));
-              // Asymmetric vertical look: UP stays tight & top-bar protected, DOWN opens smoothly to inspect table & boards
-              const yRatio = e.clientY / Math.max(1, window.innerHeight);
-              if (yRatio < 0.14) {
-                this.targetFpPitch = -0.06;
-              } else if (ny < 0) {
-                this.targetFpPitch = Math.min(0.03, -0.06 - curve(ny) * 0.09);
-              } else {
-                this.targetFpPitch = Math.max(-0.42, -0.06 - curve(ny) * 0.36);
-              }
+              // Full smooth vertical & horizontal 1st-person look (pauses automatically over HUD buttons)
+              this.targetFpPitch = Math.max(-0.32, Math.min(0.32, -0.06 - curve(ny) * (ny > 0 ? 0.26 : 0.30)));
             }
           }
         }
@@ -6404,7 +6572,7 @@
     isCameraLocked() {
       const d = document.getElementById('side-drawer');
       if (d && !d.classList.contains('hidden') && !d.classList.contains('collapsed')) return true;
-      for (const id of ['role-reveal-overlay', 'setup-modal', 'gameover-modal', 'leave-modal']) {
+      for (const id of ['role-reveal-overlay', 'setup-modal', 'gameover-modal', 'leave-modal', 'help-modal']) {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) return true;
       }
@@ -6573,15 +6741,21 @@
         }
       }
       if (this.flickerLights && this.flickerLights.length) {
-        const erratic = inSZRoom ? 1.45 : 1.0;
-        const dimFactor = 1.0 - Math.min(5, commCount) * 0.035;
+        const inActiveHall = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner);
+        const szActive = inActiveHall && commCount >= 3;
+        const szClimax = inActiveHall && commCount >= 5;
+        document.body.classList.toggle('sz-hall-glow', szActive && !szClimax);
+        document.body.classList.toggle('sz-hall-climax', szClimax);
+        const erratic = szActive ? (szClimax ? 1.75 : 1.48) : 1.0;
+        const dimFactor = szClimax ? 0.72 : (szActive ? 0.82 : (1.0 - Math.min(2, commCount) * 0.03));
         for (let li = 0; li < this.flickerLights.length; li++) {
           const fl = this.flickerLights[li];
           fl.light.intensity = (fl.base * dimFactor) + (Math.sin(t * fl.f1 * erratic + fl.p1) * fl.amp * 0.6 + Math.sin(t * fl.f2 * erratic + fl.p1 * 1.7) * fl.amp * 0.4) * erratic;
           if (!fl.baseColor) fl.baseColor = fl.light.color.clone();
           if (commCount > 0) {
-            const redTint = new THREE.Color(0xff5238);
-            fl.light.color.copy(fl.baseColor).lerp(redTint, Math.min(0.42, commCount * 0.08));
+            const redTint = new THREE.Color(szActive ? 0xe03224 : 0xff6b4a);
+            const blend = szClimax ? 0.56 : (szActive ? 0.36 + (commCount - 3) * 0.08 : commCount * 0.06);
+            fl.light.color.copy(fl.baseColor).lerp(redTint, Math.min(0.58, blend));
           } else {
             fl.light.color.copy(fl.baseColor);
           }
@@ -6592,14 +6766,34 @@
         if (this.chaosFlashTime > 0) this.chaosFlashTime = Math.max(0, this.chaosFlashTime - 0.016);
         if (this.invFolder) {
           const iv = this.invFolder;
-          iv.t = Math.min(1, iv.t + 0.016 / iv.dur);
-          const ease = 1 - Math.pow(1 - iv.t, 3);
-          iv.mesh.position.lerpVectors(iv.start, iv.end, ease);
-          iv.mesh.position.y = 0.085 + Math.sin(ease * Math.PI) * 0.14;
-          iv.mesh.rotation.y = ease * Math.PI * 0.45;
-          if (iv.t >= 1) {
-            iv.hold -= 0.016;
-            if (iv.hold <= 0) this.clearInvFolder();
+          if (!iv.returning) {
+            // Beat 1: Slow dramatic slide across the table felt
+            iv.t = Math.min(1, iv.t + 0.016 / iv.dur);
+            const ease = iv.t < 0.5 ? 2 * iv.t * iv.t : 1 - Math.pow(-2 * iv.t + 2, 2) / 2;
+            iv.mesh.position.lerpVectors(iv.start, iv.end, ease);
+            iv.mesh.position.y = 0.095 + Math.sin(ease * Math.PI) * 0.045;
+            iv.mesh.rotation.y = ease * Math.PI * 0.45;
+            // Beat 2: Open hinged cover to read once arrived
+            if (iv.t >= 1) {
+              if (!iv.openedSfx) { iv.openedSfx = true; AUDIO.playFoley('paperRustle'); }
+              iv.openT = Math.min(1, (iv.openT || 0) + 0.016 / 0.65);
+              const oEase = 1 - Math.pow(1 - iv.openT, 3);
+              if (iv.coverPivot) iv.coverPivot.rotation.z = oEase * 1.95;
+              iv.hold -= 0.016;
+              if (iv.hold <= 0) this.triggerInvestigationReturn();
+            }
+          } else {
+            // Beat 4: Close cover smoothly, then slide folder back across the table to the investigated player
+            iv.closeT = Math.min(1, (iv.closeT || 0) + 0.016 / 0.40);
+            if (iv.coverPivot) iv.coverPivot.rotation.z = (1 - iv.closeT) * 1.95;
+            if (iv.closeT >= 1) {
+              iv.retT = Math.min(1, (iv.retT || 0) + 0.016 / (iv.retDur || 1.45));
+              const rEase = iv.retT < 0.5 ? 2 * iv.retT * iv.retT : 1 - Math.pow(-2 * iv.retT + 2, 2) / 2;
+              iv.mesh.position.lerpVectors(iv.end, iv.start, rEase);
+              iv.mesh.position.y = 0.095 + Math.sin(rEase * Math.PI) * 0.045;
+              iv.mesh.rotation.y = (1 - rEase) * Math.PI * 0.45;
+              if (iv.retT >= 1) this.clearInvFolder();
+            }
           }
         }
         const dangerTracker = (typeof G !== 'undefined' && G.tracker === 2) || (this.chaosFlashTime > 0);
@@ -7424,7 +7618,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v3.5.5 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v3.6 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -7649,7 +7843,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v3.5.5 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v3.6 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7698,7 +7892,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v3.5.5 Hard logic: a White Secretary never falsely declares another White Communist
+        // v3.6 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7745,7 +7939,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v3.5.5: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v3.6: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -7774,7 +7968,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v3.5.5 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v3.6 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -8380,7 +8574,7 @@
 
       const bots = shuffle([...BOT_ROSTER]);
       this.players = [];
-      this.highlightedDossier = null;
+      this.highlightedDossier = null; this.focusedDossier = null;
       this.votedSeats = [];
       for (let i = 0; i < count; i++) {
         let isHuman = false, pName = bots[i].name, peerId = null, avatar = null;
@@ -8670,7 +8864,7 @@
       this.winner = null;
       this.players = [];
       this.marks = {};
-      this.highlightedDossier = null;
+      this.highlightedDossier = null; this.focusedDossier = null;
       this.votedSeats = [];
       this.phase = 'lobby';
       AUDIO.deadMuted = false;
@@ -9098,6 +9292,8 @@
         SCENE.triggerExecution(fx.shooter, fx.target, !!fx.wasStalin);
       } else if (fx.kind === 'invPass') {
         SCENE.triggerInvestigationPass(fx.from, fx.to);
+      } else if (fx.kind === 'invReturn') {
+        SCENE.triggerInvestigationReturn();
       } else if (fx.kind === 'invClear') {
         SCENE.clearInvFolder();
       } else if (fx.kind === 'vetoPush') {
@@ -9777,7 +9973,12 @@
           const origDecl = ORIG_AI.lastInvDecl[this.sec + ':' + targetIdx];
           let claimParty = origDecl || tgt.party;
           if (!origDecl && secP.role !== 'W') claimParty = (tgt.party === 'C') ? 'W' : (Math.random() < 0.65 ? 'C' : 'W');
-          this.finishInvestigation(claimParty);
+          this.phaseLocked = true;
+          UI.toast(`${secP.name} is inspecting ${tgt.name}'s secret dossier…`, 3200);
+          this.broadcastState();
+          this.schedule(() => {
+            this.finishInvestigation(claimParty);
+          }, 3300);
           return;
         }
       } else if (pw === 'special') {
@@ -9816,12 +10017,17 @@
       ORIG_AI.observeInvestigation(this, this.sec, this.pendingInvTarget, declared, this.pendingInvTrueParty);
       secP.dossier.investigations.push(`R${this.round}: Checked ${tgt.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
       tgt.dossier.investigations.push(`R${this.round}: Checked by ${secP.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
-      this.emitFX({ kind: 'invClear' });
+      this.emitFX({ kind: 'invReturn' });
       if (declared === 'C') {
         this.emitFX({ kind: 'foley', sound: 'invCommDismay' });
         this.emitFX({ kind: 'reactions', list: [
           { seat: this.sec, type: 'dismay', delay: 40, target: this.pendingInvTarget },
           { seat: this.pendingInvTarget, type: 'shrug', delay: 220 }
+        ]});
+      } else {
+        this.emitFX({ kind: 'reactions', list: [
+          { seat: this.sec, type: 'nod', delay: 40, target: this.pendingInvTarget },
+          { seat: this.pendingInvTarget, type: 'nod', delay: 220 }
         ]});
       }
       this.speak(this.sec, `${tgt.name} = ${declared === 'W' ? 'WHITE ★' : 'COMM ☭'}.`);
@@ -9856,6 +10062,12 @@
       document.getElementById('go-roles').innerHTML = `<div class="go-roster-grid">${cards}</div>`;
       const rematchBtn = document.getElementById('btn-rematch-lobby');
       if (rematchBtn) rematchBtn.classList.toggle('hidden', !(NET.active && NET.isHost));
+      const instantBtn = document.getElementById('btn-instant-rematch');
+      if (instantBtn) {
+        const canInstant = !NET.active || NET.isHost;
+        instantBtn.classList.toggle('hidden', !canInstant);
+        instantBtn.textContent = NET.active ? 'PLAY AGAIN (SAME ROOM)' : 'PLAY AGAIN';
+      }
       document.getElementById('gameover-modal').classList.remove('hidden');
     },
 
@@ -10491,21 +10703,13 @@
 
     onSeatClick(idx) {
       AUDIO.playFoley('click');
-      const me = G.players[G.mySeatIdx];
-      const amSec = me && me.isHuman && G.mySeatIdx === G.sec;
-      if (G.phase === 'nomination' && amSec && G.isEligiblePremier(idx)) return G.submitMyAction('nominate', idx);
-      if (G.phase === 'power' && amSec && G.players[idx].alive && idx !== G.sec) {
-        if (G.activePower === 'investigate' && G.players[idx].investigated) return;
-        if (G.activePower === 'execution') { G.pendingExecConfirm = idx; G.renderClientActionDock(); return; }
-        if (['investigate', 'special'].includes(G.activePower)) return G.submitMyAction('power_target', idx);
-      }
+      // Clicking a player's 3D nameplate ALWAYS opens their focused Solo Dossier (never accidentally nominates or fires a power)
       G.highlightedDossier = idx;
+      G.focusedDossier = idx;
       document.getElementById('side-drawer').classList.remove('collapsed');
       document.getElementById('btn-drawer').classList.add('active');
       this.switchDrawerTab('dossiers');
       this.renderDrawer();
-      const card = document.getElementById('dossier-card-' + idx);
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     },
 
     setMark(idx, kind) {
@@ -10541,7 +10745,16 @@
         <div style="font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:4px;">👁 Spectators Watching (${specPeers.length})</div>
         ${specPeers.map(sp => `<div class="spec-row"><span>${sp.name}</span>${NET.isHost && sp.id !== NET.myId ? `<button class="btn-kick" data-kick-peer="${sp.id}">Kick</button>` : ''}</div>`).join('')}
       </div>` : '';
-      dosEl.innerHTML = specHtml + G.players.map((p, i) => {
+      const focusedIdx = (typeof G.focusedDossier === 'number' && G.players[G.focusedDossier]) ? G.focusedDossier : null;
+      const soloBarHtml = focusedIdx !== null
+        ? `<div class="solo-dos-bar">
+            <span style="font-size:11px;font-weight:800;color:var(--gold-bright);letter-spacing:0.6px;text-transform:uppercase;">Solo Dossier · ${G.players[focusedIdx].name}</span>
+            <button id="btn-dos-show-all" style="padding:3px 9px;font-size:10.5px;">← All Dossiers</button>
+          </div>`
+        : '';
+      const dosList = focusedIdx !== null ? [G.players[focusedIdx]] : G.players;
+      dosEl.innerHTML = (focusedIdx === null ? specHtml : '') + soloBarHtml + dosList.map((p) => {
+        const i = p.idx;
         const d = p.dossier || { govs: [], voteLog: [], votesYes: 0, votesNo: 0, szVotesYes: 0, vetoes: 0, investigations: [] };
         const badges = [];
         if (i === G.mySeatIdx && G.mode !== 'watch') badges.push('<span class="pill you">YOU</span>');
@@ -10585,6 +10798,8 @@
         </div>`;
       }).join('');
 
+      const showAllBtn = document.getElementById('btn-dos-show-all');
+      if (showAllBtn) showAllBtn.addEventListener('click', () => { AUDIO.playFoley('click'); G.focusedDossier = null; G.highlightedDossier = null; this.renderDrawer(); });
       dosEl.querySelectorAll('button[data-mark]').forEach(btn => {
         btn.addEventListener('click', () => {
           const [idxStr, kind] = btn.getAttribute('data-mark').split(':');
@@ -10951,6 +11166,16 @@
     document.getElementById('mobile-menu-pop').classList.add('hidden');
     document.getElementById('btn-mob-menu').classList.remove('active');
   };
+  document.getElementById('btn-instant-rematch').addEventListener('click', () => {
+    AUDIO.init(); AUDIO.playFoley('gavel');
+    document.getElementById('gameover-modal').classList.add('hidden');
+    if (NET.active) {
+      if (!NET.isHost) return;
+      G.startMatch(NET.peers);
+    } else {
+      G.startMatch(null);
+    }
+  });
   document.getElementById('btn-play-again').addEventListener('click', returnToTitle);
   document.getElementById('btn-rematch-lobby').addEventListener('click', () => {
     if (!NET.active || !NET.isHost) return;
@@ -11176,13 +11401,65 @@
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === 'd' || e.key === 'D') {
-      const setupOpen = !document.getElementById('setup-modal').classList.contains('hidden');
-      const rrOpen = !document.getElementById('role-reveal-overlay').classList.contains('hidden');
-      if (setupOpen || rrOpen) return;
-      e.preventDefault();
-      toggleDossiersDrawer();
+    const helpEl = document.getElementById('help-modal');
+    const setupOpen = !document.getElementById('setup-modal').classList.contains('hidden');
+    const rrOpen = !document.getElementById('role-reveal-overlay').classList.contains('hidden');
+    if (e.key === 'Escape') {
+      if (helpEl && !helpEl.classList.contains('hidden')) { helpEl.classList.add('hidden'); return; }
+      const drw = document.getElementById('side-drawer');
+      if (drw && !drw.classList.contains('collapsed')) {
+        drw.classList.add('collapsed');
+        document.getElementById('btn-drawer').classList.remove('active');
+        G.focusedDossier = null;
+        return;
+      }
+      if (typeof closeTopDrops === 'function') closeTopDrops();
+      return;
     }
+    if (e.key === 'h' || e.key === 'H' || e.key === '?') {
+      if (rrOpen) return;
+      e.preventDefault();
+      if (helpEl) { AUDIO.playFoley('click'); helpEl.classList.toggle('hidden'); }
+      return;
+    }
+    if (setupOpen || rrOpen || (helpEl && !helpEl.classList.contains('hidden'))) return;
+    if (e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      G.focusedDossier = null;
+      toggleDossiersDrawer();
+      return;
+    }
+    if (e.key === '1') { const b = document.getElementById('btn-cam-seat'); if (b) b.click(); }
+    else if (e.key === '2') { const b = document.getElementById('btn-cam-board'); if (b) b.click(); }
+    else if (e.key === '3') { const b = document.getElementById('btn-cam-room'); if (b) b.click(); }
+  });
+
+  // Field Manual (How To Play) modal wiring
+  const openHelpModal = () => {
+    AUDIO.init(); AUDIO.playFoley('click');
+    const hm = document.getElementById('help-modal');
+    if (hm) hm.classList.remove('hidden');
+  };
+  const closeHelpModal = () => {
+    AUDIO.playFoley('click');
+    const hm = document.getElementById('help-modal');
+    if (hm) hm.classList.add('hidden');
+  };
+  const bHelpTop = document.getElementById('btn-help');
+  if (bHelpTop) bHelpTop.addEventListener('click', openHelpModal);
+  const bHelpMenu = document.getElementById('btn-menu-help');
+  if (bHelpMenu) bHelpMenu.addEventListener('click', openHelpModal);
+  const bHelpClose = document.getElementById('btn-help-close');
+  if (bHelpClose) bHelpClose.addEventListener('click', closeHelpModal);
+  const hmBackdrop = document.getElementById('help-modal');
+  if (hmBackdrop) hmBackdrop.addEventListener('click', (e) => { if (e.target === hmBackdrop) closeHelpModal(); });
+  document.querySelectorAll('#help-tabs .help-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      AUDIO.playFoley('click');
+      const tab = btn.dataset.htab;
+      document.querySelectorAll('#help-tabs .help-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#help-modal .help-pane').forEach(p => p.classList.toggle('hidden', p.dataset.hpane !== tab));
+    });
   });
   document.getElementById('btn-drawer-close').addEventListener('click', () => {
     document.getElementById('side-drawer').classList.add('collapsed');
