@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v2.8</title>
+<title>SNEAKY STALIN 3D — v3.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -188,34 +188,114 @@
   }
   #role-reveal-overlay {
     position: fixed; inset: 0; z-index: 62; display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at center, rgba(12, 8, 6, 0.58), rgba(4, 2, 2, 0.88));
-    backdrop-filter: blur(4px);
-    animation: rrFadeIn 0.45s ease-out forwards;
+    background: radial-gradient(circle at center, rgba(12, 8, 6, 0.62), rgba(4, 2, 2, 0.90));
+    backdrop-filter: blur(5px);
+    user-select: none; -webkit-user-select: none;
+    animation: rrFadeIn 0.35s ease-out forwards;
   }
   #role-reveal-overlay.hidden { display: none !important; }
   .rr-stage {
-    display: flex; flex-direction: column; align-items: center; gap: 18px;
-    margin-top: 76px;
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; width: min(390px, calc(100vw - 24px));
   }
-  .rr-env-wrap {
-    position: relative; width: min(370px, calc(100vw - 28px)); height: 242px;
-    perspective: 1100px;
+  .rr-prompt-banner {
+    font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 2.2px;
+    color: #f3d792; text-transform: uppercase; text-align: center; min-height: 18px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+    animation: rrPulseHint 1.6s ease-in-out infinite;
+  }
+  .rr-stage.state-revealed .rr-prompt-banner { animation: none; color: #cfc2a4; }
+  @keyframes rrPulseHint {
+    0%, 100% { opacity: 0.72; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-2px); }
+  }
+  .rr-scene {
+    position: relative; width: min(366px, calc(100vw - 28px)); height: 320px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* Manila Envelope Assembly (drops away cleanly once card is dragged out) */
+  .rr-env-assembly {
+    position: absolute; left: 0; right: 0; bottom: 16px; height: 236px;
+    transition: transform 0.62s cubic-bezier(0.22, 0.84, 0.32, 1), opacity 0.48s ease;
+  }
+  .rr-stage.state-revealed .rr-env-assembly {
+    transform: translateY(150px) scale(0.90); opacity: 0; pointer-events: none;
   }
   .rr-env-back {
-    position: absolute; inset: 0; border-radius: 3px;
-    background: linear-gradient(160deg, #b8955b, #8e6d3b);
-    border: 1px solid #6b4f26; box-shadow: 0 26px 64px rgba(0,0,0,0.88);
+    position: absolute; inset: 0; border-radius: 3px; z-index: 1;
+    background: linear-gradient(160deg, #b59156, #876634);
+    border: 1px solid #634822; box-shadow: 0 24px 60px rgba(0,0,0,0.88);
   }
+  .rr-env-front {
+    position: absolute; left: 0; right: 0; top: 44px; bottom: 0; z-index: 5; pointer-events: none;
+    border-radius: 0 0 3px 3px;
+    background: linear-gradient(175deg, #dec28c 0%, #c8a56a 55%, #b18b4e 100%);
+    border: 1px solid #7d5d2f; border-top: 2px dashed rgba(98, 66, 26, 0.65);
+    box-shadow: inset 0 -14px 26px rgba(68, 44, 16, 0.36);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .rr-env-stamp {
+    font-family: var(--font-display); font-size: 14px; font-weight: 800; letter-spacing: 3.4px;
+    color: rgba(154, 24, 18, 0.78); border: 2px solid rgba(154, 24, 18, 0.68);
+    padding: 3px 12px; transform: rotate(-4deg);
+  }
+  .rr-env-dossier-id {
+    font-family: var(--font-display); font-size: 10px; letter-spacing: 2.2px;
+    color: rgba(68, 44, 18, 0.72);
+  }
+  /* Interactive Perforated Top Tear Strip */
+  .rr-tear-strip {
+    position: absolute; left: 0; right: 0; top: 0; height: 46px; z-index: 8;
+    background: linear-gradient(180deg, #e7ce99, #cfb076);
+    border: 1px solid #7d5d2f; border-bottom: 2px dashed rgba(82, 52, 18, 0.85);
+    border-radius: 3px 3px 0 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+    cursor: grab; touch-action: none;
+    transition: transform 0.34s cubic-bezier(0.22, 0.86, 0.32, 1), opacity 0.32s ease;
+  }
+  .rr-tear-strip.dragging { cursor: grabbing; transition: none; }
+  .rr-tear-strip.torn-away {
+    transform: translateX(340px) rotate(14deg) !important; opacity: 0; pointer-events: none;
+  }
+  .rr-tear-tab {
+    width: 30px; height: 30px; border-radius: 50%; flex: 0 0 auto;
+    background: radial-gradient(circle, #b01e18, #5c0c09);
+    color: #ffd97a; font-size: 15px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #e0a850; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  .rr-tear-label {
+    font-family: var(--font-display); font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    color: #4f3112; text-transform: uppercase;
+  }
+  .rr-tear-arrows {
+    font-family: var(--font-display); font-size: 14px; font-weight: 900; color: #7a2416;
+    letter-spacing: 2px;
+  }
+  /* Ornate Minimal-Text Identity Card (100% unobstructed once pulled out) */
   .rr-card-ornate {
-    position: absolute; left: 16px; right: 16px; top: -68px; min-height: 288px;
-    padding: 8px; border-radius: 3px; z-index: 2;
-    box-shadow: 0 18px 42px rgba(0,0,0,0.82);
-    transform: translateY(96px) scale(0.94); opacity: 0;
-    transition: transform 1.25s cubic-bezier(0.18, 0.86, 0.28, 1), opacity 0.65s ease;
+    position: absolute; left: 50%; top: 50%;
+    width: min(322px, calc(100vw - 44px));
+    padding: 8px; border-radius: 4px; z-index: 3;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.85);
+    transform: translate(-50%, 34px) scale(0.92); opacity: 0; pointer-events: none;
+    transition: transform 0.48s cubic-bezier(0.2, 0.88, 0.28, 1), opacity 0.3s ease;
+    touch-action: none;
   }
-  .rr-env-wrap.opened .rr-card-ornate {
-    transform: translateY(-64px) scale(1); opacity: 1;
+  .rr-stage.state-torn .rr-card-ornate {
+    transform: translate(-50%, -26px) scale(0.95); opacity: 1; pointer-events: auto; cursor: grab;
   }
+  .rr-card-ornate.dragging { cursor: grabbing; transition: none; }
+  .rr-stage.state-revealed .rr-card-ornate {
+    z-index: 12; opacity: 1; pointer-events: auto; cursor: default;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+  .rr-card-pull-lip {
+    display: none; font-family: var(--font-display); font-size: 10px; font-weight: 800;
+    letter-spacing: 2px; color: #f5d88e; text-transform: uppercase;
+    padding: 2px 0 6px; text-align: center;
+  }
+  .rr-stage.state-torn .rr-card-pull-lip { display: block; }
   .rr-card-ornate.role-W {
     background: linear-gradient(155deg, #163147, #0b1926 55%, #12283a);
     border: 2px solid #d9b46c;
@@ -225,105 +305,77 @@
     border: 2px solid #d9b46c;
   }
   .rr-card-ornate.role-S {
-    background: linear-gradient(155deg, #300807, #100303 55%, #4a0a08);
+    background: linear-gradient(155deg, #320807, #110303 55%, #4d0a08);
     border: 2px solid #ff5c4a;
-    box-shadow: 0 0 36px rgba(210, 32, 24, 0.45), 0 18px 42px rgba(0,0,0,0.9);
+    box-shadow: 0 0 40px rgba(210, 32, 24, 0.48), 0 22px 52px rgba(0,0,0,0.92);
   }
   .rr-card-inner {
-    position: relative; padding: 16px 18px 14px; text-align: center;
-    border: 1px solid rgba(232, 196, 118, 0.48);
-    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0 4px, transparent 4px 8px);
+    position: relative; padding: 18px 18px 16px; text-align: center;
+    border: 1px solid rgba(232, 196, 118, 0.52);
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,0.014) 0 4px, transparent 4px 8px);
   }
   .rr-card-corner {
     position: absolute; width: 12px; height: 12px; border: 2px solid #e6c274;
   }
-  .rr-card-corner.tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
-  .rr-card-corner.tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
-  .rr-card-corner.bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
-  .rr-card-corner.br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
+  .rr-card-corner.tl { top: 5px; left: 5px; border-right: none; border-bottom: none; }
+  .rr-card-corner.tr { top: 5px; right: 5px; border-left: none; border-bottom: none; }
+  .rr-card-corner.bl { bottom: 5px; left: 5px; border-right: none; border-top: none; }
+  .rr-card-corner.br { bottom: 5px; right: 5px; border-left: none; border-top: none; }
   .rr-stamp-top {
-    font-family: var(--font-display); font-size: 9.5px; letter-spacing: 2.2px; color: #e2be70;
-    border-bottom: 1px solid rgba(217,180,108,0.28); padding-bottom: 6px; margin-bottom: 12px;
+    font-family: var(--font-display); font-size: 9.5px; letter-spacing: 2.8px; color: #e2be70;
+    border-bottom: 1px solid rgba(217,180,108,0.28); padding-bottom: 6px; margin-bottom: 14px;
   }
   .rr-seal {
-    width: 68px; height: 68px; margin: 0 auto 10px; border-radius: 50%;
+    width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 36px; font-weight: 900; border: 2px solid #f2d084;
+    font-size: 38px; font-weight: 900; border: 2px solid #f2d084;
     box-shadow: 0 8px 22px rgba(0,0,0,0.68), inset 0 0 14px rgba(0,0,0,0.45);
   }
   .rr-card-ornate.role-W .rr-seal { background: radial-gradient(circle, #2d6f94, #102a3b); color: #e4f7ff; }
   .rr-card-ornate.role-C .rr-seal, .rr-card-ornate.role-S .rr-seal { background: radial-gradient(circle, #a81e16, #470a08); color: #ffe08a; }
   .rr-role-title {
-    font-family: var(--font-serif); font-size: 32px; font-weight: 900; letter-spacing: 5px;
-    text-transform: uppercase; margin-bottom: 6px;
+    font-family: var(--font-serif); font-size: 34px; font-weight: 900; letter-spacing: 5px;
+    text-transform: uppercase; margin-bottom: 8px;
   }
-  .rr-card-ornate.role-W .rr-role-title { color: #9ce0ff; text-shadow: 0 2px 14px rgba(80,175,230,0.4); }
-  .rr-card-ornate.role-C .rr-role-title { color: #ff9c8a; text-shadow: 0 2px 14px rgba(220,60,45,0.4); }
-  .rr-card-ornate.role-S .rr-role-title { color: #ff4a3d; text-shadow: 0 0 22px rgba(255,48,36,0.62); }
+  .rr-card-ornate.role-W .rr-role-title { color: #9ce0ff; text-shadow: 0 2px 14px rgba(80,175,230,0.42); }
+  .rr-card-ornate.role-C .rr-role-title { color: #ff9c8a; text-shadow: 0 2px 14px rgba(220,60,45,0.42); }
+  .rr-card-ornate.role-S .rr-role-title { color: #ff4a3d; text-shadow: 0 0 22px rgba(255,48,36,0.65); }
   .rr-role-divider {
-    width: 72px; height: 2px; margin: 0 auto 10px;
+    width: 74px; height: 2px; margin: 0 auto 12px;
     background: linear-gradient(90deg, transparent, #e6c274, transparent);
   }
-  .rr-role-sub { font-size: 12px; color: #e8dcc4; line-height: 1.45; margin-bottom: 10px; }
   .rr-allies {
-    padding: 7px 10px; background: rgba(130, 20, 16, 0.42);
-    border: 1px solid rgba(235, 92, 74, 0.55); font-size: 11px; color: #ffe0d8;
-    letter-spacing: 0.6px; text-transform: uppercase;
+    display: flex; flex-direction: column; gap: 6px; text-align: center;
+    padding: 9px 10px; background: rgba(120, 16, 12, 0.52);
+    border: 1px solid rgba(235, 92, 74, 0.58); border-radius: 2px;
   }
-  .rr-env-front {
-    position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: 3px;
-    background: linear-gradient(175deg, #dcc08b 0%, #c8a66c 52%, #b59054 100%);
-    clip-path: polygon(0 16%, 50% 48%, 100% 16%, 100% 100%, 0 100%);
-    border-bottom: 2px solid #7d5d2f;
-    box-shadow: inset 0 -10px 24px rgba(68, 44, 16, 0.35);
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 18px;
+  .rr-allies.hidden { display: none !important; }
+  .rr-ally-row {
+    font-family: var(--font-display); font-size: 12px; letter-spacing: 1.2px;
+    color: #ffe6de; text-transform: uppercase; line-height: 1.35;
   }
-  .rr-env-stamp {
-    font-family: var(--font-display); font-size: 13px; font-weight: 800; letter-spacing: 3px;
-    color: rgba(154, 24, 18, 0.72); border: 2px solid rgba(154, 24, 18, 0.64);
-    padding: 2px 10px; transform: rotate(-4deg);
-  }
-  .rr-env-clasp {
-    position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
-    width: 22px; height: 22px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #f0cf80, #8a6424);
-    border: 2px solid #593d12; box-shadow: 0 2px 6px rgba(0,0,0,0.45);
-  }
-  .rr-env-flap {
-    position: absolute; top: 0; left: 0; right: 0; height: 54%; z-index: 4;
-    transform-origin: top center; transform: rotateX(0deg);
-    transition: transform 0.92s cubic-bezier(0.32, 0.04, 0.22, 1), z-index 0.1s linear 0.35s;
-    background: linear-gradient(180deg, #e5cb96, #c9a76e);
-    clip-path: polygon(0 0, 100% 0, 50% 100%);
-    box-shadow: 0 8px 18px rgba(0,0,0,0.35);
-    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px;
-  }
-  .rr-env-wrap.opening .rr-env-flap {
-    transform: rotateX(-176deg); z-index: 1;
-  }
-  .rr-flap-seal {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: radial-gradient(circle, #b01e18, #5c0c09);
-    color: #ffd97a; font-size: 16px; display: flex; align-items: center; justify-content: center;
-    border: 1px solid #e0a850; box-shadow: 0 3px 10px rgba(0,0,0,0.55);
-  }
-  .rr-footer { width: min(360px, calc(100vw - 32px)); text-align: center; }
+  .rr-ally-lbl { color: #e8bd72; font-weight: 700; margin-right: 6px; }
+  .rr-ally-name { color: #ffffff; font-weight: 900; }
+  .rr-ally-stalin { color: #ff6b5a; font-weight: 900; }
+  .rr-footer { width: min(350px, calc(100vw - 32px)); text-align: center; }
   .rr-timer-track {
     width: 100%; height: 4px; background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(217,180,108,0.28); overflow: hidden; margin-bottom: 6px;
+    border: 1px solid rgba(217,180,108,0.28); overflow: hidden; margin-bottom: 8px;
   }
+  .rr-timer-track.hidden { display: none !important; }
   .rr-timer-fill {
     height: 100%; width: 100%;
     background: linear-gradient(90deg, #c93b2b, #e8c474);
     transition: width 0.2s linear;
   }
   .rr-meta-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-family: var(--font-display); font-size: 11px; letter-spacing: 1.6px; color: #dfd0b4;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-family: var(--font-display); font-size: 11.5px; letter-spacing: 1.8px; color: #dfd0b4;
+    text-transform: uppercase;
   }
   #rr-vc-note {
     color: #ff9c8a; border: 1px solid rgba(224,82,66,0.55);
-    background: rgba(120,20,16,0.35); padding: 1px 6px; font-size: 10px;
+    background: rgba(120,20,16,0.40); padding: 2px 7px; font-size: 10px;
   }
   @keyframes rrFadeIn { from { opacity: 0; } to { opacity: 1; } }
   #policy-flash {
@@ -748,7 +800,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v2.8 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v3.0 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -877,7 +929,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v2.8</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v3.0</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -891,7 +943,7 @@
   </div>
   <div class="hud-group">
     <button id="btn-role" title="Peek at your secret dossier"><span class="mob-hide">My </span>Role</button>
-    <button id="btn-drawer" title="Open Player Dossiers & Council Log">DOSSIERS</button>
+    <button id="btn-drawer" title="Open Player Dossiers & Council Log (D)">DOSSIERS<span class="mob-hide"> (D)</span></button>
     <button id="btn-pause" class="hidden mob-hide" title="Pause turn clock">PAUSE</button>
     <button id="btn-cam-menu" class="mob-hide" title="Change camera view"><span id="cam-menu-label">ORBIT</span> ▾</button>
     <button id="btn-audio-menu" class="mob-hide" title="Music, SFX & Voice Chat settings"><span class="voice-dot" id="audio-menu-dot" style="display:none;"></span>AUDIO ▾</button>
@@ -990,7 +1042,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v2.8</span></div>
+    <div><span class="ver-badge">v3.0</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -1111,7 +1163,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.8</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.0</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1163,33 +1215,38 @@
 <!-- Game Over Modal -->
 <div id="policy-flash"></div>
 <div id="role-reveal-overlay" class="hidden">
-  <div class="rr-stage">
-    <div class="rr-env-wrap" id="rr-env-wrap">
-      <div class="rr-env-back"></div>
+  <div class="rr-stage state-sealed" id="rr-stage">
+    <div class="rr-prompt-banner" id="rr-prompt-banner">DRAG ACROSS TO TEAR OPEN →</div>
+    <div class="rr-scene">
+      <div class="rr-env-assembly" id="rr-env-assembly">
+        <div class="rr-env-back"></div>
+        <div class="rr-env-front">
+          <div class="rr-env-stamp">TOP SECRET</div>
+          <div class="rr-env-dossier-id">IDENTITY DOSSIER</div>
+        </div>
+        <div class="rr-tear-strip" id="rr-tear-strip">
+          <div class="rr-tear-tab">☭</div>
+          <div class="rr-tear-label">TEAR OPEN</div>
+          <div class="rr-tear-arrows">→→</div>
+        </div>
+      </div>
       <div class="rr-card-ornate" id="rr-card">
+        <div class="rr-card-pull-lip">↑ DRAG CARD OUT ↑</div>
         <div class="rr-card-inner">
           <div class="rr-card-corner tl"></div><div class="rr-card-corner tr"></div>
           <div class="rr-card-corner bl"></div><div class="rr-card-corner br"></div>
-          <div class="rr-stamp-top">СОВЕРШЕННО СЕКРЕТНО · DOSSIER</div>
+          <div class="rr-stamp-top">CONFIDENTIAL</div>
           <div class="rr-seal" id="rr-seal">★</div>
           <div class="rr-role-title" id="rr-role-title">WHITE</div>
-          <div class="rr-role-divider"></div>
-          <div class="rr-role-sub" id="rr-role-sub">Enact 5 White policies or eliminate Stalin.</div>
+          <div class="rr-role-divider" id="rr-role-divider"></div>
           <div class="rr-allies hidden" id="rr-allies"></div>
         </div>
       </div>
-      <div class="rr-env-front">
-        <div class="rr-env-stamp">TOP SECRET</div>
-        <div class="rr-env-clasp"></div>
-      </div>
-      <div class="rr-env-flap" id="rr-env-flap">
-        <div class="rr-flap-seal">☭</div>
-      </div>
     </div>
     <div class="rr-footer">
-      <div class="rr-timer-track"><div class="rr-timer-fill" id="rr-timer-fill"></div></div>
+      <div class="rr-timer-track hidden" id="rr-timer-track"><div class="rr-timer-fill" id="rr-timer-fill"></div></div>
       <div class="rr-meta-row">
-        <span id="rr-countdown">MEMORIZE YOUR IDENTITY · 10S</span>
+        <span id="rr-countdown"></span>
         <span id="rr-vc-note" class="hidden">VC MUTED</span>
       </div>
     </div>
@@ -2354,92 +2411,121 @@
           return;
         }
 
-        const inSZ = (G.comm >= 3);
+        // 6-stage escalating Soviet thriller score: 0 = Start baseline, 1-2 = rising pre-SZ, 3 = SZ start baseline, 4-5 = escalating SZ climax
+        const lvl = Math.max(0, Math.min(5, G.comm || 0));
+        const inSZ = lvl >= 3;
         if (inSZ) this.stalinZoneDrama = true;
-        else if (G.comm === 0 && G.round <= 1) this.stalinZoneDrama = false;
-        const dramatic = this.stalinZoneDrama;
+        else if (lvl === 0 && G.round <= 1) this.stalinZoneDrama = false;
+        const dramatic = inSZ;
+
+        // Per-level intensity curves anchored at lvl 0 (pre-SZ baseline) and lvl 3 (SZ start baseline)
+        const bassVols   = [0.18, 0.205, 0.228, 0.25, 0.275, 0.30];
+        const bassCut    = [225,  255,   280,   310,  355,   410];
+        const bassDecay  = [0.78, 0.72,  0.64,  0.56, 0.50,  0.44];
+        const balVols    = [0.052, 0.054, 0.056, 0.058, 0.066, 0.074];
+        const balCut     = [760,  810,   865,   920,  1080,  1220];
+        const chordVols  = [0.050, 0.057, 0.064, 0.072, 0.082, 0.090];
+        const chordCut   = [540,  600,   660,   720,  820,   920];
+        const shimVols   = [0.024, 0.028, 0.032, 0.036, 0.044, 0.052];
+        const shimCut    = [720,  765,   815,   860,  980,   1150];
+        const droneVols  = [0.070, 0.088, 0.108, 0.130, 0.152, 0.175];
+        const droneCut   = [172,  195,   220,   245,  285,   330];
+        const timpVols   = [0.145, 0.165, 0.190, 0.220, 0.250, 0.280];
+        const brassVols  = [0.044, 0.052, 0.060, 0.068, 0.080, 0.094];
+        const brassPeak  = [410,  475,   545,   620,  740,   880];
+
         const seq = dramatic ? szBass : bassLine;
         const freq = seq[st % seq.length];
 
-        // 1. Upright noir bassline
+        // 1. Upright noir bassline -> aggressive driving sawtooth bass
         if (freq > 0) {
           const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-          osc.type = dramatic ? 'sawtooth' : 'triangle';
+          osc.type = lvl >= 2 ? 'sawtooth' : 'triangle';
           osc.frequency.setValueAtTime(freq, now);
-          flt.type = 'lowpass'; flt.frequency.setValueAtTime(dramatic ? 310 : 225, now);
-          const vol = dramatic ? 0.25 : 0.18;
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(bassCut[lvl], now);
           g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(vol, now + 0.032);
-          g.gain.exponentialRampToValueAtTime(0.001, now + (dramatic ? 0.56 : 0.78));
+          g.gain.linearRampToValueAtTime(bassVols[lvl], now + 0.030);
+          g.gain.exponentialRampToValueAtTime(0.001, now + bassDecay[lvl]);
           osc.connect(flt); flt.connect(g); g.connect(this.musicGain);
-          osc.start(now); osc.stop(now + 0.82);
+          osc.start(now); osc.stop(now + bassDecay[lvl] + 0.04);
         }
 
-        // 2. Suspicious muted pizzicato / balalaika off-beat pulse (+25% density)
-        if (st % 2 === 1 || (dramatic && st % 4 === 2)) {
-          const pFreq = balalaika[Math.floor(st / 2) % balalaika.length] * (dramatic && st % 4 === 2 ? 0.5 : 1);
+        // 2. Suspicious muted pizzicato / balalaika off-beat pulse (denser at lvl 2+, every step at lvl 5)
+        if (lvl === 5 || st % 2 === 1 || (lvl >= 2 && st % 4 === 2)) {
+          const pFreq = balalaika[Math.floor(st / (lvl === 5 ? 1 : 2)) % balalaika.length] * ((lvl >= 2 && st % 4 === 2) ? 0.5 : 1);
           const po = this.ctx.createOscillator(), pf = this.ctx.createBiquadFilter(), pg = this.ctx.createGain();
-          po.type = 'triangle';
-          po.frequency.setValueAtTime(pFreq, now + 0.02);
-          pf.type = 'bandpass'; pf.frequency.value = dramatic ? 920 : 760; pf.Q.value = 1.6;
-          pg.gain.setValueAtTime(0.001, now + 0.02);
-          pg.gain.linearRampToValueAtTime(dramatic ? 0.058 : 0.052, now + 0.032);
-          pg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          po.type = lvl >= 4 ? 'sawtooth' : 'triangle';
+          po.frequency.setValueAtTime(pFreq, now + 0.018);
+          pf.type = 'bandpass'; pf.frequency.value = balCut[lvl]; pf.Q.value = lvl >= 4 ? 2.0 : 1.6;
+          pg.gain.setValueAtTime(0.001, now + 0.018);
+          pg.gain.linearRampToValueAtTime(balVols[lvl], now + 0.030);
+          pg.gain.exponentialRampToValueAtTime(0.001, now + (lvl === 5 ? 0.19 : 0.24));
           po.connect(pf); pf.connect(pg); pg.connect(this.musicGain);
-          po.start(now + 0.02); po.stop(now + 0.26);
+          po.start(now + 0.018); po.stop(now + 0.26);
         }
 
-        // 3. Dark felt-piano / Russian minor chord every 4 steps
-        if (st % 4 === 0) {
+        // 3. Dark felt-piano / Russian minor chord (every 4 steps; urgent every 2 steps at lvl 5)
+        if (st % (lvl === 5 ? 2 : 4) === 0) {
           const ch = chords[Math.floor(st / 4) % chords.length];
           ch.forEach((cf, ci) => {
             const o = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
-            o.type = dramatic ? 'triangle' : 'sine';
-            o.frequency.setValueAtTime(cf, now + ci * 0.03);
-            flt.type = 'lowpass'; flt.frequency.value = dramatic ? 720 : 540;
-            g.gain.setValueAtTime(0.001, now + ci * 0.03);
-            g.gain.linearRampToValueAtTime(dramatic ? 0.072 : 0.050, now + ci * 0.03 + 0.12);
-            g.gain.exponentialRampToValueAtTime(0.001, now + 2.1);
+            o.type = lvl >= 3 ? 'triangle' : 'sine';
+            o.frequency.setValueAtTime(cf, now + ci * 0.028);
+            flt.type = 'lowpass'; flt.frequency.value = chordCut[lvl];
+            g.gain.setValueAtTime(0.001, now + ci * 0.028);
+            g.gain.linearRampToValueAtTime(chordVols[lvl], now + ci * 0.028 + 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + (lvl === 5 ? 1.35 : 2.1));
             o.connect(flt); flt.connect(g); g.connect(this.musicGain);
-            o.start(now + ci * 0.03); o.stop(now + 2.2);
+            o.start(now + ci * 0.028); o.stop(now + (lvl === 5 ? 1.45 : 2.2));
           });
         }
 
-        // 4. Ghostly high minor-second / tritone bowed-string suspense shimmer (+30% pre-SZ & SZ)
-        if (st % 4 === 2 || (dramatic && st % 4 === 0)) {
-          const pair = dramatic ? [415.30, 440.00] : [311.13, 329.63]; // Ab4+A4 razor rub in SZ, Eb4+E4 creeping tension pre-SZ
+        // 4. Ghostly high minor-second / tritone bowed-string suspense shimmer
+        if (st % 4 === 2 || (lvl >= 3 && st % 4 === 0) || (lvl === 5 && st % 2 === 1)) {
+          const pair = lvl === 5
+            ? [415.30, 440.00, 622.25] // Ab4+A4+Eb5 searing tritone climax
+            : lvl === 4
+              ? [415.30, 440.00, 587.33] // Ab4+A4+D5 heightened SZ shiver
+              : lvl === 3
+                ? [415.30, 440.00] // Ab4+A4 SZ baseline rub
+                : [311.13, 329.63]; // Eb4+E4 creeping pre-SZ tension
           pair.forEach((tFreq, pi) => {
             const to = this.ctx.createOscillator(), tf = this.ctx.createBiquadFilter(), tg = this.ctx.createGain();
-            to.type = dramatic ? 'sawtooth' : 'sine';
+            to.type = lvl >= 3 ? 'sawtooth' : 'sine';
             to.frequency.setValueAtTime(tFreq, now);
-            to.frequency.linearRampToValueAtTime(tFreq * (dramatic ? 0.988 : 1.008), now + 1.55);
-            tf.type = 'lowpass'; tf.frequency.value = dramatic ? 860 : 720;
+            to.frequency.linearRampToValueAtTime(tFreq * (lvl >= 3 ? 0.986 : 1.008), now + 1.45);
+            tf.type = 'lowpass'; tf.frequency.value = shimCut[lvl];
             tg.gain.setValueAtTime(0.001, now);
-            tg.gain.linearRampToValueAtTime((dramatic ? 0.036 : 0.024) / (1 + pi * 0.4), now + 0.30);
-            tg.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+            tg.gain.linearRampToValueAtTime(shimVols[lvl] / (1 + pi * 0.42), now + 0.26);
+            tg.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
             to.connect(tf); tf.connect(tg); tg.connect(this.musicGain);
-            to.start(now); to.stop(now + 1.7);
+            to.start(now); to.stop(now + 1.6);
           });
         }
 
-        // 5. Tense pocket-watch / brushed-snare clockwork pulse (every 2 steps pre-SZ, every step in SZ)
-        if (dramatic || st % 2 === 0) {
-          const nb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.045), this.ctx.sampleRate);
-          const nd = nb.getChannelData(0);
-          for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.013));
-          const ns = this.ctx.createBufferSource(); ns.buffer = nb;
-          const nf = this.ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = dramatic ? 1950 : 1480; nf.Q.value = 2.0;
-          const ng = this.ctx.createGain(); ng.gain.setValueAtTime(dramatic ? (st % 2 === 0 ? 0.048 : 0.030) : 0.024, now);
-          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-          ns.connect(nf); nf.connect(ng); ng.connect(this.musicGain); ns.start(now);
+        // 5. Tense pocket-watch / martial brushed-snare pulse (escalates density & crispness per Comm card)
+        if (lvl >= 2 || st % 2 === 0) {
+          const hits = (lvl >= 4 && st % (lvl === 5 ? 2 : 4) === 0) ? [0, 0.085] : [0];
+          hits.forEach((hd, hi) => {
+            const nb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.045), this.ctx.sampleRate);
+            const nd = nb.getChannelData(0);
+            for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.013));
+            const ns = this.ctx.createBufferSource(); ns.buffer = nb;
+            const nf = this.ctx.createBiquadFilter(); nf.type = 'bandpass';
+            nf.frequency.value = [1480, 1620, 1780, 1950, 2150, 2380][lvl]; nf.Q.value = 2.0;
+            const baseG = [0.024, 0.029, (st % 2 === 0 ? 0.036 : 0.020), (st % 2 === 0 ? 0.048 : 0.030), (st % 2 === 0 ? 0.058 : 0.038), (st % 2 === 0 ? 0.068 : 0.046)][lvl];
+            const ng = this.ctx.createGain(); ng.gain.setValueAtTime(hi === 0 ? baseG : baseG * 0.62, now + hd);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + hd + 0.045);
+            ns.connect(nf); nf.connect(ng); ng.connect(this.musicGain); ns.start(now + hd);
+          });
         }
 
-        // 6. Continuous dark cello/brass drone (+30% deeper & tenser in both pre-SZ and SZ) + lub-dub heartbeat timpani
+        // 6. Continuous dark cello/brass drone scaling smoothly across 0..5 Comm cards
         if (!this.droneOsc1) {
           this.droneGain = this.ctx.createGain();
           this.droneGain.gain.setValueAtTime(0.001, now);
-          this.droneGain.gain.linearRampToValueAtTime(dramatic ? 0.13 : 0.070, now + 1.8);
-          const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = dramatic ? 245 : 172;
+          this.droneGain.gain.linearRampToValueAtTime(droneVols[lvl], now + 1.6);
+          const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = droneCut[lvl];
           this.droneFilter = dFlt;
           this.droneOsc1 = this.ctx.createOscillator(); this.droneOsc1.type = 'sawtooth'; this.droneOsc1.frequency.value = 73.42;
           this.droneOsc2 = this.ctx.createOscillator(); this.droneOsc2.type = 'sawtooth'; this.droneOsc2.frequency.value = 110.25;
@@ -2447,55 +2533,82 @@
           dFlt.connect(this.droneGain); this.droneGain.connect(this.musicGain);
           this.droneOsc1.start(now); this.droneOsc2.start(now);
         } else if (this.droneGain) {
-          this.droneGain.gain.setTargetAtTime(dramatic ? 0.13 : 0.070, now, 0.7);
-          if (this.droneFilter) this.droneFilter.frequency.setTargetAtTime(dramatic ? 245 : 172, now, 0.7);
+          this.droneGain.gain.setTargetAtTime(droneVols[lvl], now, 0.65);
+          if (this.droneFilter) this.droneFilter.frequency.setTargetAtTime(droneCut[lvl], now, 0.65);
         }
-        // Muffled timpani pulse: double lub-dub heartbeat in SZ, taut pulse on beat 1 & 4 pre-SZ
-        if ((dramatic && st % 2 === 0) || (!dramatic && (st % 4 === 0 || st % 8 === 7))) {
-          const hits = dramatic ? [0, 0.175] : [0];
-          hits.forEach((hd, hi) => {
+
+        // 7. Heartbeat timpani: sparse pulse (lvl 0-1) -> early lub-dub (lvl 2) -> SZ lub-dub (lvl 3) -> driving double-beat (lvl 4) -> relentless pounding (lvl 5)
+        let timpHits = null;
+        if (lvl === 5) timpHits = (st % 2 === 0) ? [0, 0.155] : [0];
+        else if (lvl === 4) timpHits = (st % 2 === 0) ? [0, 0.165] : (st % 4 === 3 ? [0] : null);
+        else if (lvl === 3) timpHits = (st % 2 === 0) ? [0, 0.175] : null;
+        else if (lvl === 2) timpHits = (st % 4 === 0) ? [0, 0.19] : (st % 4 === 3 ? [0] : null);
+        else if (lvl === 1) timpHits = (st % 4 === 0 || st % 4 === 3) ? [0] : null;
+        else timpHits = (st % 4 === 0 || st % 8 === 7) ? [0] : null;
+
+        if (timpHits) {
+          timpHits.forEach((hd, hi) => {
             const th = this.ctx.createOscillator(), tg = this.ctx.createGain();
             th.type = 'sine';
-            th.frequency.setValueAtTime(dramatic ? (hi === 0 ? 64 : 54) : 58, now + hd);
-            th.frequency.exponentialRampToValueAtTime(30, now + hd + 0.19);
+            th.frequency.setValueAtTime(lvl >= 3 ? (hi === 0 ? 64 + (lvl - 3) * 3 : 54) : 58, now + hd);
+            th.frequency.exponentialRampToValueAtTime(28, now + hd + 0.19);
+            const tAmp = hi === 0 ? timpVols[lvl] : timpVols[lvl] * 0.70;
             tg.gain.setValueAtTime(0.001, now + hd);
-            tg.gain.linearRampToValueAtTime(dramatic ? (hi === 0 ? 0.22 : 0.15) : 0.145, now + hd + 0.018);
+            tg.gain.linearRampToValueAtTime(tAmp, now + hd + 0.016);
             tg.gain.exponentialRampToValueAtTime(0.001, now + hd + 0.23);
             th.connect(tg); tg.connect(this.musicGain); th.start(now + hd); th.stop(now + hd + 0.25);
           });
         }
-        // Subtle distant muffled wind/rain outside the Kremlin hall during Stalin Zone
-        if (dramatic && st % 6 === 0) {
+
+        // 8. Distant muffled wind/storm outside the Kremlin hall during Stalin Zone (intensifies at lvl 4-5)
+        if (lvl >= 3 && st % (lvl === 5 ? 4 : 6) === 0) {
           const wb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 2.8), this.ctx.sampleRate);
           const wd = wb.getChannelData(0);
           for (let i = 0; i < wd.length; i++) wd[i] = (Math.random() * 2 - 1) * Math.sin((i / wd.length) * Math.PI);
           const ws = this.ctx.createBufferSource(); ws.buffer = wb;
           const wf = this.ctx.createBiquadFilter(); wf.type = 'bandpass';
-          wf.frequency.setValueAtTime(280, now); wf.frequency.linearRampToValueAtTime(420, now + 1.4); wf.frequency.linearRampToValueAtTime(240, now + 2.8); wf.Q.value = 2.2;
-          const wg = this.ctx.createGain(); wg.gain.setValueAtTime(0.001, now); wg.gain.linearRampToValueAtTime(0.022, now + 1.0); wg.gain.exponentialRampToValueAtTime(0.001, now + 2.75);
+          wf.frequency.setValueAtTime(280 + (lvl - 3) * 40, now);
+          wf.frequency.linearRampToValueAtTime(420 + (lvl - 3) * 70, now + 1.4);
+          wf.frequency.linearRampToValueAtTime(240, now + 2.8); wf.Q.value = 2.2;
+          const wg = this.ctx.createGain(); wg.gain.setValueAtTime(0.001, now);
+          wg.gain.linearRampToValueAtTime(0.022 + (lvl - 3) * 0.006, now + 1.0);
+          wg.gain.exponentialRampToValueAtTime(0.001, now + 2.75);
           ws.connect(wf); wf.connect(wg); wg.connect(this.musicGain); ws.start(now);
         }
-        // Bowed low-brass / viola ominous swells (every 4 steps in SZ, every 6 steps pre-SZ)
-        if ((dramatic && st % 4 === 0) || (!dramatic && st % 6 === 3)) {
-          const swFreqs = dramatic ? [73.42, 103.83, 146.83, 155.56] : [146.83, 220.0, 207.65];
+
+        // 9. Bowed low-brass / viola ominous swells scaling up every Comm card
+        const swellMod = lvl >= 3 ? 4 : (lvl === 2 ? 5 : 6);
+        const swellRem = lvl >= 3 ? 0 : 3;
+        if (st % swellMod === swellRem) {
+          const swFreqs = lvl >= 3 ? [73.42, 103.83, 146.83, 155.56] : [146.83, 220.0, 207.65];
           swFreqs.forEach((bf, bi) => {
             const bo = this.ctx.createOscillator(), bfF = this.ctx.createBiquadFilter(), bg = this.ctx.createGain();
             bo.type = 'sawtooth';
             bo.frequency.setValueAtTime(bf, now);
-            bo.frequency.linearRampToValueAtTime(bf * (dramatic ? 0.990 : 0.993), now + 1.8);
+            bo.frequency.linearRampToValueAtTime(bf * (lvl >= 3 ? 0.988 : 0.993), now + 1.75);
             bfF.type = 'lowpass';
-            bfF.frequency.setValueAtTime(dramatic ? 260 : 210, now);
-            bfF.frequency.linearRampToValueAtTime(dramatic ? 620 : 410, now + 0.72);
-            bfF.frequency.exponentialRampToValueAtTime(185, now + 1.9);
+            bfF.frequency.setValueAtTime(lvl >= 3 ? 260 + (lvl - 3) * 35 : 210 + lvl * 20, now);
+            bfF.frequency.linearRampToValueAtTime(brassPeak[lvl], now + 0.68);
+            bfF.frequency.exponentialRampToValueAtTime(185, now + 1.85);
             bg.gain.setValueAtTime(0.001, now);
-            bg.gain.linearRampToValueAtTime((dramatic ? 0.068 : 0.044) / (1 + bi * 0.35), now + 0.55);
-            bg.gain.exponentialRampToValueAtTime(0.001, now + 1.95);
+            bg.gain.linearRampToValueAtTime(brassVols[lvl] / (1 + bi * 0.35), now + 0.50);
+            bg.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
             bo.connect(bfF); bfF.connect(bg); bg.connect(this.musicGain);
-            bo.start(now); bo.stop(now + 2.0);
+            bo.start(now); bo.stop(now + 1.95);
           });
         }
       };
-      this.musicTimer = setInterval(tick, 515);
+
+      // Self-scheduling dynamic tempo loop: tightens with every Communist policy enacted (0..5)
+      const stepMsByLvl = [515, 495, 472, 450, 412, 374];
+      const loop = () => {
+        if (!this.musicTimer) return;
+        tick();
+        const inActive = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
+        const delayMs = inActive ? stepMsByLvl[Math.max(0, Math.min(5, G.comm || 0))] : 515;
+        this.musicTimer = setTimeout(loop, delayMs);
+      };
+      this.musicTimer = setTimeout(loop, 515);
     },
 
     stopDrone() {
@@ -2505,7 +2618,7 @@
     },
 
     stopMusic() {
-      if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+      if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
       this.stopDrone();
       if (this.musicGain && this.ctx) {
         this.musicGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.12);
@@ -2713,6 +2826,19 @@
           const cf = ctx.createBiquadFilter(); cf.type = 'bandpass'; cf.frequency.value = 580;
           const cg = ctx.createGain(); cg.gain.setValueAtTime(0.11, now + delay); cg.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.032);
           cl.connect(cf); cf.connect(cg); cg.connect(bus); cl.start(now + delay);
+        });
+      } else if (type === 'paperTear') {
+        // Tactile crisp manila envelope perforation rip
+        [0, 0.055, 0.115, 0.175].forEach((d, idx) => {
+          const n = mkNoise(0.068, 0.018);
+          const f = ctx.createBiquadFilter(); f.type = 'bandpass';
+          f.frequency.setValueAtTime(1100 + idx * 320, now + d);
+          f.Q.value = 1.6;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, now + d);
+          g.gain.linearRampToValueAtTime(0.16, now + d + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.068);
+          n.connect(f); f.connect(g); g.connect(bus); n.start(now + d);
         });
       } else if (type === 'execDraw') {
         // Heavy wooden chair scraping back on hall floor + crisp metallic revolver cock
@@ -5714,7 +5840,24 @@
           this.lastPinchDist = d;
           return;
         }
-        if (!this.dragging) return;
+        if (this.isCameraLocked()) return;
+        if (!this.dragging) {
+          // Option 1: Free-cursor head look in 1st-person (pauses cleanly when hovering HUD panels/buttons)
+          if (this.camMode === 'seat' && e.pointerType === 'mouse' && !document.body.classList.contains('is-mobile')) {
+            const overHud = e.target && e.target.closest && e.target.closest('#top-bar, #action-panel, #side-drawer, #role-popover, .top-drop-pop, #mobile-menu-pop, .seat-tag, button, select, input');
+            if (!overHud) {
+              const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+              const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+              const curve = (v) => {
+                const a = Math.max(0, Math.abs(v) - 0.07) / 0.93;
+                return Math.sign(v) * Math.pow(a, 1.25);
+              };
+              this.targetFpYaw = Math.max(-1.15, Math.min(1.15, curve(nx) * 0.78));
+              this.targetFpPitch = Math.max(-0.56, Math.min(0.22, -0.15 - curve(ny) * 0.30));
+            }
+          }
+          return;
+        }
         const dx = e.clientX - this.lastX, dy = e.clientY - this.lastY;
         this.lastX = e.clientX; this.lastY = e.clientY;
         const mob = document.body.classList.contains('is-mobile');
@@ -5739,6 +5882,7 @@
       window.addEventListener('pointerup', endPointer);
       window.addEventListener('pointercancel', endPointer);
       el.addEventListener('wheel', e => {
+        if (this.isCameraLocked()) return;
         e.preventDefault();
         if (this.camMode === 'seat') {
           this.targetFpPitch = Math.max(-0.85, Math.min(0.28, this.targetFpPitch - e.deltaY * 0.0018));
@@ -5746,6 +5890,16 @@
           this.targetDist = Math.max(4.4, Math.min(26.0, this.targetDist + e.deltaY * 0.022));
         }
       }, { passive: false });
+    },
+
+    isCameraLocked() {
+      const d = document.getElementById('side-drawer');
+      if (d && !d.classList.contains('hidden') && !d.classList.contains('collapsed')) return true;
+      for (const id of ['role-reveal-overlay', 'setup-modal', 'gameover-modal', 'leave-modal']) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) return true;
+      }
+      return false;
     },
 
     onResize() {
@@ -5766,8 +5920,9 @@
     animate() {
       requestAnimationFrame(() => this.animate());
       const t = performance.now() * 0.001;
-      this.fpYaw += (this.targetFpYaw - this.fpYaw) * 0.24;
-      this.fpPitch += (this.targetFpPitch - this.fpPitch) * 0.24;
+      const fpEase = this.dragging ? 0.24 : 0.095;
+      this.fpYaw += (this.targetFpYaw - this.fpYaw) * fpEase;
+      this.fpPitch += (this.targetFpPitch - this.fpPitch) * fpEase;
       this.yaw += (this.targetYaw - this.yaw) * 0.22;
       this.pitch += (this.targetPitch - this.pitch) * 0.22;
       this.dist += (this.targetDist - this.dist) * 0.22;
@@ -9116,10 +9271,12 @@
 
     showCinematicRoleReveal(onDone) {
       const ov = document.getElementById('role-reveal-overlay');
-      const wrap = document.getElementById('rr-env-wrap');
+      const stage = document.getElementById('rr-stage');
+      const strip = document.getElementById('rr-tear-strip');
       const card = document.getElementById('rr-card');
+      const banner = document.getElementById('rr-prompt-banner');
       const me = G.players[G.mySeatIdx];
-      if (!ov || !wrap || !card || !me || !me.role || G.mode === 'watch') {
+      if (!ov || !stage || !strip || !card || !me || !me.role || G.mode === 'watch') {
         if (onDone) onDone();
         return;
       }
@@ -9127,66 +9284,178 @@
       card.className = 'rr-card-ornate ' + (isS ? 'role-S' : isC ? 'role-C' : 'role-W');
       document.getElementById('rr-seal').textContent = (isS || isC) ? '☭' : '★';
       document.getElementById('rr-role-title').textContent = isS ? 'STALIN' : isC ? 'COMMUNIST' : 'WHITE';
-      document.getElementById('rr-role-sub').textContent = isS
-        ? 'Stay hidden. Get elected Premier in the Stalin Zone, or enact 6 Communist policies.'
-        : isC
-          ? 'Protect Stalin and sabotage the council. Enact 6 Communist policies or elect Stalin in the Stalin Zone.'
-          : 'Root out the conspiracy. Enact 5 White policies or execute Stalin.';
+
       const alliesBox = document.getElementById('rr-allies');
+      const divider = document.getElementById('rr-role-divider');
       const allies = NET.active && !NET.isHost
         ? (G.myAllies || [])
         : ((isC || (isS && G.players.length <= 6))
             ? G.players.filter(o => o.idx !== G.mySeatIdx && o.party === 'C')
             : []);
-      if (allies.length) {
-        alliesBox.innerHTML = 'COMRADES: ' + allies.map(a => `<strong>${a.name}</strong>${a.role === 'S' ? ' (STALIN)' : ''}`).join(' · ');
-        alliesBox.classList.remove('hidden');
-      } else {
-        alliesBox.classList.add('hidden');
+
+      const rows = [];
+      if (isC) {
+        const stalinP = allies.find(a => a.role === 'S');
+        const otherComms = allies.filter(a => a.role !== 'S');
+        if (stalinP) rows.push(`<div class="rr-ally-row"><span class="rr-ally-lbl">STALIN:</span><span class="rr-ally-stalin">${stalinP.name}</span></div>`);
+        if (otherComms.length) {
+          const lbl = otherComms.length > 1 ? 'ALLIES:' : 'ALLY:';
+          rows.push(`<div class="rr-ally-row"><span class="rr-ally-lbl">${lbl}</span><span class="rr-ally-name">${otherComms.map(a => a.name).join(' · ')}</span></div>`);
+        }
+      } else if (isS) {
+        if (allies.length) {
+          const lbl = allies.length > 1 ? 'ALLIES:' : 'ALLY:';
+          rows.push(`<div class="rr-ally-row"><span class="rr-ally-lbl">${lbl}</span><span class="rr-ally-name">${allies.map(a => a.name).join(' · ')}</span></div>`);
+        } else {
+          rows.push(`<div class="rr-ally-row"><span class="rr-ally-lbl">ALLIES:</span><span class="rr-ally-name">UNKNOWN</span></div>`);
+        }
       }
 
-      // Mute Multiplayer VC during the 10-second opening reveal
+      if (rows.length) {
+        alliesBox.innerHTML = rows.join('');
+        alliesBox.classList.remove('hidden');
+        if (divider) divider.classList.remove('hidden');
+      } else {
+        alliesBox.innerHTML = '';
+        alliesBox.classList.add('hidden');
+        if (divider) divider.classList.add('hidden');
+      }
+
+      // Mute Multiplayer VC during the 15-second opening reveal
       const isMP = !!NET.active;
+      const timerTrack = document.getElementById('rr-timer-track');
+      const fillEl = document.getElementById('rr-timer-fill');
+      const cdEl = document.getElementById('rr-countdown');
       const vcNote = document.getElementById('rr-vc-note');
       if (vcNote) vcNote.classList.toggle('hidden', !isMP);
+      if (timerTrack) timerTrack.classList.toggle('hidden', !isMP);
       if (isMP) {
         AUDIO.openingRevealMuted = true;
         AUDIO.syncDeadMute();
       }
 
-      wrap.classList.remove('opening', 'opened');
-      ov.classList.remove('hidden');
-      const fillEl = document.getElementById('rr-timer-fill');
-      const cdEl = document.getElementById('rr-countdown');
-      if (fillEl) fillEl.style.width = '100%';
-
       clearTimeout(this._rrTimer);
       clearInterval(this._rrInterval);
-      clearTimeout(this._rrOpenT1);
-      clearTimeout(this._rrOpenT2);
 
-      // Step 1: Fold open the manila envelope flap, Step 2: Slide ornate role card up out of envelope
-      this._rrOpenT1 = setTimeout(() => {
-        wrap.classList.add('opening');
-        AUDIO.playFoley('paperRustle');
-      }, 420);
-      this._rrOpenT2 = setTimeout(() => {
-        wrap.classList.add('opened');
-        AUDIO.playFoley('cardSlide');
-      }, 1150);
-
-      const totalMs = 10000;
-      const startAt = performance.now();
+      // Reset interactive envelope state
+      let step = 'sealed'; // 'sealed' -> 'torn' -> 'revealed'
+      let revealedAt = 0;
       let finished = false;
+      stage.className = 'rr-stage state-sealed';
+      strip.classList.remove('dragging', 'torn-away');
+      strip.style.transform = '';
+      card.classList.remove('dragging');
+      card.style.transform = '';
+      if (banner) banner.textContent = 'DRAG ACROSS TO TEAR OPEN →';
+      if (fillEl) fillEl.style.width = '100%';
+      if (cdEl) cdEl.textContent = isMP ? 'PLAY BEGINS IN 15S' : 'SEALED DOSSIER';
+      ov.classList.remove('hidden');
+
+      const tearOpen = () => {
+        if (step !== 'sealed') return;
+        step = 'torn';
+        strip.classList.remove('dragging');
+        strip.classList.add('torn-away');
+        stage.className = 'rr-stage state-torn';
+        AUDIO.playFoley('paperTear');
+        if (banner) banner.textContent = 'DRAG CARD UP TO REVEAL ↑';
+      };
+
+      const pullCardOut = () => {
+        if (step === 'revealed') return;
+        if (step === 'sealed') tearOpen();
+        step = 'revealed';
+        revealedAt = performance.now();
+        card.classList.remove('dragging');
+        card.style.transform = '';
+        stage.className = 'rr-stage state-revealed';
+        AUDIO.playFoley('cardSlide');
+        if (banner) banner.textContent = isMP ? 'MEMORIZE YOUR IDENTITY' : 'CLICK ANYWHERE TO BEGIN';
+        if (!isMP && cdEl) cdEl.textContent = 'CLICK ANYWHERE TO CONTINUE';
+      };
+
+      // Step 1: Drag horizontally across tear strip (or quick tap) to rip open
+      let stripDrag = null;
+      strip.onpointerdown = (e) => {
+        if (step !== 'sealed') return;
+        e.stopPropagation();
+        strip.setPointerCapture && strip.setPointerCapture(e.pointerId);
+        strip.classList.add('dragging');
+        stripDrag = { startX: e.clientX, dx: 0 };
+      };
+      strip.onpointermove = (e) => {
+        if (!stripDrag || step !== 'sealed') return;
+        e.stopPropagation();
+        const dx = Math.max(0, e.clientX - stripDrag.startX);
+        stripDrag.dx = dx;
+        const pct = Math.min(1, dx / 150);
+        strip.style.transform = `translateX(${dx}px) rotate(${(pct * 8).toFixed(1)}deg)`;
+        if (dx >= 115) {
+          stripDrag = null;
+          tearOpen();
+        }
+      };
+      const endStripDrag = (e) => {
+        if (!stripDrag) return;
+        e.stopPropagation();
+        const dx = stripDrag.dx;
+        stripDrag = null;
+        strip.classList.remove('dragging');
+        if (dx >= 48 || dx < 10) {
+          // Completed rip or deliberate quick tap opens cleanly
+          tearOpen();
+        } else {
+          strip.style.transform = '';
+        }
+      };
+      strip.onpointerup = endStripDrag;
+      strip.onpointercancel = endStripDrag;
+
+      // Step 2: Drag card upward out of envelope (or quick tap on peeking card)
+      let cardDrag = null;
+      card.onpointerdown = (e) => {
+        if (step !== 'torn') return;
+        e.stopPropagation();
+        card.setPointerCapture && card.setPointerCapture(e.pointerId);
+        card.classList.add('dragging');
+        cardDrag = { startY: e.clientY, dy: 0 };
+      };
+      card.onpointermove = (e) => {
+        if (!cardDrag || step !== 'torn') return;
+        e.stopPropagation();
+        const dy = Math.min(0, e.clientY - cardDrag.startY);
+        cardDrag.dy = dy;
+        card.style.transform = `translate(-50%, ${-26 + dy}px) scale(${(0.95 + Math.min(0.07, Math.abs(dy) / 1600)).toFixed(3)})`;
+        if (dy <= -85) {
+          cardDrag = null;
+          pullCardOut();
+        }
+      };
+      const endCardDrag = (e) => {
+        if (!cardDrag) return;
+        e.stopPropagation();
+        const dy = cardDrag.dy;
+        cardDrag = null;
+        card.classList.remove('dragging');
+        if (dy <= -42 || Math.abs(dy) < 10) {
+          pullCardOut();
+        } else {
+          card.style.transform = '';
+        }
+      };
+      card.onpointerup = endCardDrag;
+      card.onpointercancel = endCardDrag;
+
       const finishReveal = () => {
         if (finished) return;
         finished = true;
         clearTimeout(this._rrTimer);
         clearInterval(this._rrInterval);
-        clearTimeout(this._rrOpenT1);
-        clearTimeout(this._rrOpenT2);
+        strip.onpointerdown = strip.onpointermove = strip.onpointerup = strip.onpointercancel = null;
+        card.onpointerdown = card.onpointermove = card.onpointerup = card.onpointercancel = null;
+        ov.onclick = null;
         ov.classList.add('hidden');
-        wrap.classList.remove('opening', 'opened');
+        stage.className = 'rr-stage state-sealed';
         if (AUDIO.openingRevealMuted) {
           AUDIO.openingRevealMuted = false;
           AUDIO.syncDeadMute();
@@ -9194,18 +9463,26 @@
         if (onDone) onDone();
       };
 
-      this._rrInterval = setInterval(() => {
-        const rem = Math.max(0, totalMs - (performance.now() - startAt));
-        const pct = (rem / totalMs) * 100;
-        if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
-        if (cdEl) cdEl.textContent = `MEMORIZE YOUR IDENTITY · ${Math.ceil(rem / 1000)}S`;
-      }, 120);
-
-      // Allow singleplayer click-to-skip after the card finishes sliding out; keep full 10s sync in MP
-      ov.onclick = () => {
-        if (!isMP && (performance.now() - startAt) > 2200) finishReveal();
-      };
-      this._rrTimer = setTimeout(finishReveal, totalMs);
+      if (isMP) {
+        // Multiplayer: locked 15-second duration even if clicked; VC muted the entire 15s
+        const totalMs = 15000;
+        const startAt = performance.now();
+        this._rrInterval = setInterval(() => {
+          const rem = Math.max(0, totalMs - (performance.now() - startAt));
+          const pct = (rem / totalMs) * 100;
+          if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+          if (cdEl) cdEl.textContent = `PLAY BEGINS IN ${Math.ceil(rem / 1000)}S`;
+        }, 120);
+        ov.onclick = null;
+        this._rrTimer = setTimeout(finishReveal, totalMs);
+      } else {
+        // Singleplayer: stays open indefinitely until card is revealed and user clicks it away
+        ov.onclick = () => {
+          if (step === 'revealed' && (performance.now() - revealedAt) > 280) {
+            finishReveal();
+          }
+        };
+      }
     },
 
     showToast(text, cls = 'sys') {
@@ -9316,7 +9593,7 @@
       const descEl = document.getElementById('action-desc');
       if (allowHtmlDesc) descEl.innerHTML = desc; else descEl.textContent = desc;
       const defaultTip = SCENE.camMode === 'seat'
-        ? 'Drag to look around the table · Click any player to open their Dossier'
+        ? 'Move mouse to look around · Press D for Dossiers & Log'
         : 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
       document.getElementById('action-tip').textContent = tip || defaultTip;
       const ctrl = document.getElementById('action-controls');
@@ -9918,12 +10195,29 @@
   document.getElementById('btn-vc-reconnect').addEventListener('click', () => NET.rebuildVoiceMesh());
   document.getElementById('btn-lobby-mic').addEventListener('click', () => AUDIO.toggleMic());
   document.getElementById('btn-lobby-vc-reconnect')?.addEventListener('click', () => NET.rebuildVoiceMesh());
-  document.getElementById('btn-drawer').addEventListener('click', e => {
+  const toggleDossiersDrawer = () => {
     const d = document.getElementById('side-drawer');
+    const btn = document.getElementById('btn-drawer');
+    if (!d || d.classList.contains('hidden')) return;
     d.classList.toggle('collapsed');
-    e.target.classList.toggle('active', !d.classList.contains('collapsed'));
+    const isOpen = !d.classList.contains('collapsed');
+    if (btn) btn.classList.toggle('active', isOpen);
+    if (isOpen) UI.renderDrawer();
     document.getElementById('mobile-menu-pop').classList.add('hidden');
     document.getElementById('btn-mob-menu').classList.remove('active');
+  };
+  document.getElementById('btn-drawer').addEventListener('click', toggleDossiersDrawer);
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'd' || e.key === 'D') {
+      const setupOpen = !document.getElementById('setup-modal').classList.contains('hidden');
+      const rrOpen = !document.getElementById('role-reveal-overlay').classList.contains('hidden');
+      if (setupOpen || rrOpen) return;
+      e.preventDefault();
+      toggleDossiersDrawer();
+    }
   });
   document.getElementById('btn-drawer-close').addEventListener('click', () => {
     document.getElementById('side-drawer').classList.add('collapsed');
