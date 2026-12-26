@@ -2468,7 +2468,7 @@
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.08;
+      this.renderer.toneMappingExposure = 1.2;
       wrap.appendChild(this.renderer.domElement);
 
       this.scene = new THREE.Scene();
@@ -2487,7 +2487,29 @@
       this.tex.secPlaque = makePlaqueTexture('SECRETARY', '#5c3c16', '#f7de9c');
       this.tex.premPlaque = makePlaqueTexture('PREMIER', '#571913', '#f7de9c');
 
-      this.scene.add(new THREE.AmbientLight(0xffe4c4, 0.48));
+      this.scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2216, 0.78));
+      const faceFill = new THREE.PointLight(0xffe2bd, 0.6, 14); faceFill.position.set(0, 3.2, 0); this.scene.add(faceFill);
+
+      // Council room: panelled walls + banners (one-sided, so they never block the orbit camera)
+      const bCan = document.createElement('canvas'); bCan.width = 256; bCan.height = 640;
+      const bx2 = bCan.getContext('2d');
+      bx2.fillStyle = '#7d1515'; bx2.fillRect(0, 0, 256, 640);
+      bx2.strokeStyle = '#d8ac4c'; bx2.lineWidth = 12; bx2.strokeRect(18, 18, 220, 604);
+      bx2.fillStyle = '#f1c75b'; bx2.font = '150px Georgia'; bx2.textAlign = 'center'; bx2.textBaseline = 'middle'; bx2.fillText('\u262D', 128, 250);
+      const bannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(bCan), roughness: 0.9 });
+      const brass = new THREE.MeshStandardMaterial({ color: 0x9a7632, metalness: 0.6, roughness: 0.4 });
+      for (let w = 0; w < 10; w++) {
+        const wall = new THREE.Group(), a = (w + 0.5) / 10 * Math.PI * 2;
+        wall.position.set(Math.sin(a) * 12, -2.2, Math.cos(a) * 12); wall.rotation.y = a + Math.PI;
+        const add = (geo, mat, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(0, y, z); wall.add(m); };
+        add(new THREE.PlaneGeometry(7.8, 8), new THREE.MeshStandardMaterial({ color: w % 2 ? 0x3a241a : 0x432b1f, roughness: 0.85 }), 4, 0);
+        add(new THREE.PlaneGeometry(7.8, 2), new THREE.MeshStandardMaterial({ color: 0x24140d }), 1, 0.02);
+        add(new THREE.PlaneGeometry(7.8, 0.14), brass, 2.05, 0.04);
+        if (w % 2) add(new THREE.PlaneGeometry(1.7, 4.2), bannerMat, 4.7, 0.05);
+        this.scene.add(wall);
+      }
+      const rug = new THREE.Mesh(new THREE.CircleGeometry(7.4, 64), new THREE.MeshStandardMaterial({ color: 0x561614, roughness: 1 }));
+      rug.rotation.x = -Math.PI / 2; rug.position.y = -2.185; rug.receiveShadow = true; this.scene.add(rug);
       const overhead = new THREE.SpotLight(0xffdfb0, 1.85, 34, Math.PI / 2.5, 0.48, 1.1);
       overhead.position.set(0, 10.5, 0.5); overhead.castShadow = true;
       const smSize = isMobInit ? 512 : 1024;
@@ -3103,7 +3125,8 @@
       upperBody.add(neck);
 
       const headGroup = new THREE.Group();
-      headGroup.position.set(0, 1.24, 0.06);
+      headGroup.position.set(0, 1.30, 0.06);
+      headGroup.scale.setScalar(1.38); // bigger heads so faces and hair read from the orbit view
       upperBody.add(headGroup);
 
       // High-res 512x512 painted face texture with natural shading, eyelids, catchlights & shaped lips
@@ -3237,7 +3260,7 @@
         headGroup.add(beak);
       } else if (skinId === 'yoshi') {
         const snout = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), skinMat);
-        snout.scale.set(1.06, 0.92, 1.15); snout.position.set(0, -0.035, 0.27);
+        snout.scale.set(0.95, 0.72, 1.05); snout.position.set(0, -0.11, 0.25);
         headGroup.add(snout);
       } else {
         const noseBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 0.088, 10), skinMat);
@@ -3260,11 +3283,11 @@
       // --- Volumetric Sculpted Hair (conforms cleanly to headGroup) ---
       if (!['batcowl', 'yoshi_hood', 'griffin_hood'].includes(hat)) {
         if (hairStyle === 'buzz') {
-          const buzzCap = new THREE.Mesh(new THREE.SphereGeometry(0.258, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+          const buzzCap = new THREE.Mesh(new THREE.SphereGeometry(0.258, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat); buzzCap.rotation.x = -0.6; // tipped back so the hairline clears the eyes
           buzzCap.scale.set(0.91, 1.13, 0.98); buzzCap.position.set(0, 0.012, -0.012);
           headGroup.add(buzzCap);
         } else if (hairStyle === 'goku') {
-          const baseH = new THREE.Mesh(new THREE.SphereGeometry(0.265, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+          const baseH = new THREE.Mesh(new THREE.SphereGeometry(0.265, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat); baseH.rotation.x = -0.6; // tipped back so the hairline clears the eyes
           baseH.scale.set(0.92, 1.10, 0.98); baseH.position.set(0, 0.03, -0.02); headGroup.add(baseH);
           const spikes = [
             [0, 0.36, 0.0, 0, 0, 0.16, 0.40],
@@ -3279,7 +3302,7 @@
             sp.position.set(sx, sy, sz); sp.rotation.set(rx, ry, rz); headGroup.add(sp);
           });
         } else if (hairStyle === 'bob' || hairStyle === 'long') {
-          const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.272, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+          const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.272, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat); topHair.rotation.x = -0.6; // tipped back so the hairline clears the eyes
           topHair.scale.set(0.94, 1.13, 1.00); topHair.position.set(0, 0.025, -0.015);
           const len = hairStyle === 'long' ? 0.58 : 0.38;
           const sideL = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.095, len, 14), hairMat); sideL.position.set(-0.205, -0.14 - (len - 0.38)/2, -0.03);
@@ -3288,7 +3311,7 @@
           backH.position.set(0, -0.14 - (len - 0.38)/2, -0.04);
           headGroup.add(topHair, sideL, sideR, backH);
         } else if (hairStyle === 'bun') {
-          const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.270, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+          const topHair = new THREE.Mesh(new THREE.SphereGeometry(0.270, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat); topHair.rotation.x = -0.6; // tipped back so the hairline clears the eyes
           topHair.scale.set(0.93, 1.12, 0.99); topHair.position.set(0, 0.025, -0.015);
           const bun = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), hairMat); bun.position.set(0, 0.12, -0.27);
           headGroup.add(topHair, bun);
@@ -3298,7 +3321,7 @@
           headGroup.add(fringe);
         } else {
           // Natural sculpted short / parted / spiky hair (no boxy blocks!)
-          const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.268, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+          const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.268, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.5), hairMat); hairCap.rotation.x = -0.6; // tipped back so the hairline clears the eyes
           hairCap.scale.set(0.93, 1.13, 1.00); hairCap.position.set(0, 0.025, -0.018);
           headGroup.add(hairCap);
           // Tapered sideburns
@@ -3391,7 +3414,8 @@
         headGroup.add(bBody, cockade);
       } else if (hat === 'batcowl') {
         const cowlMat = new THREE.MeshStandardMaterial({ color: 0x16181f, roughness: 0.55 });
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.266, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), cowlMat);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.266, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), cowlMat);
+        dome.rotation.x = -0.5; // tipped back off the eyes
         dome.scale.set(0.92, 1.12, 0.98); dome.position.set(0, 0.02, -0.01);
         [-0.155, 0.155].forEach(ex => {
           const bEar = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.24, 6), cowlMat);
@@ -3407,7 +3431,8 @@
         headGroup.add(brim, crown, ribbon);
       } else if (hat === 'pickelhaube') {
         const hMat = new THREE.MeshStandardMaterial({ color: 0x1b1f26, roughness: 0.32, metalness: 0.28 });
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.268, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), hMat);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.268, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hMat);
+        dome.rotation.x = -0.5; // tipped back off the eyes
         dome.scale.set(0.94, 1.08, 1.00); dome.position.set(0, 0.04, 0.0);
         const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.268, 0.278, 0.042, 20), brassM); rim.position.set(0, 0.18, 0.0);
         const spikeBase = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.072, 0.055, 14), brassM); spikeBase.position.set(0, 0.34, 0.0);
@@ -3415,7 +3440,8 @@
         headGroup.add(dome, rim, spikeBase, spike);
       } else if (hat === 'waluigi_cap') {
         const wCapMat = new THREE.MeshStandardMaterial({ color: 0x5c2494, roughness: 0.72 });
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.268, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), wCapMat);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.268, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), wCapMat);
+        dome.rotation.x = -0.5; // tipped back off the eyes
         dome.scale.set(0.95, 1.08, 1.00); dome.position.set(0, 0.05, 0.0);
         const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.03, 16, 1, false, -0.9, 1.8), wCapMat); brim.position.set(0, 0.19, 0.10);
         const badge = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.02), new THREE.MeshStandardMaterial({ color: 0xf0d43c, roughness: 0.4 }));
@@ -3430,7 +3456,8 @@
         });
       } else if (hat === 'griffin_hood') {
         const gGreen = new THREE.MeshStandardMaterial({ color: 0x115740, roughness: 0.72 });
-        const crest = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.54), gGreen);
+        const crest = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), gGreen);
+        crest.rotation.x = -0.5; // tipped back off the eyes
         crest.scale.set(0.94, 1.08, 1.00); crest.position.set(0, 0.04, 0.0);
         [-0.08, 0, 0.08].forEach((cx, ci) => {
           const plume = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.21, 7), brassM);
