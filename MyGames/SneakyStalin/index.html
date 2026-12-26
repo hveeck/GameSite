@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v3.10</title>
+<title>SNEAKY STALIN 3D — v4.0</title>
+<meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
+<meta name="theme-color" content="#110d0a" />
+<meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
+<meta property="og:description" content="Outsmart the council in a candlelit 3D Kremlin hall. Solo AI, online multiplayer with voice chat, live dossiers, and dramatic 3D executions." />
+<meta property="og:type" content="website" />
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -159,17 +164,51 @@
     color: #f4ead4; font-size: 11px; line-height: 1.32;
     pointer-events: none; animation: bubbleSnap 0.14s ease-out;
   }
+  .speech-bubble.official {
+    background: linear-gradient(180deg, rgba(28, 18, 12, 0.97), rgba(16, 11, 8, 0.97)) !important;
+    border: 2px solid var(--gold-bright) !important;
+    color: #fff4d8 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.45px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px rgba(217, 180, 108, 0.28) !important;
+  }
+  .speech-bubble.banter {
+    background: rgba(30, 26, 23, 0.86) !important;
+    border: 1px solid rgba(217, 180, 108, 0.30) !important;
+    color: #d8ccb6 !important;
+    font-weight: 500 !important;
+    font-style: italic !important;
+    font-size: 10.5px !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5) !important;
+  }
+  .periph-bubble.official {
+    background: linear-gradient(180deg, rgba(28, 18, 12, 0.97), rgba(16, 11, 8, 0.97));
+    border: 1.5px solid var(--gold-bright);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.75), 0 0 12px rgba(217, 180, 108, 0.24);
+  }
+  .periph-bubble.banter {
+    background: rgba(30, 26, 23, 0.86);
+    border: 1px solid rgba(217, 180, 108, 0.28);
+  }
+  .periph-bubble.banter .periph-txt {
+    font-style: italic; font-weight: 500; color: #d8ccb6; font-size: 10.5px;
+  }
+  .periph-bubble.banter .periph-spk {
+    color: rgba(217, 180, 108, 0.78);
+  }
   .periph-bubble.left {
     left: 12px; border-left: 3.5px solid var(--gold-bright); text-align: left;
   }
   .periph-bubble.right {
     right: 12px; border-right: 3.5px solid var(--gold-bright); text-align: right;
   }
+  .periph-bubble.banter.left { border-left: 2.5px solid rgba(217, 180, 108, 0.45); }
+  .periph-bubble.banter.right { border-right: 2.5px solid rgba(217, 180, 108, 0.45); }
   .periph-spk {
     font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px;
     color: var(--gold-bright); text-transform: uppercase; margin-bottom: 2px;
   }
-  .periph-txt { font-weight: 600; color: #f6eedc; }
+  .periph-txt { font-weight: 700; color: #fff4d8; }
   @keyframes bubbleSnap {
     0% { opacity: 0; transform: translate(-50%, 8px) scale(0.88); }
     100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -1090,7 +1129,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v3.10 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.0 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1219,7 +1258,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v3.10</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.0</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1335,7 +1374,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v3.10</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.0</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1471,7 +1510,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v3.10</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.0</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1851,9 +1890,13 @@
       { id: 'goku', name: 'Goku', badge: 'SAIYAN', desc: 'Spiky hair & orange gi', cfg: { skin: 'goku', body: 'male', skinTone: '#e8c4a0', hairStyle: 'goku', hairColor: '#111114', facialHair: 'none', expr: 'grin', outfit: 'gi', outfitColor: '#e36414', hat: 'none', glasses: 'none' } },
       { id: 'stalin', name: 'Comrade Stalin', badge: 'MARSHAL', desc: 'Peaked cap & walrus stache', cfg: { skin: 'stalin', body: 'male', skinTone: '#e0b896', hairStyle: 'parted', hairColor: '#29221e', facialHair: 'walrus', expr: 'suspicious', outfit: 'marshal', outfitColor: '#4d5240', hat: 'marshal_cap', glasses: 'none' } },
       { id: 'kanye', name: 'Kanye', badge: 'ICON', desc: 'Dark shades & hoodie', cfg: { skin: 'kanye', body: 'male', skinTone: '#6b422a', hairStyle: 'short', hairColor: '#141110', facialHair: 'goatee', expr: 'stoic', outfit: 'hoodie', outfitColor: '#242529', hat: 'none', glasses: 'shades' } },
-      { id: 'griffin', name: 'W&M Griffin', badge: 'TRIBE', desc: 'Green & gold feathered crest', cfg: { skin: 'griffin', body: 'male', skinTone: '#d9a438', hairStyle: 'bald', hairColor: '#115740', facialHair: 'none', expr: 'serious', outfit: 'robes', outfitColor: '#115740', hat: 'griffin_hood', glasses: 'none' } },
+      { id: 'griffin', name: 'W&M Griffin', badge: 'TRIBE', desc: 'Sculpted eagle head, hooked beak & feathered wings', cfg: { skin: 'griffin', body: 'male', skinTone: '#e8c468', hairStyle: 'bald', hairColor: '#115740', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#115740', hat: 'griffin_hood', glasses: 'none' } },
       { id: 'pope_leo', name: 'Pope Leo', badge: 'PAPAL', desc: 'White zucchetto, crimson mozzetta & gold cross', cfg: { skin: 'pope_leo', body: 'male', skinTone: '#ebd0b9', hairStyle: 'short', hairColor: '#b8b4ac', facialHair: 'none', expr: 'smirk', outfit: 'papal', outfitColor: '#f2eee6', hat: 'zucchetto', glasses: 'round' } },
-      { id: 'fr_buckley', name: 'Fr. William Buckley', badge: 'CLERICAL', desc: 'Brown buzzcut, cassock & specs', cfg: { skin: 'fr_buckley', body: 'male', skinTone: '#ebd0b9', hairStyle: 'buzz', hairColor: '#5a3a22', facialHair: 'none', expr: 'smirk', outfit: 'cassock', outfitColor: '#18181b', hat: 'none', glasses: 'round' } },
+      { id: 'rasputin', name: 'Rasputin', badge: 'MYSTIC', desc: 'Wild dark mane, full beard & Russian robes', cfg: { skin: 'rasputin', body: 'male', skinTone: '#ebd0b9', hairStyle: 'long', hairColor: '#1a1412', facialHair: 'beard', expr: 'suspicious', outfit: 'robes', outfitColor: '#1d1924', hat: 'none', glasses: 'none' } },
+      { id: 'cleopatra', name: 'Cleopatra', badge: 'PHARAOH', desc: 'Gold cobra diadem, kohl eyes & royal tunic', cfg: { skin: 'cleopatra', body: 'female', skinTone: '#d4a175', hairStyle: 'bob', hairColor: '#121014', facialHair: 'none', expr: 'smirk', outfit: 'tunic', outfitColor: '#e5dac2', hat: 'pharaoh_crown', glasses: 'none', jewelry: 'pearl_set', lipColor: 'crimson' } },
+      { id: 'sherlock', name: 'Sherlock', badge: 'SLEUTH', desc: 'Tweed deerstalker cap & smoking briar pipe', cfg: { skin: 'sherlock', body: 'male', skinTone: '#f0d7c2', hairStyle: 'parted', hairColor: '#2b2019', facialHair: 'none', expr: 'suspicious', outfit: 'suit', outfitColor: '#4a3b2c', hat: 'deerstalker', glasses: 'none' } },
+      { id: 'pirate', name: 'Capt. Blackbeard', badge: 'CORSAIR', desc: 'Gold-trimmed tricorne, eyepatch & thick beard', cfg: { skin: 'pirate', body: 'male', skinTone: '#d6a985', hairStyle: 'long', hairColor: '#1c1512', facialHair: 'beard', expr: 'grin', outfit: 'tunic', outfitColor: '#5c1a1b', hat: 'tricorne', glasses: 'eyepatch' } },
+      { id: 'cosmonaut', name: 'Cosmonaut', badge: 'ORBIT', desc: 'CCCP space helmet, gold visor & flight suit', cfg: { skin: 'cosmonaut', body: 'male', skinTone: '#ebd0b9', hairStyle: 'buzz', hairColor: '#3d281a', facialHair: 'none', expr: 'stoic', outfit: 'armor', outfitColor: '#e6e1d6', hat: 'cosmo_helmet', glasses: 'none' } },
       { id: 'henry_veeck', name: 'Henry Veeck', badge: 'FOUNDER', desc: 'Red hair, briar pipe & blazer', cfg: { skin: 'henry_veeck', body: 'male', skinTone: '#ebd0b9', hairStyle: 'parted', hairColor: '#b5431c', facialHair: 'stubble', expr: 'smirk', outfit: 'suit', outfitColor: '#1e3352', hat: 'none', glasses: 'none' } },
       { id: 'john_pork', name: 'John Pork', badge: 'CALLING', desc: 'Pig snout, floppy ears & slick blazer', cfg: { skin: 'john_pork', body: 'male', skinTone: '#f0a6a6', hairStyle: 'bald', hairColor: '#d98888', facialHair: 'none', expr: 'smirk', outfit: 'suit', outfitColor: '#1d2026', hat: 'none', glasses: 'none' } }
     ],
@@ -1870,7 +1913,10 @@
         const raw = localStorage.getItem('ss3d_avatar');
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') this.cfg = { ...this.cfg, ...parsed };
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.skin === 'fr_buckley') parsed.skin = 'custom';
+            this.cfg = { ...this.cfg, ...parsed };
+          }
         }
       } catch (e) {}
     },
@@ -2181,14 +2227,31 @@
         }
       }
 
-      // Nose / Pig Snout / Griffin Beak
+      // Nose / Pig Snout / Griffin Sculpted Hooked Beak & Wings
       if (cfg.skin === 'john_pork') {
         ctx.fillStyle = '#e68c94'; ctx.fillRect(cx - 17, 118, 34, 21);
         ctx.strokeStyle = '#c46c76'; ctx.lineWidth = 2; ctx.strokeRect(cx - 17, 118, 34, 21);
         ctx.fillStyle = '#5c262c'; ctx.fillRect(cx - 11, 124, 7, 10); ctx.fillRect(cx + 4, 124, 7, 10);
       } else if (cfg.skin === 'griffin') {
-        ctx.fillStyle = '#e8aa24';
-        ctx.beginPath(); ctx.moveTo(cx - 12, 118); ctx.lineTo(cx + 12, 118); ctx.lineTo(cx, 138); ctx.fill();
+        // Feathered wings peeking out behind shoulders
+        [-1, 1].forEach(s => {
+          ctx.fillStyle = '#115740';
+          ctx.beginPath(); ctx.moveTo(cx + s * 46, 172); ctx.lineTo(cx + s * 86, 146); ctx.lineTo(cx + s * 78, 198); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#d9a438';
+          ctx.beginPath(); ctx.moveTo(cx + s * 52, 174); ctx.lineTo(cx + s * 96, 160); ctx.lineTo(cx + s * 84, 214); ctx.lineTo(cx + s * 54, 206); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#8c5d12'; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+        // White-gold cheek feathers & curved hooked eagle beak
+        ctx.fillStyle = '#f5e8c4'; ctx.fillRect(hx + 6, 124, hw - 12, 34);
+        ctx.fillStyle = '#f0b224';
+        ctx.beginPath();
+        ctx.moveTo(cx - 17, 118); ctx.quadraticCurveTo(cx, 111, cx + 17, 118);
+        ctx.lineTo(cx + 12, 134); ctx.quadraticCurveTo(cx, 152, cx - 12, 134);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#9c660e'; ctx.lineWidth = 2; ctx.stroke();
+        // Nostril slits & hook crease
+        ctx.fillStyle = '#5c3806'; ctx.fillRect(cx - 7, 121, 3, 5); ctx.fillRect(cx + 4, 121, 3, 5);
+        ctx.beginPath(); ctx.moveTo(cx - 11, 133); ctx.quadraticCurveTo(cx, 139, cx + 11, 133); ctx.stroke();
       } else {
         ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(cx - (isFem ? 3 : 4), 118, isFem ? 6 : 8, isFem ? 11 : 14);
       }
@@ -2296,8 +2359,33 @@
       } else if (cfg.hat === 'yoshi_hood') {
         ctx.fillStyle = '#c92e24'; ctx.fillRect(cx - 10, 42, 20, 24);
       } else if (cfg.hat === 'griffin_hood') {
-        ctx.fillStyle = '#115740'; ctx.fillRect(hx - 4, 48, hw + 8, 22);
-        ctx.fillStyle = '#d9a438'; ctx.fillRect(cx - 16, 32, 32, 18);
+        // Swept Tribe green & gold eagle feather crest + ear tufts
+        ctx.fillStyle = '#115740';
+        ctx.beginPath(); ctx.moveTo(hx - 6, 68); ctx.lineTo(cx - 26, 36); ctx.lineTo(cx, 54); ctx.lineTo(cx + 26, 36); ctx.lineTo(hx + hw + 6, 68); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e6b234';
+        ctx.beginPath(); ctx.moveTo(cx - 18, 56); ctx.lineTo(cx - 8, 26); ctx.lineTo(cx, 44); ctx.lineTo(cx + 8, 26); ctx.lineTo(cx + 18, 56); ctx.closePath(); ctx.fill();
+      } else if (cfg.hat === 'pharaoh_crown') {
+        ctx.fillStyle = '#d9b043'; ctx.fillRect(hx - 4, 48, hw + 8, 16);
+        ctx.fillStyle = '#1c4f7a'; ctx.fillRect(hx - 2, 54, hw + 4, 6);
+        ctx.fillStyle = '#f2cc59'; ctx.beginPath(); ctx.moveTo(cx - 7, 50); ctx.lineTo(cx + 7, 50); ctx.lineTo(cx, 28); ctx.closePath(); ctx.fill();
+      } else if (cfg.hat === 'deerstalker') {
+        ctx.fillStyle = '#5c4936'; ctx.fillRect(hx - 6, 44, hw + 12, 24);
+        ctx.fillStyle = '#3d3023'; ctx.fillRect(hx - 14, 62, hw + 28, 8);
+        ctx.fillStyle = '#735c45'; ctx.fillRect(hx - 10, 68, 12, 16); ctx.fillRect(hx + hw - 2, 68, 12, 16);
+      } else if (cfg.hat === 'tricorne') {
+        ctx.fillStyle = '#1b191d';
+        ctx.beginPath(); ctx.moveTo(cx - 64, 64); ctx.lineTo(cx - 38, 32); ctx.lineTo(cx, 42); ctx.lineTo(cx + 38, 32); ctx.lineTo(cx + 64, 64); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#d9b043'; ctx.lineWidth = 3; ctx.stroke();
+      } else if (cfg.hat === 'cosmo_helmet') {
+        ctx.fillStyle = '#ebe7dc'; ctx.fillRect(hx - 12, 34, hw + 24, 134);
+        ctx.fillStyle = '#b5221c'; ctx.fillRect(hx - 10, 46, hw + 20, 10);
+        ctx.fillStyle = '#c89b32'; ctx.fillRect(hx - 2, 66, hw + 4, 72);
+        ctx.fillStyle = 'rgba(255,244,200,0.35)'; ctx.fillRect(hx + 6, 74, 18, 42);
+      }
+      if (cfg.glasses === 'eyepatch') {
+        ctx.strokeStyle = '#141214'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(hx, 82); ctx.lineTo(hx + hw, 118); ctx.stroke();
+        ctx.fillStyle = '#141214'; ctx.fillRect(cx - 34, 94, 28, 22);
       }
     }
   };
@@ -3953,7 +4041,7 @@
         });
 
         ch.on('broadcast', { event: 'speech' }, ({ payload }) => {
-          if (payload) G.showRemoteSpeech(payload.seat, payload.text);
+          if (payload) G.showRemoteSpeech(payload.seat, payload.text, payload.kind || 'official');
         });
 
         ch.on('broadcast', { event: 'fx' }, ({ payload }) => {
@@ -5625,6 +5713,44 @@
         chain.position.set(0, 0.84, 0.18);
         upperBody.add(chain);
       }
+      if (skinId === 'griffin') {
+        // Real-ish W&M Griffin Mascot Layered 3D Feathered Wings mounted on upperBody!
+        const wGreenMat = new THREE.MeshStandardMaterial({ color: 0x115740, roughness: 0.68 });
+        const wGoldMat = new THREE.MeshStandardMaterial({ color: 0xdca530, roughness: 0.52, metalness: 0.12 });
+        const wAmberMat = new THREE.MeshStandardMaterial({ color: 0xb87e1b, roughness: 0.62 });
+        const wCreamMat = new THREE.MeshStandardMaterial({ color: 0xf0d890, roughness: 0.58 });
+        [-1, 1].forEach(side => {
+          const wingGroup = new THREE.Group();
+          wingGroup.position.set(side * 0.21, 0.72, -0.18);
+          wingGroup.rotation.set(0.12, -side * 0.42, side * 0.18);
+          // Tribe-green feathered shoulder covert
+          const covert = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.08), wGreenMat);
+          covert.position.set(side * 0.15, 0.10, 0);
+          covert.rotation.z = side * 0.24;
+          wingGroup.add(covert);
+          // Golden mid-wing arch
+          const midArch = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.065), wGoldMat);
+          midArch.position.set(side * 0.28, 0.04, -0.015);
+          midArch.rotation.z = side * 0.12;
+          wingGroup.add(midArch);
+          // 6 fanned layered primary flight feathers
+          for (let fi = 0; fi < 6; fi++) {
+            const fLen = 0.44 - fi * 0.036;
+            const fMat = fi % 2 === 0 ? wGoldMat : (fi === 5 ? wCreamMat : wAmberMat);
+            const feather = new THREE.Mesh(new THREE.BoxGeometry(fLen, 0.068, 0.036), fMat);
+            const ang = side * (0.28 - fi * 0.19);
+            feather.position.set(side * (0.26 + Math.cos(fi * 0.18) * 0.18), 0.02 - fi * 0.068, -0.03 - fi * 0.008);
+            feather.rotation.z = ang;
+            feather.castShadow = true;
+            wingGroup.add(feather);
+          }
+          upperBody.add(wingGroup);
+        });
+        // Gold Tribe chest crest emblem
+        const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), wGoldMat);
+        crest.scale.set(1.1, 1.3, 0.35); crest.position.set(0, 0.66, 0.19);
+        upperBody.add(crest);
+      }
       const armRigL = buildArm(-1);
       const armRigR = buildArm(1);
 
@@ -5715,10 +5841,14 @@
         fx.fillRect(24, 174, 208, 74);
       }
 
-      // Expressive mouth (clearly visible below mustache & inside beard window!)
+      // Expressive mouth (skipped for W&M Griffin — eagle beak replaces human mouth!)
       const lipMap3d = { natural: '#b56764', rose: '#c44b5c', crimson: '#a61c24', berry: '#731e38' };
       const mCol = isFem ? (lipMap3d[lipColor] || '#c44b5c') : '#6e584c';
-      if (exprType === 'grin') {
+      if (skinId === 'griffin') {
+        // Feathered avian cheek plumage instead of human mouth
+        fx.fillStyle = '#f5e8c4'; fx.fillRect(28, 152, 200, 96);
+        fx.fillStyle = '#d9a438'; fx.fillRect(28, 146, 200, 12);
+      } else if (exprType === 'grin') {
         fx.fillStyle = '#f5efe4'; fx.fillRect(82, 186, 92, 22);
         fx.strokeStyle = isFem ? mCol : '#38221c'; fx.lineWidth = 5; fx.strokeRect(82, 186, 92, 22);
       } else if (exprType === 'smirk') {
@@ -5742,12 +5872,45 @@
       const headBackMat = hat === 'batcowl' ? darkMat : (hasTopHair ? hairMat : skinMat);
       const headSideMat = hat === 'batcowl' ? darkMat : skinMat;
       // BoxGeometry material order: [+X right, -X left, +Y top, -Y bottom, +Z front, -Z back]
-      const headMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.48, 0.43),
-        [headSideMat, headSideMat, headTopMat, skinMat, frontMat, headBackMat]
-      );
-      headMesh.castShadow = true;
-      headGroup.add(headMesh);
+      let headMesh;
+      if (skinId === 'griffin') {
+        // Real-ish sculpted avian cranium + feathered cheeks + fierce golden eagle eyes!
+        const gPlumeMat = new THREE.MeshStandardMaterial({ color: 0xe6bc58, roughness: 0.62 });
+        const gWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf7edd2, roughness: 0.65 });
+        const gGreenMat = new THREE.MeshStandardMaterial({ color: 0x115740, roughness: 0.68 });
+        const gEyeMat = new THREE.MeshStandardMaterial({ color: 0xf2a516, emissive: 0x6b4100, emissiveIntensity: 0.35, roughness: 0.25 });
+        const gPupilMat = new THREE.MeshStandardMaterial({ color: 0x0c0a0a, roughness: 0.2 });
+        headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.245, 16, 14), gPlumeMat);
+        headMesh.scale.set(0.95, 1.02, 1.14);
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+        // Sculpted white feathered cheek mask & neck ruff
+        const cheekMask = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), gWhiteMat);
+        cheekMask.scale.set(0.98, 0.72, 0.88); cheekMask.position.set(0, -0.075, 0.06);
+        headGroup.add(cheekMask);
+        // Feathered collar ruff (green & gold)
+        const ruff = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.25, 0.11, 10), gGreenMat);
+        ruff.position.set(0, -0.22, -0.01);
+        headGroup.add(ruff);
+        // Fierce 3D golden eagle eyes + predatory brow ridges
+        [-1, 1].forEach(s => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), gEyeMat);
+          eye.position.set(s * 0.115, 0.045, 0.22);
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), gPupilMat);
+          pupil.position.set(s * 0.118, 0.045, 0.256);
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.032, 0.07), gPlumeMat);
+          brow.position.set(s * 0.115, 0.095, 0.22);
+          brow.rotation.z = -s * 0.28; brow.rotation.y = s * 0.18;
+          headGroup.add(eye, pupil, brow);
+        });
+      } else {
+        headMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.48, 0.43),
+          [headSideMat, headSideMat, headTopMat, skinMat, frontMat, headBackMat]
+        );
+        headMesh.castShadow = true;
+        headGroup.add(headMesh);
+      }
 
       // Crisp Blocky Voxel Nose / Beak / Snout (incl. John Pork!)
       if (skinId === 'john_pork') {
@@ -5759,9 +5922,35 @@
         const nR = nL.clone(); nR.position.x = 0.044;
         headGroup.add(snout, nL, nR);
       } else if (skinId === 'griffin') {
-        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.16, 4), new THREE.MeshStandardMaterial({ color: 0xe6a824, roughness: 0.42 }));
-        beak.rotation.x = Math.PI / 2 + 0.18; beak.rotation.z = Math.PI / 4; beak.position.set(0, -0.025, 0.275);
-        headGroup.add(beak);
+        // Multi-part curved hooked golden raptor beak + nostrils + lower mandible
+        const beakMat = new THREE.MeshStandardMaterial({ color: 0xf2b022, roughness: 0.34, metalness: 0.15 });
+        const beakDark = new THREE.MeshStandardMaterial({ color: 0xc98814, roughness: 0.42 });
+        const nostMat = new THREE.MeshStandardMaterial({ color: 0x3b2205, roughness: 0.85 });
+        const beakGroup = new THREE.Group();
+        beakGroup.position.set(0, -0.02, 0.24);
+        // Upper beak bridge
+        const upperBridge = new THREE.Mesh(new THREE.ConeGeometry(0.088, 0.21, 6), beakMat);
+        upperBridge.scale.set(0.88, 1.0, 0.92);
+        upperBridge.rotation.x = Math.PI / 2 + 0.14;
+        upperBridge.position.set(0, 0.015, 0.085);
+        beakGroup.add(upperBridge);
+        // Curved downward raptor hook tip
+        const hookTip = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 6), beakMat);
+        hookTip.rotation.x = Math.PI - 0.32;
+        hookTip.position.set(0, -0.045, 0.185);
+        beakGroup.add(hookTip);
+        // Lower mandible
+        const lowerJaw = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.14, 6), beakDark);
+        lowerJaw.rotation.x = Math.PI / 2 - 0.08;
+        lowerJaw.position.set(0, -0.045, 0.065);
+        beakGroup.add(lowerJaw);
+        // Nostril slits
+        [-0.036, 0.036].forEach(nx => {
+          const nost = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.018, 0.025), nostMat);
+          nost.position.set(nx, 0.032, 0.055);
+          beakGroup.add(nost);
+        });
+        headGroup.add(beakGroup);
       } else if (skinId === 'yoshi') {
         const snout = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.20), skinMat);
         snout.position.set(0, -0.09, 0.255);
@@ -6006,11 +6195,64 @@
           addVox(0.10, 0.11, 0.12, 0, cy + 0.05, -0.22 - ci * 0.045, crestMat, -0.35, 0, 0);
         });
       } else if (hat === 'griffin_hood') {
-        const gGreen = new THREE.MeshStandardMaterial({ color: 0x115740, roughness: 0.72 });
-        addVox(0.49, 0.13, 0.47, 0, 0.275, 0.0, gGreen);
-        [-0.09, 0, 0.09].forEach((cx, ci) => {
-          addVox(0.068, 0.19 + (ci === 1 ? 0.05 : 0), 0.075, cx, 0.39, -0.01, brassM, 0, 0, -cx * 1.1);
+        // Swept-back Tribe green & gold eagle crown crest + iconic griffin ear tufts!
+        const gGreen = new THREE.MeshStandardMaterial({ color: 0x115740, roughness: 0.65 });
+        const gGold = new THREE.MeshStandardMaterial({ color: 0xe6b234, roughness: 0.48, metalness: 0.14 });
+        // Swept crown plume feathers
+        [[-0.06, 0.25, -0.04, gGreen, -0.45, 0.18], [0, 0.28, -0.06, gGold, -0.52, 0], [0.06, 0.25, -0.04, gGreen, -0.45, -0.18],
+         [-0.03, 0.22, -0.15, gGold, -0.78, 0.1], [0.03, 0.22, -0.15, gGold, -0.78, -0.1]].forEach(([fx, fy, fz, fm, rx, rz]) => {
+          addVox(0.055, 0.20, 0.045, fx, fy, fz, fm, rx, 0, rz);
         });
+        // Iconic pointed griffin ear tufts angling back & up
+        [-1, 1].forEach(s => {
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 5), gGold);
+          tuft.position.set(s * 0.20, 0.20, -0.04);
+          tuft.rotation.set(-0.42, 0, -s * 0.58);
+          headGroup.add(tuft);
+          const tuftG = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.17, 5), gGreen);
+          tuftG.position.set(s * 0.22, 0.15, -0.07);
+          tuftG.rotation.set(-0.55, 0, -s * 0.72);
+          headGroup.add(tuftG);
+        });
+      } else if (hat === 'pharaoh_crown') {
+        const lapisM = new THREE.MeshStandardMaterial({ color: 0x1b4f82, roughness: 0.35, metalness: 0.2 });
+        addVox(0.49, 0.085, 0.47, 0, 0.20, 0.0, brassM);
+        addVox(0.50, 0.035, 0.48, 0, 0.20, 0.0, lapisM);
+        // Cobra uraeus crest on forehead
+        const uraeus = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.14, 5), brassM);
+        uraeus.position.set(0, 0.275, 0.235); uraeus.rotation.x = 0.18;
+        headGroup.add(uraeus);
+      } else if (hat === 'deerstalker') {
+        const tweedM = new THREE.MeshStandardMaterial({ color: 0x5c4936, roughness: 0.82 });
+        const tweedDark = new THREE.MeshStandardMaterial({ color: 0x3b2e22, roughness: 0.85 });
+        addVox(0.47, 0.15, 0.46, 0, 0.28, 0.0, tweedM);
+        // Front & back bills
+        addVox(0.36, 0.03, 0.14, 0, 0.215, 0.26, tweedDark, 0.14, 0, 0);
+        addVox(0.36, 0.03, 0.14, 0, 0.215, -0.26, tweedDark, -0.14, 0, 0);
+        // Ear flaps
+        addVox(0.05, 0.16, 0.14, -0.245, 0.14, 0, tweedM, 0, 0, 0.12);
+        addVox(0.05, 0.16, 0.14, 0.245, 0.14, 0, tweedM, 0, 0, -0.12);
+      } else if (hat === 'tricorne') {
+        const triMat = new THREE.MeshStandardMaterial({ color: 0x1a181c, roughness: 0.72 });
+        addVox(0.44, 0.16, 0.42, 0, 0.30, 0.0, triMat);
+        addVox(0.72, 0.04, 0.62, 0, 0.23, 0.02, triMat);
+        // Upturned tricorne gold-trimmed sides
+        addVox(0.04, 0.15, 0.50, -0.32, 0.30, 0.0, triMat, 0, 0.22, -0.22);
+        addVox(0.04, 0.15, 0.50, 0.32, 0.30, 0.0, triMat, 0, -0.22, 0.22);
+        addVox(0.48, 0.03, 0.46, 0, 0.255, 0.0, brassM);
+      } else if (hat === 'cosmo_helmet') {
+        const helmMat = new THREE.MeshStandardMaterial({ color: 0xeee9dd, roughness: 0.32, metalness: 0.08 });
+        const redStripe = new THREE.MeshStandardMaterial({ color: 0xb8221c, roughness: 0.45 });
+        const visorMat = new THREE.MeshStandardMaterial({ color: 0xd9a834, roughness: 0.14, metalness: 0.82 });
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), helmMat);
+        dome.position.set(0, 0.02, 0);
+        headGroup.add(dome);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.322, 0.322, 0.055, 16), redStripe);
+        band.position.set(0, 0.17, 0);
+        headGroup.add(band);
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.285, 14, 12, -Math.PI * 0.38, Math.PI * 0.76, Math.PI * 0.28, Math.PI * 0.46), visorMat);
+        visor.position.set(0, 0.01, 0.055);
+        headGroup.add(visor);
       } else if (hat === 'tophat') {
         const tMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.55 });
         addVox(0.64, 0.036, 0.60, 0, 0.24, 0.0, tMat);
@@ -6046,8 +6288,17 @@
         headGroup.add(strawGroup);
       }
 
+      if (glasses === 'eyepatch') {
+        const epMat = new THREE.MeshStandardMaterial({ color: 0x141214, roughness: 0.6 });
+        const patch = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.095, 0.025), epMat);
+        patch.position.set(-0.095, 0.04, 0.224);
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.465, 0.022, 0.445), epMat);
+        strap.position.set(0, 0.06, 0); strap.rotation.z = -0.22;
+        headGroup.add(patch, strap);
+      }
+
       let pipeSmoke = null;
-      if (skinId === 'henry_veeck') {
+      if (skinId === 'henry_veeck' || skinId === 'sherlock') {
         const pipeGroup = new THREE.Group();
         pipeGroup.position.set(0.052, -0.105, 0.222);
         pipeGroup.rotation.set(0.18, 0.36, -0.08);
@@ -7725,7 +7976,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v3.10 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.0 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -7950,7 +8201,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v3.10 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.0 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -7999,7 +8250,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v3.10 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.0 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8046,7 +8297,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v3.10: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.0: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8075,7 +8326,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v3.10 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.0 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -9400,9 +9651,9 @@
       return true;
     },
 
-    speak(idx, text) {
-      this.showRemoteSpeech(idx, text);
-      if (NET.active && NET.isHost) NET.send('speech', { seat: idx, text });
+    speak(idx, text, kind = 'official') {
+      this.showRemoteSpeech(idx, text, kind);
+      if (NET.active && NET.isHost) NET.send('speech', { seat: idx, text, kind });
     },
 
     emitFX(fx) {
@@ -9440,13 +9691,13 @@
       }
     },
 
-    showRemoteSpeech(idx, text) {
+    showRemoteSpeech(idx, text, kind = 'official') {
       // Suppress bot chat bubbles in Multiplayer so human VC/table stays uncluttered
       if (NET.active && this.players[idx] && !this.players[idx].isHuman) return;
       this.speakingSeat = idx;
       const chars = (text || '').length;
       const dur = this.fast ? 1200 : Math.max(3600, Math.min(7200, 2650 + chars * 75));
-      this.speeches[idx] = { text, until: performance.now() + dur };
+      this.speeches[idx] = { text, until: performance.now() + dur, kind };
       AUDIO.playFoley('bubbleTick');
       let pan = 0;
       if (SCENE && SCENE.camera && SCENE.seatPositions && SCENE.seatPositions[idx]) {
@@ -9704,7 +9955,7 @@
       this.later(() => {
         if (this.winner || !speaker.alive) return;
         // Allow reaction even if round ticked slightly on vote_fail/special, just avoid speaking after gameover
-        this.speak(speaker.idx, line);
+        this.speak(speaker.idx, line, 'banter');
       }, delayMs);
     },
 
@@ -9847,7 +10098,7 @@
         this.later(() => {
           if (this.phase !== 'voting' || this.round !== voteRound || !b.alive) return;
           const leanYes = this.botChooseVote(b.idx, this.sec, this.prem);
-          this.speak(b.idx, this.botVoteReason(b.idx, this.sec, this.prem, leanYes));
+          this.speak(b.idx, this.botVoteReason(b.idx, this.sec, this.prem, leanYes), 'banter');
         }, 850 + ci * 1650);
       });
 
@@ -10459,7 +10710,7 @@
         this.later(() => {
           this.emitFX({ kind: 'invPass', from: targetIdx, to: this.sec });
           if (!NET.active || !tgt.isHuman) {
-            this.speak(targetIdx, invHandoverLines[Math.floor(Math.random() * invHandoverLines.length)]);
+            this.speak(targetIdx, invHandoverLines[Math.floor(Math.random() * invHandoverLines.length)], 'banter');
           }
         }, 850);
         if (secP.isHuman) {
@@ -10514,7 +10765,7 @@
           `WELL, THIS RUINS MY WEEKEND.`
         ];
         this.later(() => {
-          if (!NET.active || !tgt.isHuman) this.speak(targetIdx, lastWords[Math.floor(Math.random() * lastWords.length)]);
+          if (!NET.active || !tgt.isHuman) this.speak(targetIdx, lastWords[Math.floor(Math.random() * lastWords.length)], 'banter');
         }, 650);
         this.later(() => UI.showToast(`☠ ${tgt.name.toUpperCase()} EXECUTED (VC MUTED)`, 'C'), 2550);
         this.log(`${secP.name} EXECUTED ${tgt.name}!`, 'C');
@@ -11361,7 +11612,7 @@
           ? `<div class="seat-vote-stamp ${voteVal ? 'ja' : 'nein'}">${voteVal ? '✓ ДА' : '✕ НЕТ'}</div>`
           : '';
         const sp = G.speeches[i];
-        const bubble = sp && sp.until > now ? `<div class="speech-bubble">${sp.text}</div>` : '';
+        const bubble = sp && sp.until > now ? `<div class="speech-bubble ${sp.kind || 'official'}">${sp.text}</div>` : '';
         const allyInline = allyIdxSet.has(i) ? ` <span class="pill ally" style="margin-left:4px;vertical-align:middle;">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>` : '';
         el.innerHTML = `${bubble}<div class="seat-name">${p.name}${allyInline}</div>${pills ? `<div class="seat-meta">${pills}</div>` : ''}${voteStamp}`;
       });
@@ -11401,7 +11652,7 @@
           const pl = G.players && G.players[i];
           if (sp && sp.until > now && pl) {
             vCam.set(pos.x, 1.62, pos.z).applyMatrix4(SCENE.camera.matrixWorldInverse);
-            const item = { name: pl.name, text: sp.text };
+            const item = { name: pl.name, text: sp.text, kind: sp.kind || 'official' };
             if (vCam.x < 0) periphLeft.push(item);
             else periphRight.push(item);
           }
@@ -11426,7 +11677,7 @@
         const renderEdge = (list, side) => list.map((item, idx) => {
           const topPx = Math.min(h - 150, baseTop + idx * 72);
           const spkLbl = side === 'left' ? `◀ ${item.name}` : `${item.name} ▶`;
-          return `<div class="periph-bubble ${side}" style="top:${topPx}px"><div class="periph-spk">${spkLbl}</div><div class="periph-txt">${item.text}</div></div>`;
+          return `<div class="periph-bubble ${side} ${item.kind || 'official'}" style="top:${topPx}px"><div class="periph-spk">${spkLbl}</div><div class="periph-txt">${item.text}</div></div>`;
         }).join('');
         pHost.innerHTML = renderEdge(periphLeft, 'left') + renderEdge(periphRight, 'right');
       }
