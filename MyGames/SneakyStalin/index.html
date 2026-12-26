@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Sneaky Stalin 3D — v6.0</title>
+<title>Sneaky Stalin 3D — v6.1</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -297,6 +297,34 @@
   #action-title { font-size: 13px; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.4px; margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   #action-desc { font-size: 12px; color: #dfd3be; line-height: 1.4; margin-bottom: 9px; }
   #action-controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; justify-content: center; }
+  #action-controls.persuade-list {
+    flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+    max-height: 40vh; overflow-y: auto; padding-right: 4px; gap: 6px;
+  }
+  .persuade-btn {
+    width: 100%; text-align: left; white-space: normal; line-height: 1.38;
+    font-size: 12.5px; font-weight: 600; padding: 9px 12px; border-radius: 9px;
+    background: rgba(24, 18, 14, 0.94); color: #f5ebd8;
+    border: 1px solid rgba(217, 180, 108, 0.35); border-left: 4px solid var(--gold);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .persuade-btn:hover { background: rgba(42, 31, 22, 0.98); border-color: var(--gold-bright); }
+  .persuade-btn.yes { border-left-color: #59b378; background: rgba(18, 34, 24, 0.94); }
+  .persuade-btn.yes:hover { background: rgba(26, 48, 34, 0.98); }
+  .persuade-btn.danger { border-left-color: #e05242; background: rgba(38, 17, 15, 0.94); }
+  .persuade-btn.danger:hover { background: rgba(54, 23, 20, 0.98); }
+  .persuade-tag {
+    display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.5px;
+    text-transform: uppercase; opacity: 0.9; margin-right: 6px;
+  }
+  .cand-badge {
+    display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 5px;
+    border-radius: 4px; margin-left: 5px; vertical-align: middle;
+    background: rgba(255,255,255,0.12); color: #eadbc2;
+  }
+  .cand-badge.cns { background: rgba(79,163,199,0.28); color: #9be2ff; }
+  .cand-badge.feud { background: rgba(224,82,66,0.32); color: #ffaaa0; }
+  .cand-badge.clean { background: rgba(89,179,120,0.28); color: #a7f3c1; }
   #action-tip { margin-top: 7px; font-size: 10.5px; color: var(--muted); text-align: center; }
 
   .policy-card-btn {
@@ -524,7 +552,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v6.0</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v6.1</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -630,7 +658,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v6.0</span></div>
+    <div><span class="ver-badge">v6.1</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -768,7 +796,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v6.0</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Room Invite Code · v6.1</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -989,7 +1017,7 @@
       { id: 'custom', name: 'Custom Character', badge: 'DIY', desc: 'Your custom traits', cfg: null },
       { id: 'napoleon', name: 'Napoleon', badge: 'IMPERIAL', desc: 'Bicorne & imperial coat', cfg: { skin: 'napoleon', body: 'male', skinTone: '#ebd0b9', hairStyle: 'parted', hairColor: '#2a1d15', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#1b2b4a', hat: 'bicorne', glasses: 'none' } },
       { id: 'batman', name: 'Batman', badge: 'KNIGHT', desc: 'Pointed cowl & cape', cfg: { skin: 'batman', body: 'male', skinTone: '#e8c7ab', hairStyle: 'bald', hairColor: '#111114', facialHair: 'none', expr: 'stoic', outfit: 'armor', outfitColor: '#1b1d22', hat: 'batcowl', glasses: 'none' } },
-      { id: 'hillbilly', name: 'Cotton Eye Joe', badge: 'FIDDLER', desc: 'Straw hat, flannel & overalls', cfg: { skin: 'hillbilly', body: 'male', skinTone: '#dfb796', hairStyle: 'short', hairColor: '#6b4226', facialHair: 'beard', expr: 'grin', outfit: 'overalls', outfitColor: '#2b4d78', hat: 'straw', glasses: 'none' } },
+      { id: 'hillbilly', name: 'Cotton Eye Joe', badge: 'FIDDLER', desc: 'Straw hat, mouth straw, flannel & overalls', cfg: { skin: 'hillbilly', body: 'male', skinTone: '#dfb796', hairStyle: 'short', hairColor: '#6b4226', facialHair: 'beard', expr: 'grin', outfit: 'overalls', outfitColor: '#2b4d78', hat: 'straw', glasses: 'none' } },
       { id: 'prussian', name: 'Prussian Officer', badge: 'IMPERIAL', desc: 'Pickelhaube & red armband', cfg: { skin: 'prussian', body: 'male', skinTone: '#ebd0b9', hairStyle: 'short', hairColor: '#3d281a', facialHair: 'stache', expr: 'serious', outfit: 'prussian', outfitColor: '#222a33', hat: 'pickelhaube', glasses: 'none' } },
       { id: 'waluigi', name: 'Waluigi', badge: 'WAH', desc: 'Purple cap & pointy stache', cfg: { skin: 'waluigi', body: 'male', skinTone: '#f0d4bc', hairStyle: 'short', hairColor: '#1a1310', facialHair: 'waluigi', expr: 'smirk', outfit: 'overalls', outfitColor: '#4e2278', hat: 'waluigi_cap', glasses: 'none' } },
       { id: 'yoshi', name: 'Yoshi', badge: 'DINO', desc: 'Green dino hood & crest', cfg: { skin: 'yoshi', body: 'male', skinTone: '#52b848', hairStyle: 'bald', hairColor: '#c92e24', facialHair: 'none', expr: 'grin', outfit: 'yoshi', outfitColor: '#48a840', hat: 'yoshi_hood', glasses: 'none' } },
@@ -1198,6 +1226,19 @@
         ctx.beginPath(); ctx.arc(W/2, 140, 32, 0.15*Math.PI, 0.85*Math.PI); ctx.fill();
       }
 
+      if (cfg.skin === 'hillbilly') {
+        // Golden piece of straw sticking out of the corner of Cotton Eye Joe's mouth
+        ctx.strokeStyle = '#9a7420'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(W/2 + 10, 141); ctx.lineTo(W/2 + 50, 155); ctx.stroke();
+        ctx.strokeStyle = '#ebc85c'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(W/2 + 10, 141); ctx.lineTo(W/2 + 50, 155); ctx.stroke();
+        // Little wheat chaff tuft at outer tip
+        ctx.strokeStyle = '#f3da7e'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(W/2 + 44, 153); ctx.lineTo(W/2 + 53, 151);
+        ctx.moveTo(W/2 + 46, 154); ctx.lineTo(W/2 + 55, 159);
+        ctx.stroke();
+      }
       if (cfg.skin === 'henry_veeck') {
         // Briar pipe in corner of mouth + rising smoke wisps
         ctx.strokeStyle = '#181412'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
@@ -2490,13 +2531,76 @@
       this.scene.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2216, 0.78));
       const faceFill = new THREE.PointLight(0xffe2bd, 0.6, 14); faceFill.position.set(0, 3.2, 0); this.scene.add(faceFill);
 
-      // Council room: panelled walls + banners (one-sided, so they never block the orbit camera)
+      // Council room: panelled walls + alternating Soviet (☭) & White Russia (tricolor + eagle) banners
       const bCan = document.createElement('canvas'); bCan.width = 256; bCan.height = 640;
       const bx2 = bCan.getContext('2d');
       bx2.fillStyle = '#7d1515'; bx2.fillRect(0, 0, 256, 640);
       bx2.strokeStyle = '#d8ac4c'; bx2.lineWidth = 12; bx2.strokeRect(18, 18, 220, 604);
       bx2.fillStyle = '#f1c75b'; bx2.font = '150px Georgia'; bx2.textAlign = 'center'; bx2.textBaseline = 'middle'; bx2.fillText('\u262D', 128, 250);
       const bannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(bCan), roughness: 0.9 });
+
+      const wCan = document.createElement('canvas'); wCan.width = 256; wCan.height = 640;
+      const wx = wCan.getContext('2d');
+      // White-Blue-Red horizontal tricolor
+      wx.fillStyle = '#efeae0'; wx.fillRect(0, 0, 256, 214);
+      wx.fillStyle = '#1b478c'; wx.fillRect(0, 214, 256, 213);
+      wx.fillStyle = '#a6221b'; wx.fillRect(0, 427, 256, 213);
+      // Gold trim border
+      wx.strokeStyle = '#d8ac4c'; wx.lineWidth = 12; wx.strokeRect(18, 18, 220, 604);
+      // Imperial Golden Double-Headed Eagle centered on the tricolor
+      wx.save();
+      wx.translate(128, 312);
+      wx.fillStyle = '#f0c44d'; wx.strokeStyle = '#6b480e'; wx.lineWidth = 3;
+      // Spread wings (left & right with primary feathers)
+      for (const side of [-1, 1]) {
+        wx.beginPath();
+        wx.moveTo(side * 12, -16);
+        wx.quadraticCurveTo(side * 58, -62, side * 86, -42);
+        wx.lineTo(side * 74, -22); wx.lineTo(side * 88, -12);
+        wx.lineTo(side * 72, 2);   wx.lineTo(side * 82, 16);
+        wx.lineTo(side * 62, 26);  wx.lineTo(side * 42, 34);
+        wx.quadraticCurveTo(side * 24, 24, side * 12, 18);
+        wx.closePath(); wx.fill(); wx.stroke();
+      }
+      // Tail feathers
+      wx.beginPath();
+      wx.moveTo(-14, 34); wx.lineTo(-28, 78); wx.lineTo(-10, 68);
+      wx.lineTo(0, 86);   wx.lineTo(10, 68);  wx.lineTo(28, 78); wx.lineTo(14, 34);
+      wx.closePath(); wx.fill(); wx.stroke();
+      // Torso + two necks & heads
+      wx.beginPath(); wx.ellipse(0, 8, 24, 32, 0, 0, Math.PI * 2); wx.fill(); wx.stroke();
+      for (const side of [-1, 1]) {
+        wx.beginPath();
+        wx.moveTo(side * 6, -16);
+        wx.quadraticCurveTo(side * 22, -46, side * 26, -60);
+        wx.lineTo(side * 42, -56); // beak
+        wx.lineTo(side * 30, -48);
+        wx.quadraticCurveTo(side * 26, -34, side * 16, -12);
+        wx.closePath(); wx.fill(); wx.stroke();
+        // Small crown on each head
+        wx.beginPath();
+        wx.arc(side * 24, -67, 6, Math.PI, 0); wx.lineTo(side * 30, -63); wx.lineTo(side * 18, -63);
+        wx.closePath(); wx.fill(); wx.stroke();
+      }
+      // Central imperial crown above both heads
+      wx.beginPath();
+      wx.moveTo(-14, -74); wx.lineTo(-10, -90); wx.lineTo(0, -84); wx.lineTo(10, -90); wx.lineTo(14, -74);
+      wx.closePath(); wx.fill(); wx.stroke();
+      // Crimson chest shield with St. George gold cross
+      wx.fillStyle = '#991c18'; wx.strokeStyle = '#f5d26b'; wx.lineWidth = 2.5;
+      wx.beginPath();
+      wx.moveTo(-14, -10); wx.lineTo(14, -10); wx.lineTo(14, 14);
+      wx.quadraticCurveTo(0, 30, -14, 14); wx.closePath();
+      wx.fill(); wx.stroke();
+      wx.strokeStyle = '#f5d26b'; wx.lineWidth = 3;
+      wx.beginPath(); wx.moveTo(0, -5); wx.lineTo(0, 19); wx.moveTo(-9, 6); wx.lineTo(9, 6); wx.stroke();
+      // Talons holding orb & scepter
+      wx.fillStyle = '#f0c44d'; wx.strokeStyle = '#6b480e'; wx.lineWidth = 2;
+      wx.beginPath(); wx.arc(-34, 46, 8, 0, Math.PI * 2); wx.fill(); wx.stroke();
+      wx.beginPath(); wx.moveTo(26, 36); wx.lineTo(42, 58); wx.stroke();
+      wx.restore();
+      const whiteBannerMat = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(wCan), roughness: 0.9 });
+
       const brass = new THREE.MeshStandardMaterial({ color: 0x9a7632, metalness: 0.6, roughness: 0.4 });
       for (let w = 0; w < 10; w++) {
         const wall = new THREE.Group(), a = (w + 0.5) / 10 * Math.PI * 2;
@@ -2505,7 +2609,7 @@
         add(new THREE.PlaneGeometry(7.8, 8), new THREE.MeshStandardMaterial({ color: w % 2 ? 0x3a241a : 0x432b1f, roughness: 0.85 }), 4, 0);
         add(new THREE.PlaneGeometry(7.8, 2), new THREE.MeshStandardMaterial({ color: 0x24140d }), 1, 0.02);
         add(new THREE.PlaneGeometry(7.8, 0.14), brass, 2.05, 0.04);
-        if (w % 2) add(new THREE.PlaneGeometry(1.7, 4.2), bannerMat, 4.7, 0.05);
+        add(new THREE.PlaneGeometry(1.7, 4.2), (w % 2 ? bannerMat : whiteBannerMat), 4.7, 0.05);
         this.scene.add(wall);
       }
       const rug = new THREE.Mesh(new THREE.CircleGeometry(7.4, 64), new THREE.MeshStandardMaterial({ color: 0x561614, roughness: 1 }));
@@ -3479,6 +3583,24 @@
         headGroup.add(mBody, band);
       }
 
+      if (skinId === 'hillbilly') {
+        const strawGroup = new THREE.Group();
+        strawGroup.position.set(0.052, -0.106, 0.220);
+        strawGroup.rotation.set(0.24, 0.42, -0.18);
+        const strawMat = new THREE.MeshStandardMaterial({ color: 0xe6c155, roughness: 0.72 });
+        const strawTipMat = new THREE.MeshStandardMaterial({ color: 0xf4da7a, roughness: 0.65 });
+        const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0062, 0.24, 8), strawMat);
+        stalk.rotation.x = Math.PI / 2; stalk.position.set(0, 0, 0.115);
+        strawGroup.add(stalk);
+        // Small wheat-chaff tuft at outer tip so it reads cleanly from orbit view
+        const tuft1 = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.045, 6), strawTipMat);
+        tuft1.rotation.x = Math.PI / 2 - 0.25; tuft1.position.set(0.006, 0.008, 0.235);
+        const tuft2 = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.038, 6), strawTipMat);
+        tuft2.rotation.x = Math.PI / 2 + 0.22; tuft2.position.set(-0.005, -0.006, 0.232);
+        strawGroup.add(tuft1, tuft2);
+        headGroup.add(strawGroup);
+      }
+
       let pipeSmoke = null;
       if (skinId === 'henry_veeck') {
         const pipeGroup = new THREE.Group();
@@ -3826,8 +3948,8 @@
         this.lastX = e.clientX; this.lastY = e.clientY;
         const mob = document.body.classList.contains('is-mobile');
         if (this.camMode === 'seat') {
-          this.targetFpYaw = Math.max(-1.45, Math.min(1.45, this.targetFpYaw - dx * (mob ? 0.0145 : 0.0105)));
-          this.targetFpPitch = Math.max(-0.85, Math.min(0.28, this.targetFpPitch - dy * (mob ? 0.0125 : 0.0088)));
+          this.targetFpYaw = Math.max(-1.45, Math.min(1.45, this.targetFpYaw - dx * (mob ? 0.0078 : 0.0052)));
+          this.targetFpPitch = Math.max(-0.85, Math.min(0.28, this.targetFpPitch + dy * (mob ? 0.0062 : 0.0042)));
         } else {
           this.targetYaw -= dx * (mob ? 0.0155 : 0.0115);
           this.targetPitch = Math.max(0.22, Math.min(1.48, this.targetPitch + dy * (mob ? 0.0135 : 0.010)));
@@ -4344,6 +4466,7 @@
             get brainPresClaim(){ return window.brainPresClaim || brainPresClaim; },
             get brainChancClaim(){ return window.brainChancClaim || brainChancClaim; },
             get brainPickInvestigation(){ return window.brainPickInvestigation || brainPickInvestigation; },
+            get pickSpecialTarget(){ return window.pickSpecialTarget || pickSpecialTarget; },
             get pickExecutionTarget(){ return window.pickExecutionTarget || pickExecutionTarget; },
             get ss44RecordMutualVeto(){ return window.ss44RecordMutualVeto || (typeof ss44RecordMutualVeto === 'function' ? ss44RecordMutualVeto : null); },
             get V34(){ return window.V34 || (typeof V34 !== 'undefined' ? V34 : null); },
@@ -4355,6 +4478,90 @@
           };`
         );
         this.eng = fn(win, win, doc, win.localStorage, win.navigator, true, win.setTimeout, win.clearTimeout, win.setInterval, win.clearInterval, win.requestAnimationFrame);
+        // v6.1 Smart Execution & Shooter-Reaction Hooks on the embedded engine
+        const __origPickExec = this.eng.pickExecutionTarget;
+        const __origObsExec = this.eng.brainObserveExecution;
+        const __engRef = this.eng;
+        this._smartPickExecutionTarget = function(presIdx) {
+          const og = __engRef.game;
+          const B = __engRef.BRAIN;
+          if (!og || !B || !og.players || !og.roles) return __origPickExec(presIdx);
+          const role = og.roles[presIdx];
+          if (role === 'white') return __origPickExec(presIdx);
+          // Smart Communist/Stalin execution: avoid blowing cover on own non-conflicted Premier or self-cleared player
+          const alive = [];
+          for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) alive.push(i);
+          const nonStalin = alive.filter(i => og.roles[i] !== 'stalin');
+          const whites = nonStalin.filter(i => og.roles[i] === 'white');
+          const pool = whites.length ? whites : (nonStalin.length ? nonStalin : alive);
+          const pub = __engRef.brainView(-1);
+          const pubF = (pub && pub.F) ? pub.F : [];
+          const isCrunch = (og.communistPolicies >= 5 || og.whitePolicies >= 4);
+          const lastNC = og._v61LastNonConflictGov || null;
+          const myCleared = {};
+          const myRec = (og.playerRecords && og.playerRecords[presIdx]) || {};
+          (myRec.investigationsDone || []).forEach(iv => { if (iv && iv.declared === 'White') myCleared[iv.target] = true; });
+          const disputes = og.disputes || [];
+          let best = pool[0], bestU = -1e9;
+          for (const t of pool) {
+            const pf = typeof pubF[t] === 'number' ? pubF[t] : 0.35;
+            const inAnyDispute = disputes.some(d => d.p1 === t || d.p2 === t);
+            const accusedMyTeam = disputes.some(d => ((d.p1 === t && og.roles[d.p2] !== 'white') || (d.p2 === t && og.roles[d.p1] !== 'white')));
+            const isOwnNonConflictPrem = (lastNC && lastNC.sec === presIdx && lastNC.prem === t && !disputes.some(d => (d.p1 === presIdx && d.p2 === t) || (d.p2 === presIdx && d.p1 === t)));
+            const isSelfCleared = !!myCleared[t];
+            let U;
+            if (isCrunch) {
+              // Endgame crunch: eliminating the most trusted/CNS White vote wins the game
+              U = (1 - pf) * 1.4 + (og.confirmedNotStalin && og.confirmedNotStalin[t] ? 0.55 : 0);
+            } else {
+              // Normal 4th-Red shot: keep cover by targeting a defensible White (moderate sus, disputed, or anti-comm accuser)
+              const coverSweetSpot = 1.0 - Math.abs(pf - 0.42) * 1.9;
+              U = coverSweetSpot;
+              if (inAnyDispute) U += 0.85;
+              if (accusedMyTeam) U += 0.65;
+              if (pf < 0.20 && !inAnyDispute) U -= 1.85;
+              if (isOwnNonConflictPrem) U -= 4.5;
+              if (isSelfCleared) U -= 3.5;
+            }
+            U += Math.random() * 0.14;
+            if (U > bestU) { bestU = U; best = t; }
+          }
+          return best;
+        };
+        this._smartObserveExecution = function(secIdx, targetIdx) {
+          const og = __engRef.game;
+          const B = __engRef.BRAIN;
+          // Evaluate shooter suspicion BEFORE eliminating target-as-Stalin
+          let penaltyComm = 1.0, penaltyWhite = 1.0;
+          if (og && B && typeof secIdx === 'number' && secIdx >= 0) {
+            const pub = __engRef.brainView(-1);
+            const pf = (pub && pub.F && typeof pub.F[targetIdx] === 'number') ? pub.F[targetIdx] : 0.35;
+            const disputes = og.disputes || [];
+            const shooterDisputeWithT = disputes.some(d => (d.p1 === secIdx && d.p2 === targetIdx) || (d.p2 === secIdx && d.p1 === targetIdx));
+            const targetInDispute = disputes.some(d => d.p1 === targetIdx || d.p2 === targetIdx);
+            const lastNC = og._v61LastNonConflictGov || null;
+            const shotOwnNonConflictPrem = (lastNC && lastNC.sec === secIdx && lastNC.prem === targetIdx && !shooterDisputeWithT);
+            const myRec = (og.playerRecords && og.playerRecords[secIdx]) || {};
+            const shotSelfCleared = (myRec.investigationsDone || []).some(iv => iv && iv.target === targetIdx && iv.declared === 'White');
+            if (shotOwnNonConflictPrem || shotSelfCleared) {
+              penaltyComm = 3.2; penaltyWhite = 0.45;
+            } else if (!shooterDisputeWithT && !targetInDispute && pf < 0.22) {
+              penaltyComm = 2.1; penaltyWhite = 0.65;
+            }
+          }
+          __origObsExec(targetIdx);
+          if (B && B.H && B.hRole && B.wPub && (penaltyComm !== 1.0 || penaltyWhite !== 1.0)) {
+            for (let h = 0; h < B.H; h++) {
+              const mult = (B.hRole[h][secIdx] !== 0) ? penaltyComm : penaltyWhite;
+              B.wPub[h] *= mult;
+              if (B.wObs) {
+                for (let o = 0; o < B.wObs.length; o++) {
+                  if (o !== secIdx && B.wObs[o]) B.wObs[o][h] *= mult;
+                }
+              }
+            }
+          }
+        };
         this.ready = true;
         return true;
       } catch (e) {
@@ -4403,6 +4610,8 @@
         og.policyHistory = [];
         og.botInvestigations = {};
         og.humanInvestigations = {};
+        og.invLog = [];
+        og._v61LastNonConflictGov = null;
         og.playerKnownRoles = {};
         og.votes = {};
         og.playerRecords = g3d.players.map(() => ({ governments:[], votes:[], disputes:[], claims:[], investigationsDone:[], investigationsReceived:[] }));
@@ -4473,7 +4682,9 @@
         const og = this.eng.game;
         const cd = sClaim === '3W' ? 3 : sClaim === '1C2W' ? 2 : sClaim === '2C1W' ? 1 : 0;
         const t2 = (enacted === 'C' && pClaim === '2C');
-        const pa = enacted === 'W' ? (cd >= 2 ? 2 : 1) : (cd >= 2 ? 2 : (cd === 1 ? 1 : 0));
+        const pa = enacted === 'W' ? (cd >= 2 ? 2 : 1) : (cd >= 1 ? 1 : 0);
+        if (!conflict) og._v61LastNonConflictGov = { sec, prem, round: g3d.round };
+        else if (og._v61LastNonConflictGov && og._v61LastNonConflictGov.sec === sec && og._v61LastNonConflictGov.prem === prem) og._v61LastNonConflictGov = null;
         const pf = pa >= 1;
         const truthA = (g3d.passed || []).filter(c => c === 'W').length;
         const cl = { cd, pf, pa, t2, truthA };
@@ -4514,7 +4725,9 @@
         og.investigated[target] = true;
         og.botInvestigations = og.botInvestigations || {};
         if (!og.botInvestigations[sec]) og.botInvestigations[sec] = {};
-        og.botInvestigations[sec][target] = (trueParty === 'W' ? 'White' : 'Communist');
+        og.botInvestigations[sec][target] = tTeam;
+        og.invLog = og.invLog || [];
+        og.invLog.push({ by: sec, target, declared: dTeam, round: g3d.round });
         if (og.playerRecords[sec]) og.playerRecords[sec].investigationsDone.push({ target, declared: dTeam });
         if (og.playerRecords[target]) og.playerRecords[target].investigationsReceived.push({ by: sec, declared: dTeam });
         if (dTeam === 'Communist') {
@@ -4531,7 +4744,8 @@
       if (!this.ready) return;
       try {
         this.sync(g3d);
-        this.eng.brainObserveExecution(targetIdx);
+        if (this._smartObserveExecution) this._smartObserveExecution(g3d.sec, targetIdx);
+        else this.eng.brainObserveExecution(targetIdx);
       } catch (e) {}
     },
 
@@ -4631,12 +4845,98 @@
     },
 
     getPersuasionOptions(g3d) {
-      if (!this.ready || !this.eng || !this.eng.generateDynamicPersuasionOptions) return [];
+      const secP = g3d.players[g3d.sec], premP = g3d.players[g3d.prem];
+      let opts = [];
+      if (this.ready && this.eng && this.eng.generateDynamicPersuasionOptions) {
+        try {
+          this.sync(g3d);
+          opts = (this.eng.generateDynamicPersuasionOptions() || []).slice(0, 6);
+        } catch (e) { opts = []; }
+      }
+      // Guarantee crisp, board-grounded ДА and НЕТ options are both available
+      const hasJa = opts.some(o => o.stance === 'ja');
+      const hasNein = opts.some(o => o.stance === 'nein');
+      if (secP && premP) {
+        if (!hasJa) {
+          const jaText = g3d.tracker === 2
+            ? `Tracker is at 2 — vote ДА on ${secP.name} & ${premP.name} so we don't risk a Chaos top-deck.`
+            : (g3d.comm >= 3 && BRAIN.cns.has(premP.idx)
+                ? `${premP.name} is Confirmed Not Stalin (CNS). Safe to vote ДА and keep cards moving.`
+                : `${secP.name} & ${premP.name} have a clean record — vote ДА to get information and White cards.`);
+          opts.unshift({
+            stance: 'ja', text: jaText,
+            evalLogic: (og) => g3d.tracker === 2 || (g3d.comm >= 3 && BRAIN.cns.has(premP.idx)) || (!BRAIN.inActiveFeud(secP.idx) && !BRAIN.inActiveFeud(premP.idx))
+          });
+        }
+        if (!hasNein) {
+          const neinText = (BRAIN.inActiveFeud(secP.idx) || BRAIN.inActiveFeud(premP.idx))
+            ? `Unresolved card feud on this ticket — vote НЕТ and rotate to cleaner seats.`
+            : (g3d.comm >= 3 && !BRAIN.cns.has(premP.idx)
+                ? `We're in Stalin Zone and ${premP.name} isn't CNS — too risky, vote НЕТ!`
+                : `Too much suspicion on ${secP.name} & ${premP.name} — vote НЕТ and test a stronger government.`);
+          opts.push({
+            stance: 'nein', text: neinText,
+            evalLogic: (og) => BRAIN.inActiveFeud(secP.idx) || BRAIN.inActiveFeud(premP.idx) || (g3d.comm >= 3 && !BRAIN.cns.has(premP.idx))
+          });
+        }
+      }
+      return opts.slice(0, 6);
+    },
+
+    evaluateVoteArgument(g3d, botIdx, speakerIdx, arg) {
+      // Returns { soundScore (-1..1), hardBlock (bool) } from botIdx's own perspective
+      const bot = g3d.players[botIdx];
+      if (!bot || !arg) return { soundScore: 0, hardBlock: true };
+      const wantYes = arg.stance === 'ja';
+      let vF = 0.35, secF = 0.35, premF = 0.35, premS = 0.12;
+      let privSec = null, privPrem = null, secDispute = false, premDispute = false;
+      let evalOk = null;
       try {
-        this.sync(g3d);
-        const opts = this.eng.generateDynamicPersuasionOptions() || [];
-        return opts.slice(0, 6);
-      } catch (e) { return []; }
+        if (this.ready && this.eng) {
+          this.sync(g3d);
+          const og = this.eng.game;
+          const v = this.eng.brainView ? this.eng.brainView(botIdx) : null;
+          if (v && v.F) {
+            secF = typeof v.F[g3d.sec] === 'number' ? v.F[g3d.sec] : 0.35;
+            premF = typeof v.F[g3d.prem] === 'number' ? v.F[g3d.prem] : 0.35;
+            premS = (v.S && typeof v.S[g3d.prem] === 'number') ? v.S[g3d.prem] : 0.12;
+          }
+          const priv = (og.botInvestigations && og.botInvestigations[botIdx]) || {};
+          privSec = priv[g3d.sec] || null;
+          privPrem = priv[g3d.prem] || null;
+          const disp = og.disputes || [];
+          secDispute = disp.some(d => (d.p1 === botIdx && d.p2 === g3d.sec) || (d.p2 === botIdx && d.p1 === g3d.sec));
+          premDispute = disp.some(d => (d.p1 === botIdx && d.p2 === g3d.prem) || (d.p2 === botIdx && d.p1 === g3d.prem));
+          if (typeof arg.evalLogic === 'function') evalOk = !!arg.evalLogic(og);
+        }
+      } catch (e) {}
+
+      // Communists never get talked out of a Stalin-Zone Stalin win or into giving Whites their 5th policy
+      if (bot.role !== 'white' && bot.role !== 'W') {
+        if (g3d.comm >= 3 && g3d.players[g3d.prem]?.role === 'S' && !wantYes) return { soundScore: -1, hardBlock: true };
+        if (g3d.white >= 4 && g3d.players[g3d.sec]?.role === 'W' && g3d.players[g3d.prem]?.role === 'W' && wantYes) return { soundScore: -1, hardBlock: true };
+      } else {
+        // Whites NEVER get talked into voting YES for a proven Communist, firsthand liar, or extreme Stalin risk
+        if (wantYes) {
+          if (privSec === 'communist' || privPrem === 'communist' || secDispute || premDispute) return { soundScore: -1, hardBlock: true };
+          if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem) && premS > 0.34) return { soundScore: -1, hardBlock: true };
+          if (secF > 0.70 || premF > 0.70) return { soundScore: -0.9, hardBlock: true };
+        }
+      }
+
+      let score = evalOk === true ? 0.55 : (evalOk === false ? -0.55 : 0.15);
+      if (wantYes) {
+        if (g3d.tracker === 2) score += 0.35;
+        if (g3d.comm >= 3 && BRAIN.cns.has(g3d.prem)) score += 0.30;
+        if (secF < 0.35 && premF < 0.35) score += 0.25;
+        if (secF > 0.52 || premF > 0.52) score -= 0.45;
+      } else {
+        if (secF > 0.42 || premF > 0.42) score += 0.35;
+        if (BRAIN.inActiveFeud(g3d.sec) || BRAIN.inActiveFeud(g3d.prem)) score += 0.35;
+        if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem) && premS > 0.16) score += 0.30;
+        if (secF < 0.22 && premF < 0.22 && g3d.tracker === 2) score -= 0.55;
+      }
+      return { soundScore: Math.max(-1, Math.min(1, score)), hardBlock: false };
     },
 
     deliverPersuasion(g3d, arg, speakerIdx) {
@@ -4707,9 +5007,13 @@
             return res.target;
           }
         } else if (pw === 'execution') {
-          const pick = this.eng.pickExecutionTarget(secIdx);
+          const pick = this._smartPickExecutionTarget ? this._smartPickExecutionTarget(secIdx) : this.eng.pickExecutionTarget(secIdx);
           if (typeof pick === 'number' && tIds.includes(pick)) return pick;
         } else if (pw === 'special') {
+          if (this.eng.pickSpecialTarget) {
+            const pick = this.eng.pickSpecialTarget(secIdx);
+            if (typeof pick === 'number' && tIds.includes(pick)) return pick;
+          }
           const v = this.eng.brainView(secIdx);
           if (v && v.F) {
             const isW = g3d.players[secIdx].role === 'W';
@@ -4744,6 +5048,20 @@
     highlightedDossier: -1,
 
     isAuthoritative() { return !NET.active || NET.isHost; },
+
+    syncVcVisibility() {
+      // Strictly hide VC in Singleplayer, Watch mode, and for MP Spectators
+      const hideVc = !NET.active || NET.isSpectator;
+      if (hideVc && typeof AUDIO !== 'undefined' && AUDIO.micActive) AUDIO.toggleMic();
+      const bMic = document.getElementById('btn-mic');
+      const mMic = document.getElementById('mob-btn-mic');
+      const bRe = document.getElementById('btn-vc-reconnect');
+      const mRe = document.getElementById('mob-btn-vc-reconn');
+      if (bMic) bMic.classList.toggle('hidden', hideVc);
+      if (mMic) mMic.classList.toggle('hidden', hideVc);
+      if (bRe) bRe.classList.toggle('hidden', hideVc);
+      if (mRe) mRe.classList.toggle('hidden', hideVc);
+    },
 
     clearTimers() {
       this.timers.forEach(id => clearTimeout(id));
@@ -5014,6 +5332,7 @@
       document.getElementById('btn-drawer').classList.remove('active');
       document.getElementById('mobile-menu-pop').classList.add('hidden');
       document.getElementById('btn-mob-menu').classList.remove('active');
+      this.syncVcVisibility();
       requestAnimationFrame(() => {
         const bar = document.getElementById('top-bar');
         if (bar) {
@@ -5176,16 +5495,7 @@
         }
       }
 
-      // Sync VC button visibility (strictly hidden for spectators)
-      const hideVc = NET.active && NET.isSpectator;
-      const bMic = document.getElementById('btn-mic');
-      const mMic = document.getElementById('mob-btn-mic');
-      const bRe = document.getElementById('btn-vc-reconnect');
-      const mRe = document.getElementById('mob-btn-vc-reconn');
-      if (bMic) bMic.classList.toggle('hidden', hideVc);
-      if (mMic) mMic.classList.toggle('hidden', hideVc);
-      if (bRe) bRe.classList.toggle('hidden', hideVc || !NET.active);
-      if (mRe) mRe.classList.toggle('hidden', hideVc || !NET.active);
+      this.syncVcVisibility();
 
       if (firstInit) {
         this.enterMatchUI(this.players.length);
@@ -5378,14 +5688,23 @@
               ], '', false, true
             );
           } else {
-            const btns = elig.map(p => ({
-              label: p.name,
-              onClick: () => { this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', p.idx); }
-            }));
+            const pubV = (ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView) ? ORIG_AI.eng.brainView(-1) : null;
+            const btns = elig.map(p => {
+              const pf = (pubV && pubV.F && typeof pubV.F[p.idx] === 'number') ? pubV.F[p.idx] : 0.35;
+              const tags = [];
+              if (BRAIN.cns.has(p.idx)) tags.push('CNS');
+              if (BRAIN.inActiveFeud(p.idx)) tags.push('Feud ⚠');
+              else if (pf < 0.25) tags.push('Clean ★');
+              else if (pf > 0.55) tags.push('Sus ⚠');
+              return {
+                label: p.name + (tags.length ? ` [${tags.join(' · ')}]` : ''),
+                onClick: () => { this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', p.idx); }
+              };
+            });
             btns.push({ label: '← Back', onClick: () => { this.uiNomSuggestOpen = false; this.renderClientActionDock(); } });
             UI.showAction(
               `Suggest Premier to ${secP.name}`,
-              `Pick who to urge ${secP.name} to nominate (they decide based on how much they trust you):`,
+              `Pick who to urge ${secP.name} to nominate (they weigh your trust + whether the pick makes sense):`,
               btns, '', false, true
             );
           }
@@ -5414,18 +5733,13 @@
           if (this.uiVoteDiscussOpen && !this.persuadedThisVote) {
             const opts = ORIG_AI.getPersuasionOptions(this);
             this.cachedPersuasionOpts = opts;
-            const listBtns = opts.length
-              ? opts.map((arg, idx) => ({
-                  label: `${arg.stance === 'ja' ? '👍 Urge ДА' : '👎 Urge НЕТ'}: ${arg.text.length > 78 ? arg.text.slice(0, 75) + '…' : arg.text}`,
-                  cls: arg.stance === 'ja' ? 'yes' : 'danger',
-                  onClick: () => this.submitMyAction('persuade', { stance: arg.stance, text: arg.text, argIdx: idx })
-                }))
-              : [
-                  { label: `👍 Urge ДА: ${premP.name} is a solid pick.`, cls: 'yes', onClick: () => this.submitMyAction('persuade', 1) },
-                  { label: `👎 Urge НЕТ: Don't trust ${secP.name} & ${premP.name}.`, cls: 'danger', onClick: () => this.submitMyAction('persuade', -1) }
-                ];
-            listBtns.push({ label: '← Cancel / Vote Directly', onClick: () => { this.uiVoteDiscussOpen = false; this.renderClientActionDock(votedSeats); } });
-            UI.showAction('Address the Comrades', 'Choose an argument tailored to the current board:', listBtns, '', false, true);
+            const listBtns = opts.map((arg, idx) => ({
+              label: `${arg.stance === 'ja' ? '👍 URGE ДА (YES)' : '👎 URGE НЕТ (NO)'} — ${arg.text}`,
+              cls: 'persuade-btn ' + (arg.stance === 'ja' ? 'yes' : 'danger'),
+              onClick: () => this.submitMyAction('persuade', { stance: arg.stance, text: arg.text, argIdx: idx })
+            }));
+            listBtns.push({ label: '← Cancel / Vote Directly', cls: 'persuade-btn', onClick: () => { this.uiVoteDiscussOpen = false; this.renderClientActionDock(votedSeats); } });
+            UI.showAction('Address the Comrades', 'Choose a board-grounded argument (bots judge both logic and trust):', listBtns, '', false, true, true);
           } else {
             const btns = [
               { label: '👍 ДА (YES)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
@@ -5538,15 +5852,24 @@
               ], '', false, true
             );
           } else {
-            const btns = targets.map(t => ({
-              label: `Shoot ${t.name}`,
-              cls: 'danger',
-              onClick: () => { this.uiExecSuggestOpen = false; this.submitMyAction('exec_persuade', t.idx); }
-            }));
+            const pubV = (ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView) ? ORIG_AI.eng.brainView(-1) : null;
+            const btns = targets.map(t => {
+              const pf = (pubV && pubV.F && typeof pubV.F[t.idx] === 'number') ? pubV.F[t.idx] : 0.35;
+              const tags = [];
+              if (BRAIN.inActiveFeud(t.idx)) tags.push('Feud ⚠');
+              else if (pf > 0.52) tags.push('Sus ⚠');
+              else if (pf < 0.24) tags.push('Clean');
+              if (BRAIN.cns.has(t.idx)) tags.push('CNS');
+              return {
+                label: `Shoot ${t.name}` + (tags.length ? ` [${tags.join(' · ')}]` : ''),
+                cls: 'danger',
+                onClick: () => { this.uiExecSuggestOpen = false; this.submitMyAction('exec_persuade', t.idx); }
+              };
+            });
             btns.push({ label: '← Back', onClick: () => { this.uiExecSuggestOpen = false; this.renderClientActionDock(); } });
             UI.showAction(
               `Suggest Execution Target to ${secP.name}`,
-              `Pick who to urge ${secP.name} to execute:`,
+              `Pick who to urge ${secP.name} to execute (they weigh your trust + the case against them):`,
               btns, '', false, true
             );
           }
@@ -5618,7 +5941,7 @@
       this.stopTurnTimer();
       this.phase = 'nomination'; this.phaseLocked = false;
       this.prem = null; this.votes = []; this.pendingHumanVotes = {};
-      this.persuasionBias = 0; this.persuadeSpeaker = -1; this.persuadedThisVote = false; this.persuadeSpeechText = ''; this.uiNomSuggestOpen = false; this.uiVoteDiscussOpen = false; this.uiExecSuggestOpen = false; ORIG_AI.clearPersuasion();
+      this.persuasionBias = 0; this.persuadeSpeaker = -1; this.persuadedThisVote = false; this.persuadeSpeechText = ''; this.persuadeArg = null; this.uiNomSuggestOpen = false; this.uiVoteDiscussOpen = false; this.uiExecSuggestOpen = false; ORIG_AI.clearPersuasion();
       this.deckCount = this.deck.length; this.discardCount = this.discard.length;
       SCENE.hideBallots(); SCENE.syncTableState(); AUDIO.playFoley('gavel');
       UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
@@ -5660,14 +5983,37 @@
         if (lobbied !== null && lobbied !== basePick && this.isEligiblePremier(lobbied)) {
           const secP = this.players[this.sec], tgtP = this.players[lobbied];
           const trust = ORIG_AI.humanTrustWeight(this, this.sec, speaker);
-          // Communists won't give up a Stalin-zone Stalin nomination
+          let ownF = 0.35, ownS = 0.12, privBad = false, directFeud = false;
+          if (ORIG_AI.ready && ORIG_AI.eng) {
+            try {
+              ORIG_AI.sync(this);
+              const v = ORIG_AI.eng.brainView(this.sec);
+              if (v && v.F) ownF = v.F[lobbied] ?? 0.35;
+              if (v && v.S) ownS = v.S[lobbied] ?? 0.12;
+              const og = ORIG_AI.eng.game;
+              privBad = ((og.botInvestigations && og.botInvestigations[this.sec] && og.botInvestigations[this.sec][lobbied]) === 'communist');
+              directFeud = (og.disputes || []).some(d => (d.p1 === this.sec && d.p2 === lobbied) || (d.p2 === this.sec && d.p1 === lobbied));
+            } catch (e) {}
+          }
           const keepStalinWin = secP.role !== 'W' && this.comm >= 3 && this.players[basePick]?.role === 'S';
-          const swayChance = keepStalinWin ? 0.05 : Math.max(0.05, Math.min(0.85, (trust - 0.16) * 1.1));
-          if (Math.random() < swayChance) {
-            finalPick = lobbied;
-            this.speak(this.sec, `Fair point, ${this.players[speaker].name} — I nominate ${tgtP.name} for Premier.`);
+          const whiteHardReject = secP.role === 'W' && (privBad || directFeud || ownF > 0.64 || (this.comm >= 3 && !BRAIN.cns.has(lobbied) && ownS > 0.32));
+          if (whiteHardReject) {
+            this.speak(this.sec, `No chance, ${this.players[speaker].name} — I have real reason not to trust ${tgtP.name}. Nominating ${this.players[basePick].name}.`);
+          } else if (keepStalinWin) {
+            this.speak(this.sec, `I hear you, ${this.players[speaker].name}, but I'm sticking with ${this.players[basePick].name}.`);
           } else {
-            this.speak(this.sec, `I hear you, ${this.players[speaker].name}, but I'm nominating ${this.players[basePick].name}.`);
+            let merit = 0;
+            if (BRAIN.cns.has(lobbied) && this.comm >= 3) merit += 0.32;
+            if (ownF < 0.30 && !BRAIN.inActiveFeud(lobbied)) merit += 0.28;
+            if (BRAIN.inActiveFeud(lobbied)) merit -= 0.45;
+            if (ownF > 0.48) merit -= 0.32;
+            const swayChance = Math.max(0.04, Math.min(0.92, (trust - 0.14) * 1.0 + merit));
+            if (Math.random() < swayChance) {
+              finalPick = lobbied;
+              this.speak(this.sec, `Makes sense, ${this.players[speaker].name} — ${tgtP.name} is a solid pick. I nominate ${tgtP.name}.`);
+            } else {
+              this.speak(this.sec, `I hear you, ${this.players[speaker].name}, but ${this.players[basePick].name} looks stronger to me.`);
+            }
           }
         } else {
           this.speak(this.sec, `I nominate ${this.players[finalPick].name} for Premier.`);
@@ -5704,18 +6050,21 @@
       this.persuadeSpeaker = seatIdx;
       this.uiVoteDiscussOpen = false;
       let dir = 1, msg = '';
+      let chosenArg = null;
       if (payload && typeof payload === 'object') {
         dir = payload.stance === 'nein' ? -1 : 1;
         msg = payload.text || '';
-        const arg = (typeof payload.argIdx === 'number' && this.cachedPersuasionOpts[payload.argIdx]) || { stance: dir > 0 ? 'ja' : 'nein', text: msg };
-        ORIG_AI.deliverPersuasion(this, arg, seatIdx);
+        chosenArg = (typeof payload.argIdx === 'number' && this.cachedPersuasionOpts[payload.argIdx]) || { stance: dir > 0 ? 'ja' : 'nein', text: msg };
+        ORIG_AI.deliverPersuasion(this, chosenArg, seatIdx);
       } else {
         dir = payload > 0 ? 1 : -1;
         msg = dir > 0
           ? `Let's vote ДА — ${this.players[this.prem].name} is a solid pick.`
           : `Vote НЕТ! I don't trust ${this.players[this.sec].name} & ${this.players[this.prem].name}.`;
-        ORIG_AI.deliverPersuasion(this, { stance: dir > 0 ? 'ja' : 'nein', text: msg }, seatIdx);
+        chosenArg = { stance: dir > 0 ? 'ja' : 'nein', text: msg };
+        ORIG_AI.deliverPersuasion(this, chosenArg, seatIdx);
       }
+      this.persuadeArg = chosenArg;
       this.persuadeSpeechText = msg;
       const refBot = this.sec === seatIdx ? (seatIdx + 1) % this.players.length : this.sec;
       const avgTrust = ORIG_AI.humanTrustWeight(this, refBot, seatIdx);
@@ -5752,18 +6101,53 @@
       const speaker = this.execPersuadeSpeaker;
       this.execPersuadeTarget = null; this.execPersuadeSpeaker = -1;
       if (lobbied === null || lobbied === basePick || !targets.some(t => t.idx === lobbied)) return basePick;
-      const secP = this.players[secIdx], tgtP = this.players[lobbied];
+      const secP = this.players[secIdx], tgtP = this.players[lobbied], baseP = this.players[basePick];
       if (secP.role !== 'W' && tgtP.role === 'S') return basePick;
       const trust = ORIG_AI.humanTrustWeight(this, secIdx, speaker);
-      const swayChance = secP.role !== 'W'
-        ? (tgtP.role === 'W' ? Math.min(0.92, trust * 0.95) : trust * 0.12)
-        : Math.max(0.04, Math.min(0.88, (trust - 0.18) * 1.15));
-      if (Math.random() < swayChance) {
-        this.speak(secIdx, `I trust your read, ${this.players[speaker].name} — targeting ${tgtP.name}.`);
-        return lobbied;
+      let tgtF = 0.35, tgtS = 0.12, baseF = 0.35, privWhite = false, directDispute = false;
+      if (ORIG_AI.ready && ORIG_AI.eng) {
+        try {
+          ORIG_AI.sync(this);
+          const v = ORIG_AI.eng.brainView(secIdx);
+          if (v && v.F) { tgtF = v.F[lobbied] ?? 0.35; baseF = v.F[basePick] ?? 0.35; }
+          if (v && v.S) tgtS = v.S[lobbied] ?? 0.12;
+          const og = ORIG_AI.eng.game;
+          privWhite = ((og.botInvestigations && og.botInvestigations[secIdx] && og.botInvestigations[secIdx][lobbied]) === 'white');
+          directDispute = (og.disputes || []).some(d => (d.p1 === secIdx && d.p2 === basePick) || (d.p2 === secIdx && d.p1 === basePick));
+        } catch (e) {}
       }
-      this.speak(secIdx, `I hear you, ${this.players[speaker].name}, but I'm making my own call.`);
-      return basePick;
+      if (secP.role === 'W') {
+        // Never shoot someone you privately cleared as White, or abandon a firsthand liar for a clean player
+        if (privWhite || (directDispute && tgtF < 0.45) || (tgtF < 0.18 && baseF > 0.55 && !BRAIN.inActiveFeud(lobbied))) {
+          this.speak(secIdx, `That doesn't add up, ${this.players[speaker].name} — ${tgtP.name} looks clean compared to ${baseP.name}.`);
+          return basePick;
+        }
+        let merit = 0;
+        if (tgtF >= 0.42 || tgtS >= 0.22) merit += 0.32;
+        if (BRAIN.inActiveFeud(lobbied)) merit += 0.28;
+        if (tgtF < 0.28) merit -= 0.38;
+        const swayChance = Math.max(0.05, Math.min(0.92, (trust - 0.16) * 1.0 + merit));
+        if (Math.random() < swayChance) {
+          this.speak(secIdx, `Good case, ${this.players[speaker].name} — ${tgtP.name} is the right shot.`);
+          return lobbied;
+        }
+        this.speak(secIdx, `I hear you, ${this.players[speaker].name}, but the evidence points harder at ${baseP.name}.`);
+        return basePick;
+      } else {
+        // Communist Secretary: happily takes a defensible White suggestion, avoids blowing cover on own non-conflicted Premier
+        const isOwnNonConfPrem = (this.prem === lobbied && !this.lastConflict && this.comm < 5 && this.white < 4);
+        if (isOwnNonConfPrem) {
+          this.speak(secIdx, `No reason to shoot my own Premier, ${this.players[speaker].name} — going with ${baseP.name}.`);
+          return basePick;
+        }
+        const swayChance = tgtP.role === 'W' ? Math.min(0.92, 0.35 + trust * 0.65) : trust * 0.10;
+        if (Math.random() < swayChance) {
+          this.speak(secIdx, `Fair point, ${this.players[speaker].name} — targeting ${tgtP.name}.`);
+          return lobbied;
+        }
+        this.speak(secIdx, `I hear you, ${this.players[speaker].name}, but I'm making my own call.`);
+        return basePick;
+      }
     },
 
     checkAllHumansVoted() {
@@ -6194,10 +6578,17 @@
     botChooseVote(bIdx, secIdx, premIdx) {
       const origVote = ORIG_AI.decideVote(this, bIdx);
       if (origVote !== null) {
-        if (this.persuasionBias && this.persuadeSpeaker >= 0 && bIdx !== this.persuadeSpeaker) {
-          const trust = ORIG_AI.humanTrustWeight(this, bIdx, this.persuadeSpeaker);
-          const swayP = Math.max(0, (trust - 0.22) * 0.85) * (this.players[bIdx].persuadability || 0.55);
-          if (Math.random() < swayP) return this.persuasionBias > 0;
+        if (this.persuadedThisVote && this.persuadeArg && this.persuadeSpeaker >= 0 && bIdx !== this.persuadeSpeaker) {
+          const wantYes = this.persuadeArg.stance === 'ja';
+          if (wantYes !== origVote) {
+            const ev = ORIG_AI.evaluateVoteArgument(this, bIdx, this.persuadeSpeaker, this.persuadeArg);
+            if (!ev.hardBlock && ev.soundScore > 0.05) {
+              const trust = ORIG_AI.humanTrustWeight(this, bIdx, this.persuadeSpeaker);
+              const pers = this.players[bIdx].persuadability || 0.55;
+              const weight = (trust * 0.65 + ev.soundScore * 0.55) * (0.65 + pers * 0.55);
+              if (weight >= 0.62) return wantYes;
+            }
+          }
         }
         return origVote;
       }
@@ -6399,7 +6790,7 @@
       if (closeBtn) closeBtn.addEventListener('click', () => box.classList.add('hidden'));
     },
 
-    showAction(title, desc, buttons, tip = '', allowHtmlDesc = false, isYourTurn = null) {
+    showAction(title, desc, buttons, tip = '', allowHtmlDesc = false, isYourTurn = null, persuadeListMode = false) {
       const myTurn = isYourTurn !== null ? isYourTurn : (Array.isArray(buttons) && buttons.length > 0);
       const dock = document.getElementById('action-dock');
       if (dock) dock.classList.toggle('your-turn', myTurn);
@@ -6423,6 +6814,7 @@
         : 'Drag to orbit · Scroll to zoom · Click any seat to open their Dossier';
       document.getElementById('action-tip').textContent = tip || defaultTip;
       const ctrl = document.getElementById('action-controls');
+      ctrl.classList.toggle('persuade-list', !!persuadeListMode);
       ctrl.innerHTML = '';
       buttons.forEach(b => {
         const el = document.createElement('button');
