@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.4</title>
+<title>SNEAKY STALIN 3D — v4.4.1</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -1130,7 +1130,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.4 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.4.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1261,7 +1261,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.4</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.4.1</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1377,7 +1377,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.4</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.4.1</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1521,7 +1521,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.4</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.4.1</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1914,7 +1914,7 @@
       // --- Sports, Music & Wildcards ---
       { id: 'tj_watt', name: 'T.J. Watt', badge: '#90', desc: 'Steelers helmet, facemask & black/gold #90 jersey', cfg: { skin: 'tj_watt', body: 'male', skinTone: '#ebd0b9', hairStyle: 'buzz', hairColor: '#3d281a', facialHair: 'stubble', expr: 'serious', outfit: 'steelers_90', outfitColor: '#121215', hat: 'steelers_helmet', glasses: 'none' } },
       { id: 'griffin', name: 'W&M Griffin', badge: 'TRIBE', desc: 'Sculpted eagle head, hooked beak & feathered wings', cfg: { skin: 'griffin', body: 'male', skinTone: '#e8c468', hairStyle: 'bald', hairColor: '#115740', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#115740', hat: 'griffin_hood', glasses: 'none' } },
-      { id: 'charley_crockett', name: 'Charley Crockett', badge: 'COUNTRY', desc: 'Cream Stetson, western suit & bolo tie', cfg: { skin: 'charley_crockett', body: 'male', skinTone: '#e4be9c', hairStyle: 'short', hairColor: '#241a14', facialHair: 'stache', expr: 'grin', outfit: 'western', outfitColor: '#7a221c', hat: 'cowboy_hat', glasses: 'none' } },
+      { id: 'charley_crockett', name: 'Charley Crockett', badge: 'COUNTRY', desc: 'Cream Stetson, western suit & bolo tie', cfg: { skin: 'charley_crockett', body: 'male', skinTone: '#7c5035', hairStyle: 'short', hairColor: '#17110e', facialHair: 'stache', expr: 'grin', outfit: 'western', outfitColor: '#7a221c', hat: 'cowboy_hat', glasses: 'none' } },
       { id: 'hillbilly', name: 'Cotton Eye Joe', badge: 'FIDDLER', desc: 'Straw hat, mouth straw, flannel & overalls', cfg: { skin: 'hillbilly', body: 'male', skinTone: '#dfb796', hairStyle: 'short', hairColor: '#6b4226', facialHair: 'beard', expr: 'grin', outfit: 'overalls', outfitColor: '#2b4d78', hat: 'straw', glasses: 'none' } },
       { id: 'trump', name: 'Donald Trump', badge: '45/47', desc: 'Swept blonde hair, navy suit & red tie', cfg: { skin: 'trump', body: 'male', skinTone: '#e6b282', hairStyle: 'trump_hair', hairColor: '#e0bc66', facialHair: 'none', expr: 'smirk', outfit: 'suit', outfitColor: '#17253d', hat: 'none', glasses: 'none' } },
       { id: 'henry_veeck', name: 'Henry Veeck', badge: 'FOUNDER', desc: 'Red hair, briar pipe & blazer', cfg: { skin: 'henry_veeck', body: 'male', skinTone: '#ebd0b9', hairStyle: 'parted', hairColor: '#b5431c', facialHair: 'stubble', expr: 'smirk', outfit: 'suit', outfitColor: '#1e3352', hat: 'none', glasses: 'none' } },
@@ -8427,7 +8427,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.4 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.4.1 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8652,7 +8652,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.4 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.4.1 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8701,7 +8701,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.4 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.4.1 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8748,7 +8748,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.4: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.4.1: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8777,7 +8777,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.4 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.4.1 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
