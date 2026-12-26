@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v2.5</title>
+<title>SNEAKY STALIN 3D — v2.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Oswald:wght@500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%237a1b14%27/%3E%3Ctext x=%2732%27 y=%2745%27 font-size=%2738%27 text-anchor=%27middle%27 fill=%27%23f2d593%27%3E%E2%98%AD%3C/text%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -186,6 +186,52 @@
     border-color: var(--gold-bright) !important;
     color: #fff2cc !important;
   }
+  #role-reveal-overlay {
+    position: fixed; inset: 0; z-index: 62; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(14, 9, 7, 0.72), rgba(5, 3, 2, 0.90));
+    backdrop-filter: blur(5px); cursor: pointer;
+    animation: rrFadeIn 0.35s ease-out forwards;
+  }
+  #role-reveal-overlay.hidden { display: none !important; }
+  .rr-dossier {
+    width: min(380px, calc(100vw - 32px)); padding: 26px 24px 20px; text-align: center;
+    background: linear-gradient(180deg, #1b1410, #110c09);
+    border: 2px solid var(--gold); box-shadow: 0 0 0 1px rgba(217,180,108,0.28), 0 24px 64px rgba(0,0,0,0.88);
+    position: relative; animation: rrUnfold 0.48s cubic-bezier(0.18, 0.89, 0.32, 1.15) forwards;
+  }
+  .rr-dossier.role-W { border-top: 4px solid #6abae0; }
+  .rr-dossier.role-C { border-top: 4px solid #d94136; }
+  .rr-dossier.role-S { border-top: 4px solid #ff2d20; background: linear-gradient(180deg, #290e0c, #120807); }
+  .rr-stamp-top {
+    font-family: var(--font-display); font-size: 10.5px; letter-spacing: 2.6px; color: var(--gold);
+    border-bottom: 1px solid rgba(217,180,108,0.26); padding-bottom: 8px; margin-bottom: 16px;
+  }
+  .rr-seal {
+    width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 900; border: 2px solid var(--gold-bright);
+    box-shadow: 0 6px 22px rgba(0,0,0,0.65), inset 0 0 12px rgba(0,0,0,0.45);
+    animation: rrSealPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .rr-dossier.role-W .rr-seal { background: radial-gradient(circle, #2a6382, #132d3d); color: #d8f2ff; }
+  .rr-dossier.role-C .rr-seal, .rr-dossier.role-S .rr-seal { background: radial-gradient(circle, #9c1f17, #4a0d0a); color: #ffd97a; }
+  .rr-role-title {
+    font-family: var(--font-serif); font-size: 30px; font-weight: 900; letter-spacing: 4px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .rr-dossier.role-W .rr-role-title { color: #8ad6f5; }
+  .rr-dossier.role-C .rr-role-title { color: #ff8c7a; }
+  .rr-dossier.role-S .rr-role-title { color: #ff4f42; text-shadow: 0 0 18px rgba(255,60,40,0.45); }
+  .rr-role-sub { font-size: 12.5px; color: #ddd0b8; line-height: 1.45; margin-bottom: 12px; }
+  .rr-allies {
+    padding: 8px 10px; margin: 0 0 12px; background: rgba(140, 26, 20, 0.28);
+    border: 1px solid rgba(224, 82, 66, 0.45); font-size: 11.5px; color: #ffd4cc;
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .rr-dismiss { font-size: 10px; letter-spacing: 1.8px; color: rgba(217,180,108,0.65); margin-top: 4px; }
+  @keyframes rrFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rrUnfold { from { opacity: 0; transform: translateY(22px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes rrSealPop { 0% { transform: scale(1.35) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
   #policy-flash {
     position: fixed; inset: 0; pointer-events: none; z-index: 42; opacity: 0;
     transition: opacity 0.12s ease-out;
@@ -608,7 +654,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v2.5 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v2.6 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -737,13 +783,13 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v2.5</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v2.6</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
     <span class="stat-chip comm" id="hud-comm">☭ 0/6</span>
     <span class="stat-chip" id="hud-deck">Deck 17</span>
-    <span class="stat-chip white mob-hide" id="hud-w-claimed" title="White policies claimed seen by Secretaries (current deck cycle / total)">★ Seen: 0</span>
+    <span class="stat-chip white mob-hide" id="hud-w-claimed" title="White policies reported by Secretaries">★ Reported: 0</span>
     <span class="stat-chip" id="hud-tracker">Tracker 0/3</span>
     <span class="stat-chip sz hidden mob-hide" id="hud-sz">STALIN ZONE</span>
     <span class="stat-chip hidden" id="hud-spectators" title="Spectators watching — click to view" style="cursor:pointer;color:#f2d593;border-color:rgba(217,180,108,0.45);">👁 0</span>
@@ -779,7 +825,7 @@
 <div id="mobile-menu-pop" class="hidden">
   <div class="mob-menu-meta">
     <div><span class="mk">Phase</span><span class="mv" id="mob-meta-phase">R1</span></div>
-    <div><span class="mk">Deck / ★ Seen</span><span class="mv" id="mob-meta-deck">17 · ★ 0</span></div>
+    <div><span class="mk">Deck / ★ Reported</span><span class="mv" id="mob-meta-deck">17 · ★ 0</span></div>
     <div><span class="mk">Secretary</span><span class="mv" id="mob-meta-sec">—</span></div>
     <div><span class="mk">Premier</span><span class="mv" id="mob-meta-prem">Choosing…</span></div>
     <div id="mob-meta-room-wrap" class="hidden" style="grid-column:1/-1;"><span class="mk">Room Code (tap to copy)</span><span class="mv" id="mob-meta-room" style="cursor:pointer;">-----</span></div>
@@ -814,12 +860,7 @@
 <!-- Event Announcement Toast -->
 <div id="event-toast" class="hidden" aria-live="polite"></div>
 
-<!-- Bottom-Left Current Government & Card Count Plaque -->
-<div id="gov-plaque" class="hidden">
-  <div class="gov-row"><span class="gov-k">SEC</span><span class="gov-v sec" id="gov-sec-name">—</span></div>
-  <div class="gov-row"><span class="gov-k">PREM</span><span class="gov-v prem" id="gov-prem-name">Choosing…</span></div>
-  <div class="gov-row"><span class="gov-k">★</span><span class="gov-v white" id="gov-w-seen">0 (Cycle 0/6)</span></div>
-</div>
+
 
 <!-- Secret Role Dossier -->
 <div id="role-popover" class="hidden"></div>
@@ -855,7 +896,7 @@
     <div class="emblem">☭</div>
     <h1 class="start-title">Sneaky Stalin</h1>
     <div class="start-sub">Social Deduction Behind the Iron Curtain — 1st-Person 3D Tabletop</div>
-    <div><span class="ver-badge">v2.5</span></div>
+    <div><span class="ver-badge">v2.6</span></div>
 
     <!-- Main Entry View -->
     <div id="view-entry">
@@ -976,7 +1017,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.5</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v2.6</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1027,6 +1068,16 @@
 
 <!-- Game Over Modal -->
 <div id="policy-flash"></div>
+<div id="role-reveal-overlay" class="hidden" title="Click to dismiss">
+  <div class="rr-dossier" id="rr-card">
+    <div class="rr-stamp-top">TOP SECRET · PERSONAL DOSSIER</div>
+    <div class="rr-seal" id="rr-seal">★</div>
+    <div class="rr-role-title" id="rr-role-title">WHITE</div>
+    <div class="rr-role-sub" id="rr-role-sub">Enact 5 White policies or eliminate Stalin.</div>
+    <div class="rr-allies hidden" id="rr-allies"></div>
+    <div class="rr-dismiss">CLICK ANYWHERE TO CONTINUE</div>
+  </div>
+</div>
 <div class="modal-backdrop hidden" id="gameover-modal">
   <div class="start-card" style="width:min(480px,100%);text-align:left;">
     <h1 id="go-title" style="margin:0 0 4px;font-size:24px;color:var(--gold-bright);">Match Over</h1>
@@ -2002,11 +2053,23 @@
       ctx.fillStyle = '#e8c476'; ctx.beginPath(); ctx.arc(rx, ry, 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#4a3210'; ctx.lineWidth = 1.5; ctx.stroke();
     });
-    // Flanking emblems + engraved serif title
-    ctx.fillStyle = '#d9b46c'; ctx.font = 'bold 28px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(emblem, 58, 65); ctx.fillText(emblem, 454, 65);
-    ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.font = 'bold 46px Georgia, serif'; ctx.fillText(text, 258, 68);
-    ctx.fillStyle = fg; ctx.fillText(text, 256, 65);
+    // High-contrast flanking emblems + crisp bold title
+    ctx.fillStyle = '#f0cc78'; ctx.font = 'bold 30px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(emblem, 52, 65); ctx.fillText(emblem, 460, 65);
+    ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.font = 'bold 54px Georgia, serif'; ctx.fillText(text, 258, 68);
+    ctx.fillStyle = '#fff3d1'; ctx.fillText(text, 256, 65);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makePlaqueTopTexture(roleTitle, playerName, accentHex) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#140c08'; ctx.fillRect(0, 0, 512, 128);
+    ctx.strokeStyle = accentHex; ctx.lineWidth = 6; ctx.strokeRect(5, 5, 502, 118);
+    ctx.fillStyle = accentHex; ctx.font = 'bold 24px Oswald, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(roleTitle, 256, 36);
+    ctx.fillStyle = '#fff5dc'; ctx.font = 'bold 48px Georgia, serif';
+    ctx.fillText((playerName || '—').toUpperCase().slice(0, 14), 256, 86);
     return new THREE.CanvasTexture(c);
   }
 
@@ -2143,7 +2206,7 @@
             const osc = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
             osc.type = 'triangle'; osc.frequency.setValueAtTime(cb, now);
             flt.type = 'lowpass'; flt.frequency.value = 260;
-            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.16, now + 0.035);
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.24, now + 0.035);
             g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
             osc.connect(flt); flt.connect(g); g.connect(this.musicGain); osc.start(now); osc.stop(now + 0.76);
           }
@@ -2153,7 +2216,7 @@
             const mo = this.ctx.createOscillator(), mf = this.ctx.createBiquadFilter(), mg = this.ctx.createGain();
             mo.type = 'triangle'; mo.frequency.setValueAtTime(cm, now + 0.01);
             mf.type = 'lowpass'; mf.frequency.value = 1050;
-            mg.gain.setValueAtTime(0.001, now + 0.01); mg.gain.linearRampToValueAtTime(0.058, now + 0.028);
+            mg.gain.setValueAtTime(0.001, now + 0.01); mg.gain.linearRampToValueAtTime(0.092, now + 0.028);
             mg.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
             mo.connect(mf); mf.connect(mg); mg.connect(this.musicGain); mo.start(now + 0.01); mo.stop(now + 0.45);
           }
@@ -2165,7 +2228,7 @@
               o.type = 'sine'; o.frequency.setValueAtTime(cf, now + ci * 0.025);
               flt.type = 'lowpass'; flt.frequency.value = 640;
               g.gain.setValueAtTime(0.001, now + ci * 0.025);
-              g.gain.linearRampToValueAtTime(0.056, now + ci * 0.025 + 0.14);
+              g.gain.linearRampToValueAtTime(0.088, now + ci * 0.025 + 0.14);
               g.gain.exponentialRampToValueAtTime(0.001, now + 2.0);
               o.connect(flt); flt.connect(g); g.connect(this.musicGain);
               o.start(now + ci * 0.025); o.stop(now + 2.1);
@@ -2283,6 +2346,17 @@
             tg.gain.exponentialRampToValueAtTime(0.001, now + hd + 0.23);
             th.connect(tg); tg.connect(this.musicGain); th.start(now + hd); th.stop(now + hd + 0.25);
           });
+        }
+        // Subtle distant muffled wind/rain outside the Kremlin hall during Stalin Zone
+        if (dramatic && st % 6 === 0) {
+          const wb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 2.8), this.ctx.sampleRate);
+          const wd = wb.getChannelData(0);
+          for (let i = 0; i < wd.length; i++) wd[i] = (Math.random() * 2 - 1) * Math.sin((i / wd.length) * Math.PI);
+          const ws = this.ctx.createBufferSource(); ws.buffer = wb;
+          const wf = this.ctx.createBiquadFilter(); wf.type = 'bandpass';
+          wf.frequency.setValueAtTime(280, now); wf.frequency.linearRampToValueAtTime(420, now + 1.4); wf.frequency.linearRampToValueAtTime(240, now + 2.8); wf.Q.value = 2.2;
+          const wg = this.ctx.createGain(); wg.gain.setValueAtTime(0.001, now); wg.gain.linearRampToValueAtTime(0.022, now + 1.0); wg.gain.exponentialRampToValueAtTime(0.001, now + 2.75);
+          ws.connect(wf); wf.connect(wg); wg.connect(this.musicGain); ws.start(now);
         }
         // Bowed low-brass / viola ominous swells (every 4 steps in SZ, every 6 steps pre-SZ)
         if ((dramatic && st % 4 === 0) || (!dramatic && st % 6 === 3)) {
@@ -2404,27 +2478,57 @@
         const cg = ctx.createGain(); cg.gain.setValueAtTime(0.09, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
         cl.connect(cf); cf.connect(cg); cg.connect(bus); cl.start(now);
       } else if (type === 'policyW') {
-        // Authentic 1950s heavy wooden desk stamp + parchment wax-seal press + warm muted low horn fifth (no bright modern chime)
-        const thud = ctx.createOscillator(), tg = ctx.createGain();
-        thud.type = 'sine'; thud.frequency.setValueAtTime(116, now); thud.frequency.exponentialRampToValueAtTime(36, now + 0.22);
-        tg.gain.setValueAtTime(0.28, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        thud.connect(tg); tg.connect(bus); thud.start(now); thud.stop(now + 0.30);
-        const press = mkNoise(0.09, 0.028);
-        const pf = ctx.createBiquadFilter(); pf.type = 'bandpass'; pf.frequency.setValueAtTime(420, now); pf.Q.value = 1.3;
-        const pg = ctx.createGain(); pg.gain.setValueAtTime(0.13, now); pg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        press.connect(pf); pf.connect(pg); pg.connect(bus); press.start(now);
-        // Dusty low Soviet brass/horn open fifth (D3 + A3) with tape pitch-drift
-        [146.83, 220.0, 293.66].forEach((f, idx) => {
-          const o = ctx.createOscillator(), g = ctx.createGain(), flt = ctx.createBiquadFilter();
-          o.type = idx < 2 ? 'sawtooth' : 'triangle';
-          o.frequency.setValueAtTime(f * (idx === 1 ? 0.998 : 1.0), now + 0.05);
-          o.frequency.linearRampToValueAtTime(f * 0.995, now + 0.95);
-          flt.type = 'lowpass'; flt.frequency.setValueAtTime(360, now + 0.05); flt.frequency.exponentialRampToValueAtTime(175, now + 0.95);
-          g.gain.setValueAtTime(0.001, now + 0.05);
-          g.gain.linearRampToValueAtTime(0.068 / (1 + idx * 0.45), now + 0.14);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 1.02);
+        // Pure 1950s mechanical archival oak rubber-stamp + dry blotter press + brass desk-latch clack (zero synth chime)
+        const oak = ctx.createOscillator(), og = ctx.createGain();
+        oak.type = 'sine'; oak.frequency.setValueAtTime(108, now); oak.frequency.exponentialRampToValueAtTime(34, now + 0.19);
+        og.gain.setValueAtTime(0.32, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        oak.connect(og); og.connect(bus); oak.start(now); oak.stop(now + 0.26);
+        // Crisp wooden impact body
+        const knock = mkNoise(0.055, 0.016);
+        const kf = ctx.createBiquadFilter(); kf.type = 'bandpass'; kf.frequency.value = 340; kf.Q.value = 1.6;
+        const kg = ctx.createGain(); kg.gain.setValueAtTime(0.22, now); kg.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        knock.connect(kf); kf.connect(kg); kg.connect(bus); knock.start(now);
+        // Dry blotter paper lift / ink seal release 90ms later
+        const lift = mkNoise(0.10, 0.032);
+        const lf = ctx.createBiquadFilter(); lf.type = 'bandpass'; lf.frequency.setValueAtTime(640, now + 0.085); lf.Q.value = 1.4;
+        const lg = ctx.createGain(); lg.gain.setValueAtTime(0.001, now + 0.085); lg.gain.linearRampToValueAtTime(0.11, now + 0.10); lg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        lift.connect(lf); lf.connect(lg); lg.connect(bus); lift.start(now + 0.085);
+        // Subtle warm mechanical brass-latch double click (authoritative, dusty, non-musical)
+        const latch = mkNoise(0.024, 0.008);
+        const laf = ctx.createBiquadFilter(); laf.type = 'bandpass'; laf.frequency.value = 1080; laf.Q.value = 2.8;
+        const lag = ctx.createGain(); lag.gain.setValueAtTime(0.095, now + 0.14); lag.gain.exponentialRampToValueAtTime(0.001, now + 0.165);
+        latch.connect(laf); laf.connect(lag); lag.connect(bus); latch.start(now + 0.14);
+      } else if (type === 'cnsConfirm') {
+        // Warm, subtle old-school brass relief double-note when Premier is Confirmed Not Stalin in Stalin Zone
+        [220.0, 293.66].forEach((f, idx) => {
+          const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, now + idx * 0.11);
+          flt.type = 'lowpass'; flt.frequency.value = 620;
+          g.gain.setValueAtTime(0.001, now + idx * 0.11);
+          g.gain.linearRampToValueAtTime(0.075, now + idx * 0.11 + 0.035);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.58);
           o.connect(flt); flt.connect(g); g.connect(bus);
-          o.start(now + 0.05); o.stop(now + 1.08);
+          o.start(now + idx * 0.11); o.stop(now + idx * 0.11 + 0.62);
+        });
+      } else if (type === 'execStalin') {
+        // Triumphant Soviet/Imperial brass chord when Stalin is eliminated
+        [146.83, 220.0, 293.66, 369.99].forEach((f, i) => {
+          const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = i < 2 ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(f, now + i * 0.04);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(920, now); flt.frequency.exponentialRampToValueAtTime(380, now + 1.35);
+          g.gain.setValueAtTime(0.001, now + i * 0.04); g.gain.linearRampToValueAtTime(0.088 / (1 + i * 0.2), now + i * 0.04 + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+          o.connect(flt); flt.connect(g); g.connect(bus); o.start(now + i * 0.04); o.stop(now + 1.5);
+        });
+      } else if (type === 'execMiss') {
+        // Dismal low minor brass & dark bell toll when an executed player was NOT Stalin
+        [110.0, 130.81, 155.56].forEach((f, i) => {
+          const o = ctx.createOscillator(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, now); o.frequency.linearRampToValueAtTime(f * 0.96, now + 1.35);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(340, now); flt.frequency.exponentialRampToValueAtTime(140, now + 1.35);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.078 / (1 + i * 0.25), now + 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.42);
+          o.connect(flt); flt.connect(g); g.connect(bus); o.start(now); o.stop(now + 1.48);
         });
       } else if (type === 'plaqueSlide') {
         // Heavy brass-and-mahogany nameplate sliding across felt & settling onto the oak table
@@ -3617,9 +3721,78 @@
         add(new THREE.BoxGeometry(7.95, 0.16, 0.30), trimWood, 9.10, 0.16);
         add(new THREE.BoxGeometry(7.95, 0.09, 0.34), brass, 8.76, 0.18);
         add(new THREE.BoxGeometry(7.95, 0.08, 0.32), brass, 9.18, 0.18);
-        // Alternating Soviet (☭) & White Russia banners
-        add(new THREE.PlaneGeometry(1.75, 4.3), (w % 2 ? bannerMat : whiteBannerMat), 5.05, 0.06);
-        add(new THREE.BoxGeometry(1.95, 0.08, 0.08), brass, 7.22, 0.08);
+        if (w === 4) {
+          // GRAND KREMLIN WINDOW looking out over midnight Moscow & Spasskaya Tower
+          const winCan = document.createElement('canvas'); winCan.width = 512; winCan.height = 640;
+          const wx2 = winCan.getContext('2d');
+          const sky = wx2.createLinearGradient(0, 0, 0, 640);
+          sky.addColorStop(0, '#070b18'); sky.addColorStop(0.55, '#131d36'); sky.addColorStop(1, '#261a26');
+          wx2.fillStyle = sky; wx2.fillRect(0, 0, 512, 640);
+          // Moon & misty clouds
+          const moon = wx2.createRadialGradient(130, 120, 6, 130, 120, 78);
+          moon.addColorStop(0, 'rgba(255,244,210,0.85)'); moon.addColorStop(0.3, 'rgba(180,205,240,0.22)'); moon.addColorStop(1, 'rgba(0,0,0,0)');
+          wx2.fillStyle = moon; wx2.fillRect(0, 0, 300, 260);
+          // Distant Moscow skyline & Kremlin fortress wall silhouette
+          wx2.fillStyle = '#0c0a12';
+          wx2.fillRect(0, 460, 512, 180);
+          for (let cr = 0; cr < 512; cr += 28) wx2.fillRect(cr, 446, 16, 16);
+          // Spasskaya Tower silhouette + illuminated clock face + glowing ruby Kremlin star!
+          wx2.fillStyle = '#120d16';
+          wx2.fillRect(216, 265, 80, 200);
+          wx2.fillRect(226, 215, 60, 55);
+          wx2.beginPath(); wx2.moveTo(224, 218); wx2.lineTo(256, 118); wx2.lineTo(288, 218); wx2.closePath(); wx2.fill();
+          // Cathedral onion domes flanking the tower
+          [[115, 360, 32], [160, 385, 24], [355, 370, 30], [405, 390, 22]].forEach(([dx, dy, dr]) => {
+            wx2.fillStyle = '#140f1a';
+            wx2.fillRect(dx - dr * 0.65, dy, dr * 1.3, 110);
+            wx2.beginPath(); wx2.arc(dx, dy, dr, 0, Math.PI * 2); wx2.fill();
+            wx2.beginPath(); wx2.moveTo(dx - dr * 0.45, dy - dr * 0.6); wx2.lineTo(dx, dy - dr * 1.65); wx2.lineTo(dx + dr * 0.45, dy - dr * 0.6); wx2.closePath(); wx2.fill();
+          });
+          // Glowing golden clock dial on Spasskaya Tower
+          wx2.fillStyle = '#f2cc72'; wx2.beginPath(); wx2.arc(256, 305, 18, 0, Math.PI * 2); wx2.fill();
+          wx2.strokeStyle = '#1a1108'; wx2.lineWidth = 3; wx2.beginPath(); wx2.moveTo(256, 305); wx2.lineTo(256, 293); wx2.moveTo(256, 305); wx2.lineTo(265, 309); wx2.stroke();
+          // Glowing Ruby Kremlin Star at spire tip!
+          const stGlow = wx2.createRadialGradient(256, 108, 2, 256, 108, 34);
+          stGlow.addColorStop(0, 'rgba(255,65,45,1)'); stGlow.addColorStop(0.4, 'rgba(220,24,18,0.55)'); stGlow.addColorStop(1, 'rgba(220,24,18,0)');
+          wx2.fillStyle = stGlow; wx2.fillRect(216, 68, 80, 80);
+          wx2.fillStyle = '#ff4433'; wx2.font = 'bold 26px sans-serif'; wx2.textAlign = 'center'; wx2.textBaseline = 'middle'; wx2.fillText('★', 256, 108);
+          const winMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(winCan) });
+          add(new THREE.PlaneGeometry(3.6, 4.9), winMat, 5.15, 0.05);
+          // Heavy carved mahogany window surround & mullions
+          add(new THREE.BoxGeometry(4.0, 0.24, 0.22), darkOak, 7.68, 0.12);
+          add(new THREE.BoxGeometry(4.0, 0.22, 0.24), darkOak, 2.62, 0.12);
+          [-1.88, 1.88].forEach(wx => add(new THREE.BoxGeometry(0.24, 5.15, 0.22), darkOak, 5.15, 0.12, wx));
+          add(new THREE.BoxGeometry(0.10, 4.9, 0.14), trimWood, 5.15, 0.10, 0);
+          [4.2, 6.0].forEach(wy => add(new THREE.BoxGeometry(3.6, 0.09, 0.14), trimWood, wy, 0.10, 0));
+          add(new THREE.BoxGeometry(4.15, 0.09, 0.26), brass, 7.82, 0.14);
+        } else if (w === 9) {
+          // MAGNIFICENT DOUBLE SOVIET STATE HALL DOORS
+          add(new THREE.BoxGeometry(3.7, 5.9, 0.16), darkOak, 2.95, 0.08);
+          [-0.86, 0.86].forEach(dx => {
+            add(new THREE.BoxGeometry(1.52, 5.4, 0.12), trimWood, 2.82, 0.15, dx);
+            [1.45, 3.85].forEach(py => {
+              add(new THREE.BoxGeometry(1.12, 1.85, 0.08), darkOak, py, 0.20, dx);
+              add(new THREE.BoxGeometry(1.18, 1.92, 0.04), brass, py, 0.18, dx);
+            });
+          });
+          // Twin polished brass door handles
+          [-0.18, 0.18].forEach(hx => {
+            add(new THREE.BoxGeometry(0.06, 0.62, 0.14), brass, 2.55, 0.26, hx);
+          });
+          // Fluted side pilasters & grand pediment crown above the doors
+          [-2.02, 2.02].forEach(px => {
+            add(new THREE.BoxGeometry(0.36, 6.2, 0.24), darkOak, 3.1, 0.14, px);
+            add(new THREE.BoxGeometry(0.12, 5.9, 0.26), brass, 3.1, 0.16, px);
+          });
+          add(new THREE.BoxGeometry(4.55, 0.36, 0.32), darkOak, 6.18, 0.18);
+          add(new THREE.BoxGeometry(4.65, 0.10, 0.36), brass, 6.38, 0.20);
+          add(new THREE.BoxGeometry(2.6, 0.55, 0.24), trimWood, 6.68, 0.16);
+          add(new THREE.BoxGeometry(0.45, 0.45, 0.26), brass, 6.68, 0.18);
+        } else {
+          // Alternating Soviet (☭) & White Russia banners
+          add(new THREE.PlaneGeometry(1.75, 4.3), (w % 2 ? bannerMat : whiteBannerMat), 5.05, 0.06);
+          add(new THREE.BoxGeometry(1.95, 0.08, 0.08), brass, 7.22, 0.08);
+        }
 
         // Twin wall sconces flanking each banner with independently flickering candles
         [-2.45, 2.45].forEach(sx => {
@@ -3630,6 +3803,24 @@
         });
         this.scene.add(wall);
       }
+
+      // Drifting warm dust motes / smoky haze caught in the chandelier cone of light
+      const dustCount = 72;
+      const dustPos = new Float32Array(dustCount * 3);
+      this.dustSeeds = [];
+      for (let d = 0; d < dustCount; d++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.sqrt(Math.random()) * 5.6;
+        dustPos[d * 3] = Math.cos(ang) * rad;
+        dustPos[d * 3 + 1] = 0.6 + Math.random() * 4.4;
+        dustPos[d * 3 + 2] = Math.sin(ang) * rad;
+        this.dustSeeds.push({ sp: 0.18 + Math.random() * 0.28, ph: Math.random() * 6.28, rx: 0.15 + Math.random() * 0.25 });
+      }
+      const dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+      const dustMat = new THREE.PointsMaterial({ map: flameHaloTex, color: 0xffd79a, size: 0.13, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
+      this.dustMotes = new THREE.Points(dustGeo, dustMat);
+      this.scene.add(this.dustMotes);
 
       // 3 pooled flickering warm wall lights around the perimeter (keeps 60 FPS on mobile!)
       for (let wl = 0; wl < 3; wl++) {
@@ -3853,12 +4044,19 @@
           const cap = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.22, 0.24), trimBrass);
           cap.position.set(sx, 0.03, 0); g.add(cap);
         });
-        // Engraved front & back metallic nameplates
-        const plateMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.34, metalness: 0.32 });
-        const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 0.20), plateMat);
+        // Engraved front, back & top (player name!) metallic nameplates
+        const plateMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.28, metalness: 0.22 });
+        const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.20), plateMat);
         frontPlate.position.set(0, 0.03, 0.114); g.add(frontPlate);
-        const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.10, 0.20), plateMat);
+        const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.20), plateMat);
         backPlate.position.set(0, 0.03, -0.114); backPlate.rotation.y = Math.PI; g.add(backPlate);
+        const topPlateMat = new THREE.MeshStandardMaterial({ map: makePlaqueTopTexture('', '—', '#e0ba68'), roughness: 0.32, metalness: 0.20 });
+        const topPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.21), topPlateMat);
+        topPlate.rotation.x = -Math.PI / 2;
+        topPlate.position.set(0, 0.164, 0);
+        g.add(topPlate);
+        g.userData.topPlateMat = topPlateMat;
+        g.userData.lastLabel = '';
         return g;
       };
       this.secPlaque = buildDeskPlaque(this.tex.secPlaque, 0xd4a94e);
@@ -4886,6 +5084,40 @@
     },
 
     seatReactions: {},
+    triggerExecution(shooterSeat, targetSeat, wasStalin) {
+      if (!this.seatMeshes[shooterSeat] || !this.seatMeshes[targetSeat]) return;
+      const sm = this.seatMeshes[shooterSeat];
+      const rig = sm.userData.bodyGroup && sm.userData.bodyGroup.userData && sm.userData.bodyGroup.userData.rig;
+      // Build temporary blocky vintage revolver + muzzle flash attached to shooter's right elbow/hand
+      let gunGroup = null, muzzleFlash = null, muzzleLight = null;
+      if (rig && rig.armR && rig.armR.elbow) {
+        gunGroup = new THREE.Group();
+        const ironM = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, metalness: 0.82, roughness: 0.32 });
+        const gripM = new THREE.MeshStandardMaterial({ color: 0x4a2915, roughness: 0.65 });
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.06, 0.34), ironM);
+        barrel.position.set(0, 0.04, 0.18);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.09, 8), ironM);
+        cyl.rotation.x = Math.PI / 2; cyl.position.set(0, 0.02, 0.05);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.07), gripM);
+        grip.position.set(0, -0.05, -0.02); grip.rotation.x = 0.28;
+        muzzleFlash = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: 0xffd26a, transparent: true, opacity: 0 }));
+        muzzleFlash.position.set(0, 0.04, 0.38);
+        muzzleLight = new THREE.PointLight(0xffaa33, 0, 6);
+        muzzleLight.position.set(0, 0.04, 0.42);
+        gunGroup.add(barrel, cyl, grip, muzzleFlash, muzzleLight);
+        gunGroup.position.set(0, -0.34, 0.06);
+        gunGroup.rotation.x = Math.PI / 2;
+        rig.armR.elbow.add(gunGroup);
+      }
+      this.activeExec = {
+        shooter: shooterSeat, target: targetSeat, wasStalin: !!wasStalin,
+        elapsed: 0, dur: 1.35, fired: false,
+        gunGroup, muzzleFlash, muzzleLight,
+        targetPos: this.seatPositions[targetSeat].clone()
+      };
+      this.execDimTime = 0;
+    },
+
     triggerReaction(seatIdx, type, delayMs = 0, targetSeat = -1) {
       if (seatIdx < 0 || !this.seatMeshes || !this.seatMeshes[seatIdx]) return;
       const dur = (type === 'glare' || type === 'slump') ? 1.85 : 1.45;
@@ -5088,17 +5320,28 @@
       const xs = [-0.95, -0.32, 0.32, 0.95];
       this.trackerPawn.userData.targetX = xs[Math.min(3, G.tracker)];
 
-      const secPos = this.seatPositions[G.sec];
-      if (secPos) {
-        const p = secPos.clone().multiplyScalar(0.56);
+      if (G.sec !== null && this.seatPositions[G.sec]) {
+        const p = this.seatPositions[G.sec].clone().multiplyScalar(0.56);
         this.secPlaque.userData.targetPos = new THREE.Vector3(p.x, 0.15, p.z);
         this.secPlaque.lookAt(0, 0.15, 0);
+        const sName = G.players[G.sec]?.name || '';
+        if (this.secPlaque.userData.topPlateMat && this.secPlaque.userData.lastLabel !== sName) {
+          this.secPlaque.userData.lastLabel = sName;
+          this.secPlaque.userData.topPlateMat.map = makePlaqueTopTexture('★ SECRETARY', sName, '#e5bd67');
+          this.secPlaque.userData.topPlateMat.needsUpdate = true;
+        }
       }
       if (G.prem !== null && this.seatPositions[G.prem]) {
         this.premPlaque.visible = true;
         const p = this.seatPositions[G.prem].clone().multiplyScalar(0.56);
         this.premPlaque.userData.targetPos = new THREE.Vector3(p.x, 0.15, p.z);
         this.premPlaque.lookAt(0, 0.15, 0);
+        const pName = G.players[G.prem]?.name || '';
+        if (this.premPlaque.userData.topPlateMat && this.premPlaque.userData.lastLabel !== pName) {
+          this.premPlaque.userData.lastLabel = pName;
+          this.premPlaque.userData.topPlateMat.map = makePlaqueTopTexture('❖ PREMIER', pName, '#e07a62');
+          this.premPlaque.userData.topPlateMat.needsUpdate = true;
+        }
       } else {
         this.premPlaque.visible = false;
       }
@@ -5280,8 +5523,44 @@
       }
       const commCount = (typeof G !== 'undefined' && G.players && G.players.length) ? (G.comm || 0) : 0;
       const inSZRoom = commCount >= 3;
-      const targetExp = 0.90 - Math.min(5, commCount) * 0.025;
-      if (this.renderer) this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * 0.04;
+      if (this.execDimTime > 0) this.execDimTime = Math.max(0, this.execDimTime - 0.016);
+      const execDim = this.execDimTime > 0 ? 0.42 * (this.execDimTime / 0.85) : 0;
+      const targetExp = Math.max(0.32, 0.90 - Math.min(5, commCount) * 0.025 - execDim);
+      if (this.renderer) this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * (this.execDimTime > 0 ? 0.25 : 0.04);
+
+      if (this.dustMotes && this.dustSeeds) {
+        const dp = this.dustMotes.geometry.attributes.position;
+        for (let d = 0; d < this.dustSeeds.length; d++) {
+          const sd = this.dustSeeds[d];
+          let y = dp.getY(d) + sd.sp * 0.004;
+          if (y > 5.0) y = 0.6;
+          dp.setY(d, y);
+          dp.setX(d, dp.getX(d) + Math.sin(t * 0.5 + sd.ph) * 0.0018);
+        }
+        dp.needsUpdate = true;
+      }
+
+      if (this.activeExec) {
+        const ex = this.activeExec;
+        ex.elapsed += 0.016;
+        if (!ex.fired && ex.elapsed >= 0.42) {
+          ex.fired = true;
+          AUDIO.playFoley('execute');
+          this.shakeTime = 0.42;
+          this.execDimTime = 0.85;
+          if (ex.muzzleFlash) ex.muzzleFlash.material.opacity = 1;
+          if (ex.muzzleLight) ex.muzzleLight.intensity = 4.5;
+          setTimeout(() => AUDIO.playFoley(ex.wasStalin ? 'execStalin' : 'execMiss'), 520);
+        }
+        if (ex.fired) {
+          if (ex.muzzleFlash) ex.muzzleFlash.material.opacity *= 0.65;
+          if (ex.muzzleLight) ex.muzzleLight.intensity *= 0.65;
+        }
+        if (ex.elapsed >= ex.dur) {
+          if (ex.gunGroup && ex.gunGroup.parent) ex.gunGroup.parent.remove(ex.gunGroup);
+          this.activeExec = null;
+        }
+      }
       if (this.flickerLights && this.flickerLights.length) {
         const erratic = inSZRoom ? 1.45 : 1.0;
         const dimFactor = 1.0 - Math.min(5, commCount) * 0.035;
@@ -5451,6 +5730,22 @@
                   tEY = rRest.ey + yawToTgt * 0.25 * k;
                 }
               }
+            }
+
+            // Physical 3D Execution aim & recoil pose
+            if (this.activeExec && this.activeExec.shooter === i) {
+              const ex = this.activeExec;
+              const locT = m.worldToLocal(ex.targetPos.clone());
+              const aimYaw = Math.max(-1.05, Math.min(1.05, Math.atan2(locT.x, Math.max(0.25, locT.z))));
+              const raise = Math.min(1, ex.elapsed / 0.34) * (ex.elapsed > ex.dur - 0.3 ? Math.max(0, (ex.dur - ex.elapsed) / 0.3) : 1);
+              const recoil = ex.fired && ex.elapsed < 0.62 ? Math.sin(((ex.elapsed - 0.42) / 0.20) * Math.PI) * 0.28 : 0;
+              targetLeanX += 0.16 * raise;
+              targetHeadY = aimYaw * 0.88;
+              targetHeadX = -0.05 * raise;
+              tSX = rRest.sx - (1.42 + recoil) * raise;
+              tSY = aimYaw * 0.78 * raise;
+              tSZ = rRest.sz - 0.10 * raise;
+              tEX = rRest.ex + 1.15 * raise;
             }
 
             // Hold-cards pose when this seat is actively holding secret policies
@@ -5707,14 +6002,27 @@
     observeGovernment(sec, prem, enacted, secClaim, premClaim, conflict) {
       const remW = Math.max(0, 6 - G.white), remC = Math.max(0, 11 - G.comm), tot = Math.max(3, remW + remC);
       const p3C = comb(remC, 3) / Math.max(1, comb(tot, 3));
-      if (enacted === 'W') { this.whitePassed[sec] = (this.whitePassed[sec] || 0) + 1; this.whitePassed[prem] = (this.whitePassed[prem] || 0) + 1; }
+      if (enacted === 'W') {
+        // Passing a lone White (2C1W) as Secretary is strong trustworthy evidence (easiest spot to bury a White & claim 3C)
+        const secBonus = secClaim === '2C1W' ? 1.55 : 1.0;
+        this.whitePassed[sec] = (this.whitePassed[sec] || 0) + secBonus;
+        this.whitePassed[prem] = (this.whitePassed[prem] || 0) + 1;
+      }
       if (secClaim === '3C') this.cycleClaims3C.push(sec);
       this.cycleClaimedW += (secClaim === '3W' ? 3 : secClaim === '1C2W' ? 2 : secClaim === '2C1W' ? 1 : 0);
       if (conflict) this.feuds.push({ a: sec, b: prem, round: G.round });
 
       this.updateAll(hyp => {
         const sE = this.isEvil(hyp, sec), pE = this.isEvil(hyp, prem);
-        if (enacted === 'W') return (!sE && !pE) ? 1.42 : (sE && pE) ? 0.45 : 0.94;
+        if (enacted === 'W') {
+          if (secClaim === '2C1W') {
+            if (!sE && !pE) return 1.68;
+            if (!sE && pE) return 1.24;
+            if (sE && !pE) return 0.62;
+            return 0.36;
+          }
+          return (!sE && !pE) ? 1.42 : (sE && pE) ? 0.45 : 0.94;
+        }
         if (conflict) return (!sE && !pE) ? 0.025 : (sE && pE) ? 0.55 : 1.42;
         if (secClaim === '3C') {
           const natural = Math.max(0.08, Math.min(0.45, p3C));
@@ -6806,7 +7114,7 @@
       document.getElementById('setup-modal').classList.add('hidden');
       document.getElementById('gameover-modal').classList.add('hidden');
       document.getElementById('top-bar').classList.remove('hidden');
-      document.getElementById('gov-plaque').classList.remove('hidden');
+      
       document.getElementById('action-dock').classList.remove('hidden');
       const drawerEl = document.getElementById('side-drawer');
       drawerEl.classList.remove('hidden');
@@ -6859,8 +7167,7 @@
       UI.switchDrawerTab(this.mode === 'watch' ? 'brain' : 'dossiers');
       UI.renderRolePopover();
       if (this.mode !== 'watch') {
-        document.getElementById('role-popover').classList.remove('hidden');
-        setTimeout(() => document.getElementById('role-popover').classList.add('hidden'), 5500);
+        UI.showCinematicRoleReveal();
       }
     },
 
@@ -6985,8 +7292,7 @@
         SCENE.rebuildMatchProps(this.players.length, this.mySeatIdx);
         SCENE.setCameraPreset(SCENE.camMode || 'room');
         UI.renderRolePopover();
-        document.getElementById('role-popover').classList.remove('hidden');
-        setTimeout(() => document.getElementById('role-popover').classList.add('hidden'), 5500);
+        UI.showCinematicRoleReveal();
       } else {
         this.players.forEach((p, idx) => {
           if (JSON.stringify(p.avatar || null) !== prevAvatarSigs[idx]) SCENE.rebuildSeatAvatar(idx);
@@ -7068,7 +7374,7 @@
       document.getElementById('role-popover').classList.add('hidden');
       document.getElementById('turn-timer-hud').classList.add('hidden');
       document.getElementById('event-toast').classList.add('hidden');
-      document.getElementById('gov-plaque').classList.add('hidden');
+      
       document.getElementById('top-bar').classList.add('hidden');
       document.getElementById('action-dock').classList.add('hidden');
       document.getElementById('side-drawer').classList.add('hidden');
@@ -7437,8 +7743,9 @@
         fx.list.forEach(r => SCENE.triggerReaction(r.seat, r.type, r.delay || 0, r.target !== undefined ? r.target : -1));
       } else if (fx.kind === 'policyFlash') {
         UI.flashPolicyVignette(fx.card);
-        AUDIO.playFoley(fx.card === 'W' ? 'policyW' : 'policyC');
         if (fx.enteredSZ) setTimeout(() => AUDIO.playFoley('stalinZone'), 420);
+      } else if (fx.kind === 'executeAnim') {
+        SCENE.triggerExecution(fx.shooter, fx.target, !!fx.wasStalin);
       } else if (fx.kind === 'foley') {
         AUDIO.playFoley(fx.sound);
       } else if (fx.kind === 'endWin') {
@@ -7811,7 +8118,7 @@
             this.tracker = 0; this.lastSec = this.sec; this.lastPrem = this.prem;
             if (inSZ) {
               if (this.players[this.prem].role === 'S') return this.endGame('C', `Stalin (${this.players[this.prem].name}) was elected Premier in the Stalin Zone!`);
-              if (!BRAIN.cns.has(this.prem)) { BRAIN.observeCNS(this.prem); ORIG_AI.observeCNS(this.prem); this.log(`${this.players[this.prem].name} is Confirmed Not Stalin (CNS).`, 'W'); }
+              if (!BRAIN.cns.has(this.prem)) { BRAIN.observeCNS(this.prem); ORIG_AI.observeCNS(this.prem); this.emitFX({ kind: 'foley', sound: 'cnsConfirm' }); this.log(`${this.players[this.prem].name} is Confirmed Not Stalin (CNS).`, 'W'); }
             }
             this.startLegislative();
           } else {
@@ -8121,7 +8428,9 @@
         this.later(() => this.startNomination(), 480);
         return;
       } else if (pw === 'execution') {
-        tgt.alive = false; AUDIO.playFoley('execute'); SCENE.shakeTime = 0.35; SCENE.syncTableState();
+        tgt.alive = false;
+        this.emitFX({ kind: 'executeAnim', shooter: this.sec, target: targetIdx, wasStalin: tgt.role === 'S' });
+        SCENE.syncTableState();
         AUDIO.syncDeadMute();
         this.speak(this.sec, `ELIMINATING ${tgt.name}.`);
         UI.showToast(`☠ ${tgt.name.toUpperCase()} EXECUTED (VC MUTED)`, 'C');
@@ -8341,6 +8650,40 @@
       this._pfTimer = setTimeout(() => { el.className = ''; }, 560);
     },
 
+    showCinematicRoleReveal() {
+      const ov = document.getElementById('role-reveal-overlay');
+      const card = document.getElementById('rr-card');
+      const me = G.players[G.mySeatIdx];
+      if (!ov || !card || !me || !me.role || G.mode === 'watch') return;
+      const isS = me.role === 'S', isC = me.role === 'C';
+      card.className = 'rr-dossier ' + (isS ? 'role-S' : isC ? 'role-C' : 'role-W');
+      document.getElementById('rr-seal').textContent = (isS || isC) ? '☭' : '★';
+      document.getElementById('rr-role-title').textContent = isS ? 'STALIN' : isC ? 'COMMUNIST' : 'WHITE';
+      document.getElementById('rr-role-sub').textContent = isS
+        ? 'Stay hidden. Get elected Premier in the Stalin Zone, or enact 6 Communist policies.'
+        : isC
+          ? 'Protect Stalin and sabotage the council. Enact 6 Communist policies or elect Stalin in the Stalin Zone.'
+          : 'Root out the conspiracy. Enact 5 White policies or execute Stalin.';
+      const alliesBox = document.getElementById('rr-allies');
+      const allies = NET.active && !NET.isHost
+        ? (G.myAllies || [])
+        : ((isC || (isS && G.players.length <= 6))
+            ? G.players.filter(o => o.idx !== G.mySeatIdx && o.party === 'C')
+            : []);
+      if (allies.length) {
+        alliesBox.innerHTML = 'COMRADES: ' + allies.map(a => `<strong>${a.name}</strong>${a.role === 'S' ? ' (STALIN)' : ''}`).join(' · ');
+        alliesBox.classList.remove('hidden');
+      } else {
+        alliesBox.classList.add('hidden');
+      }
+      ov.classList.remove('hidden');
+      AUDIO.playFoley('paperRustle');
+      clearTimeout(this._rrTimer);
+      const hide = () => { ov.classList.add('hidden'); clearTimeout(this._rrTimer); };
+      ov.onclick = hide;
+      this._rrTimer = setTimeout(hide, 3800);
+    },
+
     showToast(text, cls = 'sys') {
       const el = document.getElementById('event-toast');
       if (!el) return;
@@ -8356,7 +8699,7 @@
       document.getElementById('hud-white').textContent = `★ ${G.white}/5`;
       document.getElementById('hud-comm').textContent = `☭ ${G.comm}/6`;
       document.getElementById('hud-deck').textContent = `Deck ${G.deckCount !== undefined ? G.deckCount : G.deck.length}`;
-      document.getElementById('hud-w-claimed').textContent = `★ Seen: ${G.whiteClaimedSeen || 0}`;
+      document.getElementById('hud-w-claimed').textContent = `★ Reported: ${G.whiteClaimedSeen || 0}`;
       document.getElementById('hud-tracker').textContent = document.body.classList.contains('is-mobile') ? `T ${G.tracker}/3` : `Tracker ${G.tracker}/3`;
       document.getElementById('hud-sz').classList.toggle('hidden', G.comm < 3);
       const specChip = document.getElementById('hud-spectators');
@@ -8517,8 +8860,8 @@
         if (BRAIN.cns.has(i)) pills += `<span class="pill cns">CNS</span>`;
         if (!p.alive) pills += `<span class="pill dead">DEAD</span>`;
         if (feuding && p.alive) pills += `<span class="pill feud">FEUD</span>`;
-        if (BRAIN.invDeclared[i]) pills += `<span class="pill ${BRAIN.invDeclared[i].party === 'W' ? 'invW' : 'invC'}">INV:${BRAIN.invDeclared[i].party}</span>`;
-        if (allyIdxSet.has(i)) pills += `<span class="pill ally">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>`;
+
+
         if (NET.active && NET.isSpectator && NET.spectatorRevealRoles && p.role) {
           pills += p.role === 'S' ? `<span class="pill revS">STALIN</span>` : p.role === 'C' ? `<span class="pill revC">☭ COMM</span>` : `<span class="pill revW">★ WHITE</span>`;
         }
@@ -8534,7 +8877,8 @@
           : '';
         const sp = G.speeches[i];
         const bubble = sp && sp.until > now ? `<div class="speech-bubble">${sp.text}</div>` : '';
-        el.innerHTML = `${bubble}<div class="seat-name">${p.name}</div><div class="seat-meta">${pills || `<span>Dossier</span>`}</div>${voteStamp}`;
+        const allyInline = allyIdxSet.has(i) ? ` <span class="pill ally" style="margin-left:4px;vertical-align:middle;">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>` : '';
+        el.innerHTML = `${bubble}<div class="seat-name">${p.name}${allyInline}</div>${pills ? `<div class="seat-meta">${pills}</div>` : ''}${voteStamp}`;
       });
     },
 
@@ -8831,7 +9175,7 @@
     document.getElementById('role-popover').classList.add('hidden');
     document.getElementById('turn-timer-hud').classList.add('hidden');
     document.getElementById('event-toast').classList.add('hidden');
-    document.getElementById('gov-plaque').classList.add('hidden');
+    
     document.getElementById('view-lobby').classList.add('hidden');
     document.getElementById('view-entry').classList.remove('hidden');
     document.getElementById('setup-modal').classList.remove('hidden');
