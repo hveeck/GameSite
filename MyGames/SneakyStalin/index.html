@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.1</title>
+<title>SNEAKY STALIN 3D — v4.2</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -562,8 +562,8 @@
     background: rgba(0,0,0,0.25); display: block;
   }
   .skin-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-    gap: 6px; margin-top: 6px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 5px; margin-top: 6px; max-height: 295px; overflow-y: auto; padding-right: 4px;
   }
   .skin-btn {
     padding: 6px 8px; font-size: 11px; font-weight: 700; text-align: left;
@@ -1129,7 +1129,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.2 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1258,7 +1258,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.1</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.2</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1374,7 +1374,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.1</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.2</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1456,6 +1456,14 @@
             </div>
           </div>
 
+          <div class="setting-row" id="row-table-style">
+            <label class="setting-label">STYLE</label>
+            <div class="pill-row" id="style-pills">
+              <button class="pill-btn selected" data-style="classic">CLASSIC</button>
+              <button class="pill-btn" data-style="goofy">GOOFY</button>
+            </div>
+          </div>
+
           <div class="setting-row" id="row-view-style">
             <label class="setting-label">VIEW</label>
             <div class="pill-row" id="view-pills">
@@ -1510,7 +1518,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.1</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.2</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -1831,6 +1839,7 @@
     speed: 'normal',
     diff: 'advanced',
     presence: 'normie',
+    style: 'classic',
     view: '3d'
   };
 
@@ -1881,22 +1890,28 @@
     OUTFIT_COLORS: ['#263447', '#2b3a34', '#3b2c26', '#452727', '#2c2836', '#383a2c', '#1f2329', '#4a3222'],
     SKINS: [
       { id: 'custom', name: 'Custom Character', badge: 'DIY', desc: 'Your custom traits', cfg: null },
-      { id: 'napoleon', name: 'Napoleon', badge: 'IMPERIAL', desc: 'Bicorne & imperial coat', cfg: { skin: 'napoleon', body: 'male', skinTone: '#ebd0b9', hairStyle: 'parted', hairColor: '#2a1d15', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#1b2b4a', hat: 'bicorne', glasses: 'none' } },
-      { id: 'batman', name: 'Batman', badge: 'KNIGHT', desc: 'Pointed cowl & cape', cfg: { skin: 'batman', body: 'male', skinTone: '#e8c7ab', hairStyle: 'bald', hairColor: '#111114', facialHair: 'none', expr: 'stoic', outfit: 'armor', outfitColor: '#1b1d22', hat: 'batcowl', glasses: 'none' } },
-      { id: 'hillbilly', name: 'Cotton Eye Joe', badge: 'FIDDLER', desc: 'Straw hat, mouth straw, flannel & overalls', cfg: { skin: 'hillbilly', body: 'male', skinTone: '#dfb796', hairStyle: 'short', hairColor: '#6b4226', facialHair: 'beard', expr: 'grin', outfit: 'overalls', outfitColor: '#2b4d78', hat: 'straw', glasses: 'none' } },
-      { id: 'prussian', name: 'Prussian Officer', badge: 'IMPERIAL', desc: 'Pickelhaube & red armband', cfg: { skin: 'prussian', body: 'male', skinTone: '#ebd0b9', hairStyle: 'short', hairColor: '#3d281a', facialHair: 'stache', expr: 'serious', outfit: 'prussian', outfitColor: '#222a33', hat: 'pickelhaube', glasses: 'none' } },
-      { id: 'mario', name: 'Mario', badge: 'PLUMBER', desc: 'Red M cap, bushy stache & blue overalls', cfg: { skin: 'mario', body: 'male', skinTone: '#f0cfb2', hairStyle: 'short', hairColor: '#3a2214', facialHair: 'walrus', expr: 'grin', outfit: 'overalls', outfitColor: '#1e52a8', hat: 'mario_cap', glasses: 'none' } },
-      { id: 'charley_crockett', name: 'Charley Crockett', badge: 'COUNTRY', desc: 'Cream Stetson, western suit & bolo tie', cfg: { skin: 'charley_crockett', body: 'male', skinTone: '#e4be9c', hairStyle: 'short', hairColor: '#241a14', facialHair: 'stache', expr: 'grin', outfit: 'western', outfitColor: '#7a221c', hat: 'cowboy_hat', glasses: 'none' } },
-      { id: 'tj_watt', name: 'T.J. Watt', badge: '#90', desc: 'Steelers helmet, facemask & black/gold #90 jersey', cfg: { skin: 'tj_watt', body: 'male', skinTone: '#ebd0b9', hairStyle: 'buzz', hairColor: '#3d281a', facialHair: 'stubble', expr: 'serious', outfit: 'steelers_90', outfitColor: '#121215', hat: 'steelers_helmet', glasses: 'none' } },
+      // --- Russian & Historical Icons ---
       { id: 'stalin', name: 'Comrade Stalin', badge: 'MARSHAL', desc: 'Peaked cap & walrus stache', cfg: { skin: 'stalin', body: 'male', skinTone: '#e0b896', hairStyle: 'parted', hairColor: '#29221e', facialHair: 'walrus', expr: 'suspicious', outfit: 'marshal', outfitColor: '#4d5240', hat: 'marshal_cap', glasses: 'none' } },
-      { id: 'trump', name: 'Donald Trump', badge: '45/47', desc: 'Swept blonde hair, navy suit & red tie', cfg: { skin: 'trump', body: 'male', skinTone: '#e6b282', hairStyle: 'trump_hair', hairColor: '#e0bc66', facialHair: 'none', expr: 'smirk', outfit: 'suit', outfitColor: '#17253d', hat: 'none', glasses: 'none' } },
-      { id: 'griffin', name: 'W&M Griffin', badge: 'TRIBE', desc: 'Sculpted eagle head, hooked beak & feathered wings', cfg: { skin: 'griffin', body: 'male', skinTone: '#e8c468', hairStyle: 'bald', hairColor: '#115740', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#115740', hat: 'griffin_hood', glasses: 'none' } },
-      { id: 'pope_leo', name: 'Pope Leo', badge: 'PAPAL', desc: 'White zucchetto, crimson mozzetta & gold cross', cfg: { skin: 'pope_leo', body: 'male', skinTone: '#ebd0b9', hairStyle: 'short', hairColor: '#b8b4ac', facialHair: 'none', expr: 'smirk', outfit: 'papal', outfitColor: '#f2eee6', hat: 'zucchetto', glasses: 'round' } },
+      { id: 'babushka', name: 'Babushka', badge: 'GRANDMA', desc: 'Crimson floral headscarf, shawl & specs', cfg: { skin: 'babushka', body: 'female', skinTone: '#ebd0b9', hairStyle: 'bun', hairColor: '#b8b2a8', facialHair: 'none', expr: 'grin', outfit: 'scarf', outfitColor: '#7a2626', hat: 'babushka_scarf', glasses: 'round', jewelry: 'none', lipColor: 'natural' } },
+      { id: 'catherine', name: 'Catherine the Great', badge: 'EMPRESS', desc: 'Imperial Russian crown, emerald gown & pearls', cfg: { skin: 'catherine', body: 'female', skinTone: '#f2d9c4', hairStyle: 'bun', hairColor: '#d9c48c', facialHair: 'none', expr: 'smirk', outfit: 'tunic', outfitColor: '#1a3d38', hat: 'imperial_crown', glasses: 'none', jewelry: 'pearl_set', lipColor: 'crimson' } },
       { id: 'rasputin', name: 'Rasputin', badge: 'MYSTIC', desc: 'Wild dark mane, full beard & Russian robes', cfg: { skin: 'rasputin', body: 'male', skinTone: '#ebd0b9', hairStyle: 'long', hairColor: '#1a1412', facialHair: 'beard', expr: 'suspicious', outfit: 'robes', outfitColor: '#1d1924', hat: 'none', glasses: 'none' } },
-      { id: 'cleopatra', name: 'Cleopatra', badge: 'PHARAOH', desc: 'Gold cobra diadem, kohl eyes & royal tunic', cfg: { skin: 'cleopatra', body: 'female', skinTone: '#d4a175', hairStyle: 'bob', hairColor: '#121014', facialHair: 'none', expr: 'smirk', outfit: 'tunic', outfitColor: '#e5dac2', hat: 'pharaoh_crown', glasses: 'none', jewelry: 'pearl_set', lipColor: 'crimson' } },
-      { id: 'sherlock', name: 'Sherlock', badge: 'SLEUTH', desc: 'Tweed deerstalker cap & smoking briar pipe', cfg: { skin: 'sherlock', body: 'male', skinTone: '#f0d7c2', hairStyle: 'parted', hairColor: '#2b2019', facialHair: 'none', expr: 'suspicious', outfit: 'suit', outfitColor: '#4a3b2c', hat: 'deerstalker', glasses: 'none' } },
-      { id: 'pirate', name: 'Capt. Blackbeard', badge: 'CORSAIR', desc: 'Gold-trimmed tricorne, eyepatch & thick beard', cfg: { skin: 'pirate', body: 'male', skinTone: '#d6a985', hairStyle: 'long', hairColor: '#1c1512', facialHair: 'beard', expr: 'grin', outfit: 'tunic', outfitColor: '#5c1a1b', hat: 'tricorne', glasses: 'eyepatch' } },
       { id: 'cosmonaut', name: 'Cosmonaut', badge: 'ORBIT', desc: 'CCCP space helmet, gold visor & flight suit', cfg: { skin: 'cosmonaut', body: 'male', skinTone: '#ebd0b9', hairStyle: 'buzz', hairColor: '#3d281a', facialHair: 'none', expr: 'stoic', outfit: 'armor', outfitColor: '#e6e1d6', hat: 'cosmo_helmet', glasses: 'none' } },
+      { id: 'george_washington', name: 'George Washington', badge: 'GENERAL', desc: 'Powdered colonial wig & Continental coat', cfg: { skin: 'george_washington', body: 'male', skinTone: '#f0d6bf', hairStyle: 'parted', hairColor: '#e8e4dc', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#1b2c4a', hat: 'colonial_wig', glasses: 'none' } },
+      { id: 'napoleon', name: 'Napoleon', badge: 'IMPERIAL', desc: 'Bicorne & imperial coat', cfg: { skin: 'napoleon', body: 'male', skinTone: '#ebd0b9', hairStyle: 'parted', hairColor: '#2a1d15', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#1b2b4a', hat: 'bicorne', glasses: 'none' } },
+      { id: 'prussian', name: 'Prussian Officer', badge: 'IMPERIAL', desc: 'Pickelhaube & red armband', cfg: { skin: 'prussian', body: 'male', skinTone: '#ebd0b9', hairStyle: 'short', hairColor: '#3d281a', facialHair: 'stache', expr: 'serious', outfit: 'prussian', outfitColor: '#222a33', hat: 'pickelhaube', glasses: 'none' } },
+      { id: 'cleopatra', name: 'Cleopatra', badge: 'PHARAOH', desc: 'Gold cobra diadem, kohl eyes & royal tunic', cfg: { skin: 'cleopatra', body: 'female', skinTone: '#d4a175', hairStyle: 'bob', hairColor: '#121014', facialHair: 'none', expr: 'smirk', outfit: 'tunic', outfitColor: '#e5dac2', hat: 'pharaoh_crown', glasses: 'none', jewelry: 'pearl_set', lipColor: 'crimson' } },
+      { id: 'pope_leo', name: 'Pope Leo', badge: 'PAPAL', desc: 'White zucchetto, crimson mozzetta & gold cross', cfg: { skin: 'pope_leo', body: 'male', skinTone: '#ebd0b9', hairStyle: 'short', hairColor: '#b8b4ac', facialHair: 'none', expr: 'smirk', outfit: 'papal', outfitColor: '#f2eee6', hat: 'zucchetto', glasses: 'round' } },
+      // --- Detectives, Heroes & Legends ---
+      { id: 'sherlock', name: 'Sherlock', badge: 'SLEUTH', desc: 'Tweed deerstalker cap & smoking briar pipe', cfg: { skin: 'sherlock', body: 'male', skinTone: '#f0d7c2', hairStyle: 'parted', hairColor: '#2b2019', facialHair: 'none', expr: 'suspicious', outfit: 'suit', outfitColor: '#4a3b2c', hat: 'deerstalker', glasses: 'none' } },
+      { id: 'batman', name: 'Batman', badge: 'KNIGHT', desc: 'Pointed cowl & cape', cfg: { skin: 'batman', body: 'male', skinTone: '#e8c7ab', hairStyle: 'bald', hairColor: '#111114', facialHair: 'none', expr: 'stoic', outfit: 'armor', outfitColor: '#1b1d22', hat: 'batcowl', glasses: 'none' } },
+      { id: 'pirate', name: 'Capt. Blackbeard', badge: 'CORSAIR', desc: 'Gold-trimmed tricorne, eyepatch & thick beard', cfg: { skin: 'pirate', body: 'male', skinTone: '#d6a985', hairStyle: 'long', hairColor: '#1c1512', facialHair: 'beard', expr: 'grin', outfit: 'tunic', outfitColor: '#5c1a1b', hat: 'tricorne', glasses: 'eyepatch' } },
+      { id: 'mario', name: 'Mario', badge: 'PLUMBER', desc: 'Red M cap, bushy stache & blue overalls', cfg: { skin: 'mario', body: 'male', skinTone: '#f0cfb2', hairStyle: 'short', hairColor: '#3a2214', facialHair: 'walrus', expr: 'grin', outfit: 'overalls', outfitColor: '#1e52a8', hat: 'mario_cap', glasses: 'none' } },
+      // --- Sports, Music & Wildcards ---
+      { id: 'tj_watt', name: 'T.J. Watt', badge: '#90', desc: 'Steelers helmet, facemask & black/gold #90 jersey', cfg: { skin: 'tj_watt', body: 'male', skinTone: '#ebd0b9', hairStyle: 'buzz', hairColor: '#3d281a', facialHair: 'stubble', expr: 'serious', outfit: 'steelers_90', outfitColor: '#121215', hat: 'steelers_helmet', glasses: 'none' } },
+      { id: 'griffin', name: 'W&M Griffin', badge: 'TRIBE', desc: 'Sculpted eagle head, hooked beak & feathered wings', cfg: { skin: 'griffin', body: 'male', skinTone: '#e8c468', hairStyle: 'bald', hairColor: '#115740', facialHair: 'none', expr: 'serious', outfit: 'tunic', outfitColor: '#115740', hat: 'griffin_hood', glasses: 'none' } },
+      { id: 'charley_crockett', name: 'Charley Crockett', badge: 'COUNTRY', desc: 'Cream Stetson, western suit & bolo tie', cfg: { skin: 'charley_crockett', body: 'male', skinTone: '#e4be9c', hairStyle: 'short', hairColor: '#241a14', facialHair: 'stache', expr: 'grin', outfit: 'western', outfitColor: '#7a221c', hat: 'cowboy_hat', glasses: 'none' } },
+      { id: 'hillbilly', name: 'Cotton Eye Joe', badge: 'FIDDLER', desc: 'Straw hat, mouth straw, flannel & overalls', cfg: { skin: 'hillbilly', body: 'male', skinTone: '#dfb796', hairStyle: 'short', hairColor: '#6b4226', facialHair: 'beard', expr: 'grin', outfit: 'overalls', outfitColor: '#2b4d78', hat: 'straw', glasses: 'none' } },
+      { id: 'trump', name: 'Donald Trump', badge: '45/47', desc: 'Swept blonde hair, navy suit & red tie', cfg: { skin: 'trump', body: 'male', skinTone: '#e6b282', hairStyle: 'trump_hair', hairColor: '#e0bc66', facialHair: 'none', expr: 'smirk', outfit: 'suit', outfitColor: '#17253d', hat: 'none', glasses: 'none' } },
       { id: 'henry_veeck', name: 'Henry Veeck', badge: 'FOUNDER', desc: 'Red hair, briar pipe & blazer', cfg: { skin: 'henry_veeck', body: 'male', skinTone: '#ebd0b9', hairStyle: 'parted', hairColor: '#b5431c', facialHair: 'stubble', expr: 'smirk', outfit: 'suit', outfitColor: '#1e3352', hat: 'none', glasses: 'none' } },
       { id: 'john_pork', name: 'John Pork', badge: 'CALLING', desc: 'Pig snout, floppy ears & slick blazer', cfg: { skin: 'john_pork', body: 'male', skinTone: '#f0a6a6', hairStyle: 'bald', hairColor: '#d98888', facialHair: 'none', expr: 'smirk', outfit: 'suit', outfitColor: '#1d2026', hat: 'none', glasses: 'none' } }
     ],
@@ -2364,27 +2379,64 @@
         ctx.fillStyle = '#c8b896'; ctx.fillRect(cx - 10, 30, 20, 10);
         ctx.fillStyle = '#2b2019'; ctx.fillRect(cx - 35, 56, 70, 8);
       } else if (cfg.hat === 'steelers_helmet') {
-        // Glossy Black Steelers Football Helmet + Gold Center Stripe + Gray Facemask Cage!
-        ctx.fillStyle = '#121215';
-        ctx.beginPath(); ctx.arc(cx, 96, 62, Math.PI * 0.88, Math.PI * 2.12); ctx.fill();
-        ctx.fillRect(hx - 14, 88, 18, 44); ctx.fillRect(hx + hw - 4, 88, 18, 44);
-        // Gold center stripe
-        ctx.fillStyle = '#ffb612'; ctx.fillRect(cx - 6, 35, 12, 42);
-        // Steelers tri-diamond emblem on right side
-        ctx.fillStyle = '#ffb612'; ctx.fillRect(hx + hw + 1, 78, 6, 6);
-        ctx.fillStyle = '#d62828'; ctx.fillRect(hx + hw + 5, 84, 6, 6);
-        ctx.fillStyle = '#1c64b0'; ctx.fillRect(hx + hw + 1, 90, 6, 6);
-        // Metallic gray facemask bars
-        ctx.strokeStyle = '#9aa0a8'; ctx.lineWidth = 4;
+        // Clean Fitted Glossy Black Steelers Helmet + Gold Stripe + Sculpted Dark Facemask
+        ctx.fillStyle = '#111114';
         ctx.beginPath();
-        ctx.moveTo(hx - 8, 122); ctx.lineTo(hx + hw + 8, 122);
-        ctx.moveTo(hx - 6, 138); ctx.lineTo(hx + hw + 6, 138);
-        ctx.moveTo(hx - 2, 152); ctx.lineTo(hx + hw + 2, 152);
-        ctx.moveTo(cx - 18, 118); ctx.lineTo(cx - 18, 154);
-        ctx.moveTo(cx + 18, 118); ctx.lineTo(cx + 18, 154);
+        ctx.moveTo(hx - 12, 132); ctx.lineTo(hx - 12, 72);
+        ctx.quadraticCurveTo(hx - 12, 34, cx, 34);
+        ctx.quadraticCurveTo(hx + hw + 12, 34, hx + hw + 12, 72);
+        ctx.lineTo(hx + hw + 12, 132); ctx.lineTo(hx + hw - 2, 136);
+        ctx.lineTo(hx + hw - 2, 82); ctx.quadraticCurveTo(cx, 68, hx + 2, 82);
+        ctx.lineTo(hx + 2, 136); ctx.closePath(); ctx.fill();
+        // Gloss highlight & Gold center stripe
+        ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(hx - 4, 48, 18, 12);
+        ctx.fillStyle = '#ffb612'; ctx.fillRect(cx - 6, 34, 12, 40);
+        // Right-side Steelers tri-diamond badge
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(hx + hw + 5, 92, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffb612'; ctx.fillRect(hx + hw + 3, 85, 4, 4);
+        ctx.fillStyle = '#d62828'; ctx.fillRect(hx + hw + 6, 90, 4, 4);
+        ctx.fillStyle = '#1c64b0'; ctx.fillRect(hx + hw + 3, 95, 4, 4);
+        // Curved gunmetal facemask bars (eyes stay 100% clear!)
+        ctx.strokeStyle = '#383d45'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hx - 10, 124); ctx.quadraticCurveTo(cx, 132, hx + hw + 10, 124);
+        ctx.moveTo(hx - 6, 140); ctx.quadraticCurveTo(cx, 148, hx + hw + 6, 140);
+        ctx.moveTo(cx - 16, 124); ctx.lineTo(cx - 12, 152);
+        ctx.moveTo(cx + 16, 124); ctx.lineTo(cx + 12, 152);
+        ctx.moveTo(cx - 14, 152); ctx.lineTo(cx + 14, 152);
         ctx.stroke();
         // White chinstrap
-        ctx.fillStyle = '#f2f2f2'; ctx.fillRect(cx - 16, 156, 32, 9);
+        ctx.fillStyle = '#f2f2f2'; ctx.fillRect(cx - 13, 155, 26, 7);
+      } else if (cfg.hat === 'colonial_wig') {
+        // George Washington Powdered White Colonial Wig (swept crown + side curls!)
+        ctx.fillStyle = '#ece8df';
+        ctx.beginPath(); ctx.moveTo(hx - 10, 86); ctx.quadraticCurveTo(cx, 30, hx + hw + 10, 86); ctx.lineTo(hx + hw + 12, 132); ctx.lineTo(hx + hw - 2, 132); ctx.lineTo(hx + hw - 2, 76); ctx.quadraticCurveTo(cx, 62, hx + 2, 76); ctx.lineTo(hx + 2, 132); ctx.lineTo(hx - 12, 132); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#d4cec2';
+        ctx.fillRect(hx - 12, 92, 14, 10); ctx.fillRect(hx - 12, 110, 14, 10);
+        ctx.fillRect(hx + hw - 2, 92, 14, 10); ctx.fillRect(hx + hw - 2, 110, 14, 10);
+      } else if (cfg.hat === 'babushka_scarf') {
+        // Traditional Crimson Russian Babushka Headscarf with gold floral trim & chin knot
+        ctx.fillStyle = '#9e1f24';
+        ctx.beginPath();
+        ctx.moveTo(hx - 14, 148); ctx.lineTo(hx - 12, 68);
+        ctx.quadraticCurveTo(cx, 32, hx + hw + 12, 68);
+        ctx.lineTo(hx + hw + 14, 148); ctx.lineTo(cx, 174); ctx.closePath(); ctx.fill();
+        // Cut-in face framing border
+        ctx.strokeStyle = '#e6b84c'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(hx - 6, 144); ctx.lineTo(hx - 4, 76); ctx.quadraticCurveTo(cx, 54, hx + hw + 4, 76); ctx.lineTo(hx + hw + 6, 144); ctx.stroke();
+        // Chin knot
+        ctx.fillStyle = '#7d1519'; ctx.fillRect(cx - 10, 158, 20, 12);
+        ctx.fillStyle = '#e6b84c'; ctx.fillRect(cx - 4, 161, 8, 6);
+      } else if (cfg.hat === 'imperial_crown') {
+        // Catherine the Great Imperial Russian Crown (twin gold domes + crimson velvet + ruby cross)
+        ctx.fillStyle = '#d9b043'; ctx.fillRect(cx - 34, 48, 68, 16);
+        ctx.fillStyle = '#8f1920';
+        ctx.beginPath(); ctx.arc(cx - 14, 48, 18, Math.PI, 0); ctx.arc(cx + 14, 48, 18, Math.PI, 0); ctx.fill();
+        ctx.strokeStyle = '#f2cc59'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx - 14, 48, 18, Math.PI, 0); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 14, 48, 18, Math.PI, 0); ctx.stroke();
+        ctx.fillStyle = '#e63946'; ctx.fillRect(cx - 4, 24, 8, 12);
+        ctx.fillStyle = '#f2cc59'; ctx.fillRect(cx - 3, 18, 6, 10); ctx.fillRect(cx - 7, 21, 14, 4);
       } else if (cfg.hat === 'waluigi_cap') {
         ctx.fillStyle = '#5c2494'; ctx.fillRect(hx - 4, 46, hw + 8, 24); ctx.fillRect(hx - 8, 66, hw + 16, 8);
         ctx.fillStyle = '#f0d43c'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Γ', cx, 63);
@@ -6311,25 +6363,28 @@
         addVox(0.18, 0.036, 0.66, -0.42, 0.26, 0.02, stetMat, 0, 0, -0.45);
         addVox(0.18, 0.036, 0.66, 0.42, 0.26, 0.02, stetMat, 0, 0, 0.45);
       } else if (hat === 'steelers_helmet') {
-        // T.J. Watt Full 3D Pittsburgh Steelers Football Helmet + Gold Stripe + Logo + Gray Facemask Cage + Chinstrap!
-        const blkHelm = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.18, metalness: 0.28 });
-        const stGold = new THREE.MeshStandardMaterial({ color: 0xffb612, roughness: 0.32, metalness: 0.15 });
-        const maskMat = new THREE.MeshStandardMaterial({ color: 0x8e959e, roughness: 0.28, metalness: 0.72 });
+        // Fitted Glossy Black Voxel-Noir Steelers Helmet (zero clipping!) + Flush Gold Stripe + Logo + Sculpted Facemask
+        const blkHelm = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.16, metalness: 0.32 });
+        const stGold = new THREE.MeshStandardMaterial({ color: 0xffb612, roughness: 0.28, metalness: 0.18 });
+        const maskMat = new THREE.MeshStandardMaterial({ color: 0x2c3038, roughness: 0.30, metalness: 0.68 });
         const chinMat = new THREE.MeshStandardMaterial({ color: 0xf4f4f4, roughness: 0.55 });
-        // Glossy dome shell covering top, back, and ear sides (open face window in front)
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.315, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.66), blkHelm);
-        dome.position.set(0, 0.04, -0.02);
-        headGroup.add(dome);
-        // Side cheek flaps & back shell
-        addVox(0.06, 0.26, 0.32, -0.255, -0.02, -0.04, blkHelm);
-        addVox(0.06, 0.26, 0.32, 0.255, -0.02, -0.04, blkHelm);
-        addVox(0.50, 0.30, 0.12, 0, -0.02, -0.24, blkHelm);
-        // Bold Steelers gold center stripe over the crown
-        const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.318, 0.028, 8, 22, Math.PI * 1.15), stGold);
-        stripe.rotation.y = Math.PI / 2; stripe.rotation.z = -0.18;
-        stripe.position.set(0, 0.04, -0.02);
-        headGroup.add(stripe);
-        // Iconic Steelers hypocycloid tri-diamond emblem on right side of helmet!
+        // Fitted top shell + chamfered upper crown cap
+        addVox(0.55, 0.15, 0.53, 0, 0.245, -0.015, blkHelm);
+        addVox(0.45, 0.075, 0.44, 0, 0.345, -0.02, blkHelm);
+        // Fitted brow visor lip above eyes
+        addVox(0.49, 0.055, 0.06, 0, 0.17, 0.24, blkHelm);
+        // Glossy side ear shells + lower cheek guards
+        [-1, 1].forEach(s => {
+          addVox(0.068, 0.34, 0.49, s * 0.268, 0.05, -0.015, blkHelm);
+          addVox(0.065, 0.13, 0.22, s * 0.262, -0.14, 0.07, blkHelm);
+        });
+        // Back shell
+        addVox(0.55, 0.42, 0.085, 0, 0.04, -0.255, blkHelm);
+        // Flush Steelers Gold center stripe across crown & down back
+        addVox(0.088, 0.085, 0.46, 0, 0.352, -0.02, stGold);
+        addVox(0.088, 0.16, 0.545, 0, 0.248, -0.015, stGold);
+        addVox(0.088, 0.43, 0.095, 0, 0.04, -0.260, stGold);
+        // Crisp Steelers hypocycloid tri-diamond emblem flush on right ear shell
         const sCan = document.createElement('canvas'); sCan.width = 64; sCan.height = 64;
         const sx = sCan.getContext('2d');
         sx.fillStyle = '#ffffff'; sx.beginPath(); sx.arc(32, 32, 28, 0, Math.PI * 2); sx.fill();
@@ -6337,28 +6392,78 @@
         const drawDia = (dx, dy, col) => { sx.fillStyle = col; sx.beginPath(); sx.moveTo(dx, dy - 10); sx.lineTo(dx + 8, dy); sx.lineTo(dx, dy + 10); sx.lineTo(dx - 8, dy); sx.closePath(); sx.fill(); };
         drawDia(35, 18, '#ffb612'); drawDia(45, 32, '#d62828'); drawDia(35, 46, '#1c64b0');
         const stLogo = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCan), transparent: true }));
-        stLogo.rotation.y = Math.PI / 2; stLogo.position.set(0.292, 0.04, -0.02);
+        stLogo.rotation.y = Math.PI / 2; stLogo.position.set(0.305, 0.05, 0.01);
         headGroup.add(stLogo);
-        // 3D Metallic Facemask Cage (3 curved/angled horizontal bars + 2 vertical struts)
-        [-0.04, -0.11, -0.17].forEach((by, bi) => {
-          const barW = 0.42 - bi * 0.03;
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(barW, 0.018, 0.018), maskMat);
-          bar.position.set(0, by, 0.305 - bi * 0.01);
-          headGroup.add(bar);
-          // Side return arms back to helmet
+        // Sculpted dark-gunmetal football facemask cage (angled cheek returns + lower jaw bars, leaving eyes wide open!)
+        [-0.065, -0.135, -0.195].forEach((by, bi) => {
+          const fw = 0.34 - bi * 0.035;
+          const fz = 0.315 - bi * 0.012;
+          const frontBar = new THREE.Mesh(new THREE.BoxGeometry(fw, 0.020, 0.020), maskMat);
+          frontBar.position.set(0, by, fz);
+          headGroup.add(frontBar);
           [-1, 1].forEach(s => {
-            const ret = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.14), maskMat);
-            ret.position.set(s * (barW / 2), by, 0.235 - bi * 0.005);
-            headGroup.add(ret);
+            const sideBar = new THREE.Mesh(new THREE.BoxGeometry(0.020, 0.020, 0.16), maskMat);
+            sideBar.position.set(s * (fw / 2 + 0.035), by, fz - 0.075);
+            sideBar.rotation.y = s * 0.42;
+            headGroup.add(sideBar);
           });
         });
-        [-0.10, 0.10].forEach(vx => {
-          const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.15, 0.018), maskMat);
-          vBar.position.set(vx, -0.105, 0.302);
+        [-0.085, 0.085].forEach(vx => {
+          const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.145, 0.018), maskMat);
+          vBar.position.set(vx, -0.13, 0.312);
           headGroup.add(vBar);
         });
-        // White chinstrap cup
-        addVox(0.16, 0.065, 0.055, 0, -0.20, 0.23, chinMat);
+        // White chinstrap cup + side straps
+        addVox(0.15, 0.06, 0.045, 0, -0.215, 0.225, chinMat);
+      } else if (hat === 'colonial_wig') {
+        // George Washington Powdered White Colonial Wig (swept crown + side curls + back ribbon queue)
+        const wigMat = new THREE.MeshStandardMaterial({ color: 0xece8df, roughness: 0.72 });
+        addVox(0.49, 0.12, 0.47, 0, 0.255, 0.0, wigMat);
+        addVox(0.46, 0.08, 0.42, 0, 0.32, -0.02, wigMat);
+        [-1, 1].forEach(s => {
+          addVox(0.085, 0.26, 0.30, s * 0.255, 0.04, -0.02, wigMat);
+          // Signature rolled colonial curls over ears
+          const curl1 = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.22, 10), wigMat);
+          curl1.rotation.x = Math.PI / 2; curl1.position.set(s * 0.265, 0.06, -0.02);
+          const curl2 = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.20, 10), wigMat);
+          curl2.rotation.x = Math.PI / 2; curl2.position.set(s * 0.26, -0.04, -0.02);
+          headGroup.add(curl1, curl2);
+        });
+        // Back queue ponytail + black silk ribbon tie
+        addVox(0.13, 0.28, 0.10, 0, -0.06, -0.26, wigMat);
+        addVox(0.15, 0.045, 0.11, 0, -0.12, -0.26, darkMat);
+      } else if (hat === 'babushka_scarf') {
+        // Traditional Crimson Russian Babushka Headscarf + Gold Trim + Chin Knot
+        const bRed = new THREE.MeshStandardMaterial({ color: 0x9e1f24, roughness: 0.78 });
+        const bGold = new THREE.MeshStandardMaterial({ color: 0xe2b244, roughness: 0.55 });
+        addVox(0.51, 0.13, 0.50, 0, 0.25, -0.01, bRed);
+        addVox(0.52, 0.032, 0.05, 0, 0.195, 0.225, bGold);
+        [-1, 1].forEach(s => {
+          addVox(0.065, 0.44, 0.48, s * 0.255, 0.01, -0.015, bRed);
+          addVox(0.035, 0.40, 0.04, s * 0.238, -0.01, 0.22, bGold);
+        });
+        addVox(0.51, 0.46, 0.08, 0, 0.0, -0.245, bRed);
+        // Tied scarf knot tucked beneath chin
+        addVox(0.18, 0.085, 0.12, 0, -0.255, 0.15, bRed);
+        addVox(0.08, 0.055, 0.06, 0, -0.255, 0.21, bGold);
+      } else if (hat === 'imperial_crown') {
+        // Catherine the Great Imperial Russian Crown (twin gold dome arches + crimson velvet + ruby finial)
+        const cVelvet = new THREE.MeshStandardMaterial({ color: 0x8a161d, roughness: 0.68 });
+        const cRuby = new THREE.MeshStandardMaterial({ color: 0xe62b38, emissive: 0x550810, emissiveIntensity: 0.35, roughness: 0.2 });
+        addVox(0.42, 0.08, 0.42, 0, 0.26, 0.0, brassM);
+        [-1, 1].forEach(s => {
+          const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.135, 12, 10), cVelvet);
+          lobe.scale.set(0.92, 1.05, 0.92); lobe.position.set(s * 0.105, 0.35, 0);
+          headGroup.add(lobe);
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 8, 16, Math.PI), brassM);
+          arch.position.set(s * 0.105, 0.35, 0);
+          headGroup.add(arch);
+        });
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), cRuby);
+        orb.position.set(0, 0.47, 0);
+        addVox(0.024, 0.09, 0.024, 0, 0.53, 0, brassM);
+        addVox(0.075, 0.024, 0.024, 0, 0.545, 0, brassM);
+        headGroup.add(orb);
       } else if (hat === 'waluigi_cap') {
         const wCapMat = new THREE.MeshStandardMaterial({ color: 0x5c2494, roughness: 0.72 });
         addVox(0.50, 0.15, 0.48, 0, 0.285, 0.0, wCapMat);
@@ -8151,7 +8256,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.1 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.2 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8376,7 +8481,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.1 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.2 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8425,7 +8530,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.1 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.2 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8472,7 +8577,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.1: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.2: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8501,7 +8606,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.1 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.2 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -9111,9 +9216,9 @@
 
       const bots = shuffle([...BOT_ROSTER]);
       const myAv = (!isOnline && this.mode === 'single') ? AVATAR.getPayload() : null;
-      const soloUseSkins = !!(myAv && myAv.skin && myAv.skin !== 'custom');
+      const soloUseSkins = (!isOnline && this.mode === 'single' && SETUP.style === 'goofy');
       const skinPool = soloUseSkins
-        ? shuffle(AVATAR.SKINS.filter(s => s.id !== 'custom' && s.id !== myAv.skin && s.cfg))
+        ? shuffle(AVATAR.SKINS.filter(s => s.id !== 'custom' && (!myAv || s.id !== myAv.skin) && s.cfg))
         : [];
       const femNames = new Set(['Anya', 'Katya', 'Olga', 'Natasha', 'Elena', 'Sonya']);
       const maleCustomLooks = shuffle([
@@ -12166,6 +12271,7 @@
     document.querySelectorAll('#speed-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.speed === SETUP.speed));
     document.querySelectorAll('#diff-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.diff === SETUP.diff));
     document.querySelectorAll('#presence-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.presence === SETUP.presence));
+    document.querySelectorAll('#style-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.style === SETUP.style));
     document.querySelectorAll('#view-pills .pill-btn').forEach(b => b.classList.toggle('selected', b.dataset.view === SETUP.view));
 
     const isMulti = SETUP.mode === 'multi', isWatch = SETUP.mode === 'watch';
@@ -12183,7 +12289,8 @@
     if (sumTag) {
       const rMap = { random: 'Random', W: 'White', C: 'Comm', S: 'Stalin' };
       const dMap = { beginner: 'Simple', advanced: 'Intelligent' };
-      sumTag.textContent = `${rMap[SETUP.role] || 'Random'} · ${dMap[SETUP.diff] || 'Intelligent'} · ${SETUP.view.toUpperCase()}`;
+      const stLbl = SETUP.style === 'goofy' ? 'Goofy' : 'Classic';
+      sumTag.textContent = `${rMap[SETUP.role] || 'Random'} · ${stLbl} · ${dMap[SETUP.diff] || 'Intelligent'} · ${SETUP.view.toUpperCase()}`;
     }
     document.getElementById('btn-start-match').textContent = isWatch ? 'WATCH AI COUNCIL' : (SETUP.view === '2d' ? 'ENTER CLASSIC 2D' : 'ENTER THE HALL');
     if (isMulti && !NET.active) {
@@ -12261,6 +12368,7 @@
   document.querySelectorAll('#speed-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.speed = b.dataset.speed; syncSetupUI(); }));
   document.querySelectorAll('#diff-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.diff = b.dataset.diff; savePref('diff', SETUP.diff); syncSetupUI(); }));
   document.querySelectorAll('#presence-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.presence = b.dataset.presence; savePref('presence', SETUP.presence); syncSetupUI(); }));
+  document.querySelectorAll('#style-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.style = b.dataset.style; syncSetupUI(); }));
   document.querySelectorAll('#view-pills .pill-btn').forEach(b => b.addEventListener('click', () => { SETUP.view = b.dataset.view; syncSetupUI(); }));
 
   // Online Lobby Host Options
