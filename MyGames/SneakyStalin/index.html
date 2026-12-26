@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.2</title>
+<title>SNEAKY STALIN 3D — v4.3</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -1129,7 +1129,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.2 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.3 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1246,6 +1246,8 @@
   .brain-row { padding: 2px 0 !important; font-size: 10.5px !important; }
   #side-drawer { width: 276px !important; }
   .log-entry { padding: 4px 6px !important; margin-bottom: 3px !important; font-size: 11px !important; }
+  .hk-hint { opacity: 0.72; font-size: 0.85em; font-weight: 600; letter-spacing: 0.02em; }
+  @media (pointer: coarse), (max-width: 768px) { .hk-hint { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1258,7 +1260,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.2</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.3</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1374,7 +1376,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.2</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.3</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1518,7 +1520,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.2</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.3</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -2294,6 +2296,20 @@
         ctx.beginPath(); ctx.moveTo(cx - 11, 133); ctx.quadraticCurveTo(cx, 139, cx + 11, 133); ctx.stroke();
       } else {
         ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(cx - (isFem ? 3 : 4), 118, isFem ? 6 : 8, isFem ? 11 : 14);
+        if (cfg.skin === 'babushka') {
+          // Gentle grandmother wrinkles (forehead creases, crow's feet & warm smile lines)
+          ctx.strokeStyle = 'rgba(110,72,50,0.42)'; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 18, 76); ctx.lineTo(cx + 18, 76);
+          ctx.moveTo(cx - 14, 82); ctx.lineTo(cx + 14, 82);
+          ctx.moveTo(cx - 33, 100); ctx.lineTo(cx - 39, 97);
+          ctx.moveTo(cx - 33, 105); ctx.lineTo(cx - 39, 108);
+          ctx.moveTo(cx + 33, 100); ctx.lineTo(cx + 39, 97);
+          ctx.moveTo(cx + 33, 105); ctx.lineTo(cx + 39, 108);
+          ctx.moveTo(cx - 22, 134); ctx.quadraticCurveTo(cx - 25, 144, cx - 20, 152);
+          ctx.moveTo(cx + 22, 134); ctx.quadraticCurveTo(cx + 25, 144, cx + 20, 152);
+          ctx.stroke();
+        }
       }
 
       // Facial Hair (positioned cleanly AROUND mouth so expression is ALWAYS visible!)
@@ -2415,18 +2431,37 @@
         ctx.fillRect(hx - 12, 92, 14, 10); ctx.fillRect(hx - 12, 110, 14, 10);
         ctx.fillRect(hx + hw - 2, 92, 14, 10); ctx.fillRect(hx + hw - 2, 110, 14, 10);
       } else if (cfg.hat === 'babushka_scarf') {
-        // Traditional Crimson Russian Babushka Headscarf with gold floral trim & chin knot
+        // Front-facing Crimson Russian Babushka Headscarf framing face (never covering face!)
         ctx.fillStyle = '#9e1f24';
+        // Top hood arch above forehead
         ctx.beginPath();
-        ctx.moveTo(hx - 14, 148); ctx.lineTo(hx - 12, 68);
-        ctx.quadraticCurveTo(cx, 32, hx + hw + 12, 68);
-        ctx.lineTo(hx + hw + 14, 148); ctx.lineTo(cx, 174); ctx.closePath(); ctx.fill();
-        // Cut-in face framing border
+        ctx.moveTo(hx - 14, 74);
+        ctx.quadraticCurveTo(cx, 28, hx + hw + 14, 74);
+        ctx.lineTo(hx + hw + 4, 78);
+        ctx.quadraticCurveTo(cx, 54, hx - 4, 78);
+        ctx.closePath(); ctx.fill();
+        // Left & right scarf drapes framing cheeks
+        ctx.beginPath();
+        ctx.moveTo(hx - 14, 72); ctx.lineTo(hx - 18, 154); ctx.lineTo(cx - 8, 174);
+        ctx.lineTo(cx - 6, 160); ctx.lineTo(hx + 2, 144); ctx.lineTo(hx - 3, 74);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(hx + hw + 14, 72); ctx.lineTo(hx + hw + 18, 154); ctx.lineTo(cx + 8, 174);
+        ctx.lineTo(cx + 6, 160); ctx.lineTo(hx + hw - 2, 144); ctx.lineTo(hx + hw + 3, 74);
+        ctx.closePath(); ctx.fill();
+        // Gold embroidered floral trim along inner edge
         ctx.strokeStyle = '#e6b84c'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(hx - 6, 144); ctx.lineTo(hx - 4, 76); ctx.quadraticCurveTo(cx, 54, hx + hw + 4, 76); ctx.lineTo(hx + hw + 6, 144); ctx.stroke();
-        // Chin knot
-        ctx.fillStyle = '#7d1519'; ctx.fillRect(cx - 10, 158, 20, 12);
-        ctx.fillStyle = '#e6b84c'; ctx.fillRect(cx - 4, 161, 8, 6);
+        ctx.beginPath();
+        ctx.moveTo(hx + 1, 144); ctx.lineTo(hx - 2, 76);
+        ctx.quadraticCurveTo(cx, 54, hx + hw + 2, 76);
+        ctx.lineTo(hx + hw - 1, 144);
+        ctx.stroke();
+        // Small gold floral dots on hood
+        ctx.fillStyle = '#f2cc68';
+        [cx - 26, cx, cx + 26].forEach(fx => { ctx.beginPath(); ctx.arc(fx, 56, 2.5, 0, Math.PI * 2); ctx.fill(); });
+        // Tied chin knot below jaw
+        ctx.fillStyle = '#7d1519'; ctx.fillRect(cx - 11, 159, 22, 12);
+        ctx.fillStyle = '#e6b84c'; ctx.fillRect(cx - 4, 162, 8, 6);
       } else if (cfg.hat === 'imperial_crown') {
         // Catherine the Great Imperial Russian Crown (twin gold domes + crimson velvet + ruby cross)
         ctx.fillStyle = '#d9b043'; ctx.fillRect(cx - 34, 48, 68, 16);
@@ -2487,10 +2522,24 @@
         ctx.beginPath(); ctx.moveTo(cx - 64, 64); ctx.lineTo(cx - 38, 32); ctx.lineTo(cx, 42); ctx.lineTo(cx + 38, 32); ctx.lineTo(cx + 64, 64); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = '#d9b043'; ctx.lineWidth = 3; ctx.stroke();
       } else if (cfg.hat === 'cosmo_helmet') {
-        ctx.fillStyle = '#ebe7dc'; ctx.fillRect(hx - 12, 34, hw + 24, 134);
-        ctx.fillStyle = '#b5221c'; ctx.fillRect(hx - 10, 46, hw + 20, 10);
-        ctx.fillStyle = '#c89b32'; ctx.fillRect(hx - 2, 66, hw + 4, 72);
-        ctx.fillStyle = 'rgba(255,244,200,0.35)'; ctx.fillRect(hx + 6, 74, 18, 42);
+        // Fitted glossy Soviet space helmet with CCCP brow band, gold reflective visor & ear pods
+        ctx.fillStyle = '#cfc9bc'; ctx.fillRect(hx - 20, 88, 12, 34); ctx.fillRect(hx + hw + 8, 88, 12, 34);
+        ctx.fillStyle = '#f0ece1';
+        ctx.beginPath(); ctx.roundRect(hx - 12, 36, hw + 24, 128, [34, 34, 22, 22]); ctx.fill();
+        ctx.strokeStyle = '#bab3a4'; ctx.lineWidth = 2.5; ctx.stroke();
+        // Crimson brow stripe + CCCP
+        ctx.fillStyle = '#b8221c'; ctx.fillRect(hx - 11, 50, hw + 22, 14);
+        ctx.fillStyle = '#fff5dc'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('CCCP', cx, 61);
+        // Recessed glossy gold visor
+        const vg = ctx.createLinearGradient(hx, 70, hx + hw, 138);
+        vg.addColorStop(0, '#f0c858'); vg.addColorStop(0.45, '#c79222'); vg.addColorStop(1, '#6e4c0e');
+        ctx.fillStyle = vg;
+        ctx.beginPath(); ctx.roundRect(hx - 2, 70, hw + 4, 68, 14); ctx.fill();
+        ctx.strokeStyle = '#3d3934'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,250,220,0.42)';
+        ctx.beginPath(); ctx.roundRect(hx + 6, 77, 16, 38, 6); ctx.fill();
+        // Metallic neck collar ring
+        ctx.fillStyle = '#9aa0a8'; ctx.fillRect(hx - 6, 156, hw + 12, 10);
       }
       if (cfg.glasses === 'eyepatch') {
         ctx.strokeStyle = '#141214'; ctx.lineWidth = 3.5;
@@ -3025,8 +3074,8 @@
       const vcActive = typeof NET !== 'undefined' && NET.active && !NET.isSpectator;
       const someoneTalking = vcActive && ((NET.vcTalkingPeers && NET.vcTalkingPeers.size > 0) || this.micActive);
       const inActiveMatch = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
-      const targetMusic = this.musicMuted ? 0.0001 : (someoneTalking ? 0.12 : (vcActive ? 0.28 : 0.52));
-      const targetSfx = someoneTalking ? 0.68 : (vcActive ? 0.82 : 0.92);
+      const targetMusic = this.musicMuted ? 0.0001 : (someoneTalking ? 0.12 : (vcActive ? 0.26 : 0.42));
+      const targetSfx = someoneTalking ? 0.78 : (vcActive ? 0.92 : 1.0);
       if (this.musicGain) this.musicGain.gain.setTargetAtTime(targetMusic, now, 0.22);
       if (this.sfxGain) this.sfxGain.gain.setTargetAtTime(targetSfx, now, 0.18);
     },
@@ -3458,26 +3507,26 @@
         const cg = ctx.createGain(); cg.gain.setValueAtTime(0.09, now); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
         cl.connect(cf); cf.connect(cg); cg.connect(bus); cl.start(now);
       } else if (type === 'policyW') {
-        // Pure 1950s mechanical archival oak rubber-stamp + dry blotter press + brass desk-latch clack (zero synth chime)
+        // Punchy archival oak stamp + crisp wooden crack + warm Imperial brass/cello relief chord
         const oak = ctx.createOscillator(), og = ctx.createGain();
-        oak.type = 'sine'; oak.frequency.setValueAtTime(108, now); oak.frequency.exponentialRampToValueAtTime(34, now + 0.19);
-        og.gain.setValueAtTime(0.32, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        oak.type = 'triangle'; oak.frequency.setValueAtTime(185, now); oak.frequency.exponentialRampToValueAtTime(52, now + 0.18);
+        og.gain.setValueAtTime(0.45, now); og.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         oak.connect(og); og.connect(bus); oak.start(now); oak.stop(now + 0.26);
-        // Crisp wooden impact body
-        const knock = mkNoise(0.055, 0.016);
-        const kf = ctx.createBiquadFilter(); kf.type = 'bandpass'; kf.frequency.value = 340; kf.Q.value = 1.6;
-        const kg = ctx.createGain(); kg.gain.setValueAtTime(0.22, now); kg.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        const knock = mkNoise(0.075, 0.022);
+        const kf = ctx.createBiquadFilter(); kf.type = 'bandpass'; kf.frequency.value = 620; kf.Q.value = 1.2;
+        const kg = ctx.createGain(); kg.gain.setValueAtTime(0.36, now); kg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
         knock.connect(kf); kf.connect(kg); kg.connect(bus); knock.start(now);
-        // Dry blotter paper lift / ink seal release 90ms later
-        const lift = mkNoise(0.10, 0.032);
-        const lf = ctx.createBiquadFilter(); lf.type = 'bandpass'; lf.frequency.setValueAtTime(640, now + 0.085); lf.Q.value = 1.4;
-        const lg = ctx.createGain(); lg.gain.setValueAtTime(0.001, now + 0.085); lg.gain.linearRampToValueAtTime(0.11, now + 0.10); lg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-        lift.connect(lf); lf.connect(lg); lg.connect(bus); lift.start(now + 0.085);
-        // Subtle warm mechanical brass-latch double click (authoritative, dusty, non-musical)
-        const latch = mkNoise(0.024, 0.008);
-        const laf = ctx.createBiquadFilter(); laf.type = 'bandpass'; laf.frequency.value = 1080; laf.Q.value = 2.8;
-        const lag = ctx.createGain(); lag.gain.setValueAtTime(0.095, now + 0.14); lag.gain.exponentialRampToValueAtTime(0.001, now + 0.165);
-        latch.connect(laf); laf.connect(lag); lag.connect(bus); latch.start(now + 0.14);
+        [220.0, 277.18, 329.63, 440.0].forEach((f, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain(), flt = ctx.createBiquadFilter();
+          o.type = idx < 2 ? 'triangle' : 'sine';
+          o.frequency.setValueAtTime(f, now + 0.04 + idx * 0.035);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(1150, now + 0.04); flt.frequency.exponentialRampToValueAtTime(420, now + 0.95);
+          g.gain.setValueAtTime(0.001, now + 0.04 + idx * 0.035);
+          g.gain.linearRampToValueAtTime(0.16 / (1 + idx * 0.25), now + 0.09 + idx * 0.035);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
+          o.connect(flt); flt.connect(g); g.connect(bus);
+          o.start(now + 0.04 + idx * 0.035); o.stop(now + 1.02);
+        });
       } else if (type === 'cnsConfirm') {
         // Warm, subtle old-school brass relief double-note when Premier is Confirmed Not Stalin in Stalin Zone
         [220.0, 293.66].forEach((f, idx) => {
@@ -3522,23 +3571,23 @@
         setg.gain.setValueAtTime(0.001, now + 0.19); setg.gain.linearRampToValueAtTime(0.15, now + 0.205); setg.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
         set.connect(setg); setg.connect(bus); set.start(now + 0.19); set.stop(now + 0.32);
       } else if (type === 'policyC') {
-        // Heavy Soviet iron-press clunk + eerie muffled bass-clarinet/brass minor swell + subtle metallic scrape
+        // Heavy Soviet iron-press slam + metallic clank + unmistakable ominous minor brass swell
         const thud = ctx.createOscillator(), tg = ctx.createGain();
-        thud.type = 'sine'; thud.frequency.setValueAtTime(118, now); thud.frequency.exponentialRampToValueAtTime(28, now + 0.28);
-        tg.gain.setValueAtTime(0.30, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        thud.type = 'triangle'; thud.frequency.setValueAtTime(160, now); thud.frequency.exponentialRampToValueAtTime(38, now + 0.28);
+        tg.gain.setValueAtTime(0.48, now); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
         thud.connect(tg); tg.connect(bus); thud.start(now); thud.stop(now + 0.36);
         const scrape = mkNoise(0.16, 0.045);
-        const scf = ctx.createBiquadFilter(); scf.type = 'bandpass'; scf.frequency.setValueAtTime(480, now); scf.frequency.exponentialRampToValueAtTime(240, now + 0.15); scf.Q.value = 3.2;
-        const scg = ctx.createGain(); scg.gain.setValueAtTime(0.10, now); scg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        const scf = ctx.createBiquadFilter(); scf.type = 'bandpass'; scf.frequency.setValueAtTime(720, now); scf.frequency.exponentialRampToValueAtTime(280, now + 0.15); scf.Q.value = 2.4;
+        const scg = ctx.createGain(); scg.gain.setValueAtTime(0.28, now); scg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
         scrape.connect(scf); scf.connect(scg); scg.connect(bus); scrape.start(now);
-        [73.42, 110.0, 138.59, 174.61].forEach((f, idx) => {
+        [110.0, 130.81, 155.56, 207.65].forEach((f, idx) => {
           const o = ctx.createOscillator(), g = ctx.createGain(), flt = ctx.createBiquadFilter();
           o.type = idx < 2 ? 'sawtooth' : 'triangle';
           o.frequency.setValueAtTime(f, now + 0.04);
-          o.frequency.linearRampToValueAtTime(f * 0.992, now + 1.35);
-          flt.type = 'lowpass'; flt.frequency.setValueAtTime(380, now + 0.04); flt.frequency.exponentialRampToValueAtTime(165, now + 1.35);
+          o.frequency.linearRampToValueAtTime(f * 0.985, now + 1.35);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(680, now + 0.04); flt.frequency.exponentialRampToValueAtTime(240, now + 1.35);
           g.gain.setValueAtTime(0.001, now + 0.04);
-          g.gain.linearRampToValueAtTime(0.072 / (1 + idx * 0.35), now + 0.18);
+          g.gain.linearRampToValueAtTime(0.18 / (1 + idx * 0.28), now + 0.14);
           g.gain.exponentialRampToValueAtTime(0.001, now + 1.42);
           o.connect(flt); flt.connect(g); g.connect(bus);
           o.start(now + 0.04); o.stop(now + 1.48);
@@ -5990,6 +6039,18 @@
         fx.fillStyle = (skinId === 'henry_veeck') ? 'rgba(145,58,22,0.28)' : 'rgba(28,20,16,0.24)';
         fx.fillRect(24, 174, 208, 74);
       }
+      if (skinId === 'babushka') {
+        // Gentle grandmother wrinkles on 3D face texture
+        fx.strokeStyle = 'rgba(108,70,48,0.46)'; fx.lineWidth = 4;
+        fx.beginPath();
+        fx.moveTo(76, 50); fx.lineTo(180, 50);
+        fx.moveTo(88, 64); fx.lineTo(168, 64);
+        fx.moveTo(46, 110); fx.lineTo(28, 102); fx.moveTo(46, 124); fx.lineTo(28, 132);
+        fx.moveTo(210, 110); fx.lineTo(228, 102); fx.moveTo(210, 124); fx.lineTo(228, 132);
+        fx.moveTo(64, 174); fx.quadraticCurveTo(54, 198, 66, 222);
+        fx.moveTo(192, 174); fx.quadraticCurveTo(202, 198, 190, 222);
+        fx.stroke();
+      }
 
       // Expressive mouth (skipped for W&M Griffin — eagle beak replaces human mouth!)
       const lipMap3d = { natural: '#b56764', rose: '#c44b5c', crimson: '#a61c24', berry: '#731e38' };
@@ -6521,18 +6582,38 @@
         addVox(0.04, 0.15, 0.50, 0.32, 0.30, 0.0, triMat, 0, -0.22, 0.22);
         addVox(0.48, 0.03, 0.46, 0, 0.255, 0.0, brassM);
       } else if (hat === 'cosmo_helmet') {
-        const helmMat = new THREE.MeshStandardMaterial({ color: 0xeee9dd, roughness: 0.32, metalness: 0.08 });
-        const redStripe = new THREE.MeshStandardMaterial({ color: 0xb8221c, roughness: 0.45 });
-        const visorMat = new THREE.MeshStandardMaterial({ color: 0xd9a834, roughness: 0.14, metalness: 0.82 });
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 14), helmMat);
-        dome.position.set(0, 0.02, 0);
-        headGroup.add(dome);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.322, 0.322, 0.055, 16), redStripe);
-        band.position.set(0, 0.17, 0);
-        headGroup.add(band);
-        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.285, 14, 12, -Math.PI * 0.38, Math.PI * 0.76, Math.PI * 0.28, Math.PI * 0.46), visorMat);
-        visor.position.set(0, 0.01, 0.055);
-        headGroup.add(visor);
+        // Fitted Glossy Voxel-Noir Soviet Cosmonaut Helmet (zero corner clipping!) + CCCP brow + gold reflective visor
+        const helmMat = new THREE.MeshStandardMaterial({ color: 0xf0ece0, roughness: 0.22, metalness: 0.12 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0x8d939b, roughness: 0.32, metalness: 0.65 });
+        const redStripe = new THREE.MeshStandardMaterial({ color: 0xb8221c, roughness: 0.40 });
+        const visorMat = new THREE.MeshStandardMaterial({ color: 0xdda72c, emissive: 0x3b2604, emissiveIntensity: 0.22, roughness: 0.12, metalness: 0.85 });
+        const gasketMat = new THREE.MeshStandardMaterial({ color: 0x26282e, roughness: 0.65 });
+        // Fitted crown + chamfered upper dome
+        addVox(0.56, 0.16, 0.54, 0, 0.245, -0.01, helmMat);
+        addVox(0.46, 0.08, 0.45, 0, 0.345, -0.01, helmMat);
+        // Side shells + ear comm-pods
+        [-1, 1].forEach(s => {
+          addVox(0.075, 0.46, 0.52, s * 0.272, 0.01, -0.01, helmMat);
+          addVox(0.055, 0.15, 0.16, s * 0.315, 0.02, 0.01, trimMat);
+          addVox(0.022, 0.09, 0.09, s * 0.345, 0.02, 0.01, redStripe);
+        });
+        // Back shell + chin guard + metallic pressure neck ring
+        addVox(0.56, 0.48, 0.09, 0, 0.01, -0.258, helmMat);
+        addVox(0.52, 0.10, 0.14, 0, -0.20, 0.20, helmMat);
+        addVox(0.50, 0.065, 0.48, 0, -0.255, 0.0, trimMat);
+        // Crimson brow band + crisp CCCP decal
+        addVox(0.57, 0.068, 0.552, 0, 0.205, -0.008, redStripe);
+        const cCan = document.createElement('canvas'); cCan.width = 128; cCan.height = 36;
+        const cx2 = cCan.getContext('2d');
+        cx2.fillStyle = '#b8221c'; cx2.fillRect(0, 0, 128, 36);
+        cx2.fillStyle = '#fff5dc'; cx2.font = 'bold 24px sans-serif'; cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+        cx2.fillText('CCCP', 64, 19);
+        const cccpDecal = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.066), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cCan) }));
+        cccpDecal.position.set(0, 0.205, 0.272);
+        headGroup.add(cccpDecal);
+        // Recessed black visor gasket + glossy gold reflective visor faceplate
+        addVox(0.45, 0.29, 0.04, 0, 0.025, 0.238, gasketMat);
+        addVox(0.40, 0.24, 0.045, 0, 0.025, 0.258, visorMat);
       } else if (hat === 'tophat') {
         const tMat = new THREE.MeshStandardMaterial({ color: 0x16161a, roughness: 0.55 });
         addVox(0.64, 0.036, 0.60, 0, 0.24, 0.0, tMat);
@@ -7433,8 +7514,11 @@
         fc.mesh.rotation.x = Math.sin(p * Math.PI) * 0.32;
         fc.mesh.rotation.z = fc.flipFromBack ? (1 - ease) * Math.PI : 0;
         if (p >= 1) {
-          fc.mesh.position.copy(fc.end); fc.mesh.rotation.set(0, 0, 0); this.shakeTime = 0.22;
-          AUDIO.playFoley(fc.faction === 'W' ? 'policyW' : 'policyC');
+          if (fc.removeOnDone) {
+            this.tableGroup.remove(fc.mesh);
+          } else {
+            fc.mesh.position.copy(fc.end); fc.mesh.rotation.set(0, 0, 0); this.shakeTime = 0.22;
+          }
           this.flyingCards.splice(i, 1);
         }
       }
@@ -7903,12 +7987,12 @@
   const BRAIN = {
     hyps: [], pub: null, bot: [],
     cns: new Set(), feuds: [], vetoClears: {}, whitePassed: {},
-    cycleClaims3C: [], cycleClaimedW: 0, invDeclared: {},
+    cycleClaims3C: [], cycleClaimedW: 0, cycleDraws: [], cycleStartW: 0, cycleChaosW: 0, cycleOverFlagged: false, invDeclared: {},
 
     init(players) {
       const n = players.length, numC = ROLE_COUNTS[n].C;
       this.hyps = []; this.cns = new Set(); this.feuds = [];
-      this.vetoClears = {}; this.whitePassed = {}; this.cycleClaims3C = []; this.cycleClaimedW = 0; this.invDeclared = {};
+      this.vetoClears = {}; this.whitePassed = {}; this.cycleClaims3C = []; this.cycleClaimedW = 0; this.cycleDraws = []; this.cycleStartW = (typeof G !== 'undefined' && G.white) ? G.white : 0; this.cycleChaosW = 0; this.cycleOverFlagged = false; this.invDeclared = {};
 
       const combine = (start, need, mask, sIdx) => {
         if (need === 0) { this.hyps.push({ s: sIdx, cMask: mask }); return; }
@@ -8028,9 +8112,44 @@
         this.whitePassed[sec] = (this.whitePassed[sec] || 0) + secBonus;
         this.whitePassed[prem] = (this.whitePassed[prem] || 0) + 1;
       }
+      const claimedW = (secClaim === '3W' ? 3 : secClaim === '1C2W' ? 2 : secClaim === '2C1W' ? 1 : 0);
       if (secClaim === '3C') this.cycleClaims3C.push(sec);
-      this.cycleClaimedW += (secClaim === '3W' ? 3 : secClaim === '1C2W' ? 2 : secClaim === '2C1W' ? 1 : 0);
+      this.cycleClaimedW += claimedW;
+      this.cycleDraws.push({ sec, cd: claimedW, conflict: !!conflict });
       if (conflict) this.feuds.push({ a: sec, b: prem, round: G.round });
+
+      // Over-claim detection: claimed Whites this cycle exceed the maximum Whites that could exist in the deck!
+      const maxCycleW = Math.max(0, 6 - (this.cycleStartW || 0) - (this.cycleChaosW || 0));
+      if (this.cycleClaimedW > maxCycleW && !this.cycleOverFlagged) {
+        this.cycleOverFlagged = true;
+        const overSus = new Set(this.cycleDraws.filter(d => d.cd > 0).map(d => d.sec));
+        const feudSus = new Set(this.cycleDraws.filter(d => d.cd > 0 && d.conflict).map(d => d.sec));
+        if (overSus.size > 0) {
+          this.updateAll(hyp => {
+            let m = 1.0;
+            overSus.forEach(idx => {
+              const strong = feudSus.has(idx) || overSus.size === 1;
+              m *= this.isEvil(hyp, idx) ? (strong ? 1.55 : 1.28) : (strong ? 0.62 : 0.80);
+            });
+            return m;
+          });
+          if (typeof ORIG_AI !== 'undefined' && ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.BRAIN && ORIG_AI.eng.BRAIN.wPub) {
+            const OB = ORIG_AI.eng.BRAIN;
+            for (let h = 0; h < OB.H; h++) {
+              let m = 1.0;
+              overSus.forEach(idx => {
+                const strong = feudSus.has(idx) || overSus.size === 1;
+                m *= (OB.hRole[h][idx] !== 0) ? (strong ? 1.55 : 1.28) : (strong ? 0.62 : 0.80);
+              });
+              OB.wPub[h] *= m;
+              if (OB.wObs) for (let o = 0; o < OB.wObs.length; o++) if (OB.wObs[o]) OB.wObs[o][h] *= m;
+            }
+          }
+          const names = [...overSus].map(i => G.players[i]?.name).filter(Boolean).join(', ');
+          G.log(`Card Count Impossible: ${this.cycleClaimedW} Whites claimed this cycle (only ${maxCycleW} existed) — bots suspect ${names}.`, 'sys');
+          UI.showToast(`CARD COUNT IMPOSSIBLE (${this.cycleClaimedW}/${maxCycleW} ★)`, 'C');
+        }
+      }
 
       this.updateAll(hyp => {
         const sE = this.isEvil(hyp, sec), pE = this.isEvil(hyp, prem);
@@ -8053,13 +8172,62 @@
     },
 
     observeReshuffleAudit() {
-      const expectedW = Math.max(0, 6 - G.white);
-      if (this.cycleClaims3C.length >= 2 && this.cycleClaimedW + 2 < expectedW) {
-        const suspects = new Set(this.cycleClaims3C);
-        this.updateAll(hyp => { let m = 1.0; suspects.forEach(idx => { m *= this.isEvil(hyp, idx) ? 1.16 : 0.88; }); return m; });
-        G.log(`Reshuffle Audit: ${expectedW - this.cycleClaimedW} White policies went unclaimed in that cycle.`, 'sys');
+      const expectedW = Math.max(0, 6 - (this.cycleStartW || 0) - (this.cycleChaosW || 0));
+      const unseenBottom = Math.min(2, (typeof G !== 'undefined' && G.deck) ? G.deck.length : 0);
+      const missing = Math.max(0, expectedW - this.cycleClaimedW);
+      const sus3C = new Set(this.cycleClaims3C);
+      const sus1W = new Set((this.cycleDraws || []).filter(d => d.cd === 1 && !sus3C.has(d.sec)).map(d => d.sec));
+
+      const applyOrigMult = (fn) => {
+        if (typeof ORIG_AI !== 'undefined' && ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.BRAIN && ORIG_AI.eng.BRAIN.wPub) {
+          const OB = ORIG_AI.eng.BRAIN;
+          for (let h = 0; h < OB.H; h++) {
+            const m = fn(OB.hRole[h]);
+            OB.wPub[h] *= m;
+            if (OB.wObs) for (let o = 0; o < OB.wObs.length; o++) if (OB.wObs[o]) OB.wObs[o][h] *= m;
+          }
+        }
+      };
+
+      if (missing > 0 && (sus3C.size > 0 || (missing >= 2 && sus1W.size > 0))) {
+        const cert = missing > unseenBottom ? 1.0 : (unseenBottom === 1 ? 0.62 : 0.35);
+        const split3C = Math.max(1, sus3C.size);
+        const pen3CEvil = 1 + (0.48 * cert) / Math.sqrt(split3C);
+        const pen3CGood = Math.max(0.58, 1 - (0.30 * cert) / Math.sqrt(split3C));
+        const pen1WEvil = missing >= 2 ? (1 + (0.18 * cert) / Math.max(1, sus1W.size)) : 1.0;
+        const pen1WGood = missing >= 2 ? Math.max(0.82, 1 - (0.12 * cert) / Math.max(1, sus1W.size)) : 1.0;
+
+        this.updateAll(hyp => {
+          let m = 1.0;
+          sus3C.forEach(idx => { m *= this.isEvil(hyp, idx) ? pen3CEvil : pen3CGood; });
+          if (missing >= 2) sus1W.forEach(idx => { m *= this.isEvil(hyp, idx) ? pen1WEvil : pen1WGood; });
+          return m;
+        });
+        applyOrigMult(roles => {
+          let m = 1.0;
+          sus3C.forEach(idx => { m *= (roles[idx] !== 0) ? pen3CEvil : pen3CGood; });
+          if (missing >= 2) sus1W.forEach(idx => { m *= (roles[idx] !== 0) ? pen1WEvil : pen1WGood; });
+          return m;
+        });
+        const allSusNames = [...new Set([...sus3C, ...(missing >= 2 ? sus1W : [])])].map(i => G.players[i]?.name).filter(Boolean).join(', ');
+        G.log(`Reshuffle Audit: ${missing} White ${missing === 1 ? 'policy' : 'policies'} went unclaimed — bots recalibrated suspicion on ${allSusNames}.`, 'sys');
+      } else if (missing === 0 && !this.cycleOverFlagged && sus3C.size > 0) {
+        this.updateAll(hyp => {
+          let m = 1.0;
+          sus3C.forEach(idx => { m *= this.isEvil(hyp, idx) ? 0.91 : 1.12; });
+          return m;
+        });
+        applyOrigMult(roles => {
+          let m = 1.0;
+          sus3C.forEach(idx => { m *= (roles[idx] !== 0) ? 0.91 : 1.12; });
+          return m;
+        });
+        const cleanNames = [...sus3C].map(i => G.players[i]?.name).filter(Boolean).join(', ');
+        G.log(`Reshuffle Audit: All Whites accounted for — bots trust ${cleanNames}'s 3-Red claims more.`, 'sys');
       }
-      this.cycleClaims3C = []; this.cycleClaimedW = 0;
+      this.cycleClaims3C = []; this.cycleClaimedW = 0; this.cycleDraws = [];
+      this.cycleStartW = (typeof G !== 'undefined' && G.white) ? G.white : 0;
+      this.cycleChaosW = 0; this.cycleOverFlagged = false;
     },
 
     observeVotes(sec, prem, votes, isStalinZone) {
@@ -8256,7 +8424,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.2 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.3 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8481,7 +8649,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.2 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.3 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8530,7 +8698,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.2 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.3 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8577,7 +8745,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.2: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.3: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8606,7 +8774,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.2 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.3 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -8962,7 +9130,7 @@
     whiteClaimedSeen: 0, whiteClaimedCycle: 0, pendingHumanVotes: {},
     presence: 'normie', botDifficulty: 'advanced', lastConflict: false, showSoloStats: false,
     persuasionBias: 0, persuadeSpeaker: -1, persuadedThisVote: false, persuadeSpeechText: '',
-    uiNomSuggestOpen: false, uiVoteDiscussOpen: false, uiExecSuggestOpen: false, nomAutoTimer: null, recentSpeakers: [],
+    uiNomSuggestOpen: false, uiVoteDiscussOpen: false, uiExecSuggestOpen: false, nomAutoTimer: null, nomAutoInterval: null, nomAutoRemain: 0, activeNumHotkeys: [], recentSpeakers: [],
     cachedPersuasionOpts: [],
     nomPersuadeTarget: null, nomPersuadeSpeaker: -1,
     execPersuadeTarget: null, execPersuadeSpeaker: -1, activePower: null,
@@ -8995,6 +9163,8 @@
 
     clearNomAutoTimer() {
       if (this.nomAutoTimer) { clearTimeout(this.nomAutoTimer); this.nomAutoTimer = null; }
+      if (this.nomAutoInterval) { clearInterval(this.nomAutoInterval); this.nomAutoInterval = null; }
+      this.nomAutoRemain = 0;
     },
 
     stopTurnTimer() {
@@ -9169,8 +9339,9 @@
         this.discard = [];
         this.whiteClaimedCycle = 0;
         this.log(`Policy deck reshuffled (${this.deck.length} cards).`, 'sys');
-        UI.showToast('Policy Deck Reshuffled — Cycle Count Reset', 'sys');
+        UI.showToast('Policy Deck Reshuffled — ★ Reported Reset to 0', 'sys');
         AUDIO.playFoley('cardSlide');
+        UI.updateHUD();
       }
     },
 
@@ -9383,7 +9554,7 @@
         votes: this.phase === 'vote_reveal' ? this.votes : [],
         lastVotes: this.lastVotes || [],
         lastVoteRound: this.lastVoteRound || 0,
-        whiteClaimedSeen: this.whiteClaimedSeen || 0,
+        whiteClaimedSeen: this.whiteClaimedSeen || 0, whiteClaimedCycle: this.whiteClaimedCycle || 0,
         whiteClaimedCycle: this.whiteClaimedCycle || 0,
         votedSeats: Object.keys(this.pendingHumanVotes).map(Number),
         activePower: this.activePower, pendingInvTarget: this.pendingInvTarget,
@@ -9418,7 +9589,7 @@
       this.votes = snap.votes || [];
       this.lastVotes = snap.lastVotes || [];
       this.lastVoteRound = snap.lastVoteRound || 0;
-      this.whiteClaimedSeen = snap.whiteClaimedSeen || 0;
+      this.whiteClaimedSeen = snap.whiteClaimedSeen || 0; this.whiteClaimedCycle = snap.whiteClaimedCycle || 0;
       this.whiteClaimedCycle = snap.whiteClaimedCycle || 0;
       this.activePower = snap.activePower; this.pendingInvTarget = snap.pendingInvTarget;
       this.turnSeconds = snap.turnSeconds; this.turnRemaining = snap.turnRemaining;
@@ -9622,6 +9793,8 @@
 
     // Renders the Action Dock for BOTH Host and Non-Host clients from current G state
     renderClientActionDock(votedSeats = []) {
+      this.activeNumHotkeys = [];
+      const hk = k => `<span class="hk-hint"> (${k})</span>`;
       const me = this.players[this.mySeatIdx];
       const amHumanAlive = me && me.isHuman && me.alive;
       const secP = this.players[this.sec];
@@ -9704,7 +9877,7 @@
               `Secretary ${secP.name} is Nominating…`,
               `${secP.name} will nominate in a moment — jump in to suggest a Premier:`,
               [
-                { label: 'SUGGEST PREMIER', cls: 'primary', onClick: () => { this.clearNomAutoTimer(); this.uiNomSuggestOpen = true; this.renderClientActionDock(); } },
+                { label: `SUGGEST PREMIER${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}`, cls: 'primary', id: 'btn-suggest-prem', onClick: () => { this.clearNomAutoTimer(); this.uiNomSuggestOpen = true; this.renderClientActionDock(); } },
                 { label: 'Nominate Now →', onClick: () => { this.clearNomAutoTimer(); this.submitMyAction('nom_persuade', null); } }
               ], '', false, true
             );
@@ -9763,8 +9936,8 @@
             UI.showAction('Address the Comrades', 'Choose a board-grounded argument (bots judge both logic and trust):', listBtns, '', false, true, true);
           } else {
             const btns = [
-              { label: '✓ ДА (Y)', cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
-              { label: '✕ НЕТ (N)', cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
+              { htmlLabel: `✓ ДА${hk('Y')}`, cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
+              { htmlLabel: `✕ НЕТ${hk('N')}`, cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
             ];
             if (!this.persuadedThisVote) {
               btns.push({ label: 'ADDRESS COMRADES', onClick: () => { this.uiVoteDiscussOpen = true; this.renderClientActionDock(votedSeats); } });
@@ -9781,19 +9954,26 @@
         }
       } else if (this.phase === 'legislative_sec') {
         if (amHumanAlive && this.mySeatIdx === this.sec && this.drawn.length) {
-          const keys = ['A', 'B', 'C'];
-          UI.showAction('Legislative Session — Secretary', 'You drew 3 policies. Click 1 to DISCARD or press A / B / C (2 pass to Premier).',
-            this.drawn.map((card, i) => ({ cardType: card, label: `${card === 'W' ? 'Discard ★' : 'Discard ☭'} (${keys[i]})`, onClick: () => this.submitMyAction('sec_discard', i) }))
+          this.activeNumHotkeys = this.drawn.map((_, i) => () => this.submitMyAction('sec_discard', i));
+          UI.showAction(
+            'Legislative Session — Secretary',
+            `You drew 3 policies. Choose 1 to <strong>DISCARD</strong> (2 pass to Premier).<span class="hk-hint"> Press 1 / 2 / 3.</span>`,
+            this.drawn.map((card, i) => ({ cardType: card, htmlLabel: `<strong>DISCARD</strong> ${card === 'W' ? '★' : '☭'}${hk(i + 1)}`, onClick: () => this.submitMyAction('sec_discard', i) })),
+            '', true
           );
         } else {
           UI.showAction('Legislative Session', `Secretary ${secP.name} is reviewing 3 policies in secret…`, []);
         }
       } else if (this.phase === 'legislative_prem') {
         if (amHumanAlive && this.mySeatIdx === this.prem && this.passed.length) {
-          const keys = ['A', 'B'];
-          const btns = this.passed.map((card, i) => ({ cardType: card, label: `${card === 'W' ? 'Enact ★' : 'Enact ☭'} (${keys[i]})`, onClick: () => this.submitMyAction('prem_enact', i) }));
+          this.activeNumHotkeys = this.passed.map((_, i) => () => this.submitMyAction('prem_enact', i));
+          const btns = this.passed.map((card, i) => ({ cardType: card, htmlLabel: `<strong>PLAY</strong> ${card === 'W' ? '★' : '☭'}${hk(i + 1)}`, onClick: () => this.submitMyAction('prem_enact', i) }));
           if (this.comm >= 5) btns.push({ label: 'Request Veto', cls: 'danger', onClick: () => this.submitMyAction('req_veto', true) });
-          UI.showAction('Legislative Session — Premier', `Secretary ${secP.name} passed you 2 policies. Choose 1 to ENACT or press A / B.`, btns);
+          UI.showAction(
+            'Legislative Session — Premier',
+            `Secretary ${secP.name} passed you 2 policies. Choose 1 to <strong>PLAY</strong>.<span class="hk-hint"> Press 1 / 2.</span>`,
+            btns, '', true
+          );
         } else {
           UI.showAction('Legislative Session', `Premier ${premP?.name} is choosing a policy to enact…`, []);
         }
@@ -9815,14 +9995,15 @@
           const allPairs = this.enacted === 'W'
             ? [['3W', '2W'], ['1C2W', '2W'], ['1C2W', '1W1C'], ['2C1W', '1W1C']]
             : [['3C', '2C'], ['2C1W', '1W1C'], ['2C1W', '2C'], ['1C2W', '1W1C']];
+          this.activeNumHotkeys = allPairs.map(([cl, ps]) => () => this.submitMyAction('sec_claim', { draw: cl, passed: ps }));
           UI.showAction(
             'ANNOUNCE YOUR DRAW',
             `Truth: ${fmtSecFullClaim(trueDraw, truePass)} — report truth or bluff:`,
-            allPairs.map(([cl, ps]) => {
+            allPairs.map(([cl, ps], idx) => {
               const isTruth = (cl === trueDraw && ps === truePass);
               const lbl = (cl === '3C' || cl === '3W') ? fmtShort(cl) : `${fmtShort(cl)} → Passed ${fmtShort(ps)}`;
               return {
-                label: lbl + (isTruth ? ' (Truth)' : ''),
+                htmlLabel: `${lbl}${isTruth ? ' (Truth)' : ''}${hk(idx + 1)}`,
                 cls: isTruth ? 'primary' : '',
                 onClick: () => this.submitMyAction('sec_claim', { draw: cl, passed: ps })
               };
@@ -9837,11 +10018,12 @@
           const trueW = this.passed.filter(c => c === 'W').length;
           const trueLabel = trueW === 2 ? '2W' : trueW === 1 ? '1W1C' : '2C';
           const opts = this.enacted === 'W' ? ['1W1C', '2W'] : ['2C', '1W1C'];
+          this.activeNumHotkeys = opts.map(cl => () => this.submitMyAction('prem_claim', cl));
           UI.showAction(
             'Your Turn — Announce What You Received',
             `${secP.name}: ${fmtSecFullClaim(this.secClaim, this.secPassed)}. You got ${fmtShort(trueLabel)} — truth or bluff:`,
-            opts.map(cl => ({
-              label: fmtShort(cl) + (cl === trueLabel ? ' (Truth)' : ' (Bluff)'),
+            opts.map((cl, idx) => ({
+              htmlLabel: `${fmtShort(cl)}${cl === trueLabel ? ' (Truth)' : ' (Bluff)'}${hk(idx + 1)}`,
               cls: cl === trueLabel ? 'primary' : '',
               onClick: () => this.submitMyAction('prem_claim', cl)
             })),
@@ -9856,8 +10038,10 @@
             const cardsHtml = `<div class="peek-strip">${this.pendingPeek.map(c => `<div class="peek-card ${c}">${c === 'W' ? '★ BLUE' : '☭ RED'}</div>`).join('')}</div>`;
             const wCnt = this.pendingPeek.filter(c => c === 'W').length;
             const trueCode = wCnt === 3 ? '3W' : wCnt === 2 ? '1C2W' : wCnt === 1 ? '2C1W' : '3C';
-            const peekOpts = ['3W', '1C2W', '2C1W', '3C'].map(code => ({
-              label: fmtShort(code) + (code === trueCode ? ' (Truth)' : ''),
+            const peekCodes = ['3W', '1C2W', '2C1W', '3C'];
+            this.activeNumHotkeys = peekCodes.map(code => () => this.submitMyAction('peek_done', code));
+            const peekOpts = peekCodes.map((code, idx) => ({
+              htmlLabel: `${fmtShort(code)}${code === trueCode ? ' (Truth)' : ''}${hk(idx + 1)}`,
               cls: code === trueCode ? 'primary' : '',
               onClick: () => this.submitMyAction('peek_done', code)
             }));
@@ -9982,7 +10166,8 @@
         fx.list.forEach(r => SCENE.triggerReaction(r.seat, r.type, r.delay || 0, r.target !== undefined ? r.target : -1));
       } else if (fx.kind === 'policyFlash') {
         UI.flashPolicyVignette(fx.card);
-        if (fx.enteredSZ) setTimeout(() => AUDIO.playFoley('stalinZone'), 420);
+        setTimeout(() => AUDIO.playFoley(fx.card === 'W' ? 'policyW' : 'policyC'), 180);
+        if (fx.enteredSZ) setTimeout(() => AUDIO.playFoley('stalinZone'), 680);
       } else if (fx.kind === 'executeAnim') {
         SCENE.triggerExecution(fx.shooter, fx.target, !!fx.wasStalin);
       } else if (fx.kind === 'invPass') {
@@ -10306,13 +10491,20 @@
         this.phase = 'nom_persuade'; this.phaseLocked = false;
         this.nomPersuadeTarget = null; this.nomPersuadeSpeaker = -1;
         this.clearNomAutoTimer();
+        this.nomAutoRemain = 3;
         UI.updateHUD(); this.renderClientActionDock();
+        this.nomAutoInterval = setInterval(() => {
+          if (this.phase !== 'nom_persuade' || this.phaseLocked || this.uiNomSuggestOpen) { this.clearNomAutoTimer(); return; }
+          this.nomAutoRemain = Math.max(0, this.nomAutoRemain - 1);
+          const sb = document.getElementById('btn-suggest-prem');
+          if (sb) sb.textContent = `SUGGEST PREMIER${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}`;
+        }, 1000);
         this.nomAutoTimer = setTimeout(() => {
-          this.nomAutoTimer = null;
+          this.clearNomAutoTimer();
           if (this.phase === 'nom_persuade' && !this.phaseLocked && !this.uiNomSuggestOpen) {
             this.applyNomPersuasion(this.mySeatIdx, null);
           }
-        }, 2700);
+        }, 3000);
       } else {
         this.instant(() => {
           const pick = this.botChoosePremier(this.sec);
@@ -10761,7 +10953,7 @@
     enactPolicy(card, isChaos) {
       const fromSeat = isChaos ? null : this.prem;
       const wasSZ = this.comm >= 3;
-      if (card === 'W') { SCENE.syncEnactedCards(this.white + 1, this.comm, fromSeat); this.white++; }
+      if (card === 'W') { if (isChaos) BRAIN.cycleChaosW = (BRAIN.cycleChaosW || 0) + 1; SCENE.syncEnactedCards(this.white + 1, this.comm, fromSeat); this.white++; }
       else { SCENE.syncEnactedCards(this.white, this.comm + 1, fromSeat); this.comm++; }
       const enteredSZ = (!wasSZ && this.comm >= 3);
       UI.showToast(
@@ -11749,7 +11941,7 @@
       document.getElementById('hud-white').textContent = `★ ${G.white}/5`;
       document.getElementById('hud-comm').textContent = `☭ ${G.comm}/6`;
       document.getElementById('hud-deck').textContent = `Deck ${G.deckCount !== undefined ? G.deckCount : G.deck.length}`;
-      document.getElementById('hud-w-claimed').textContent = `★ Reported: ${G.whiteClaimedSeen || 0}`;
+      document.getElementById('hud-w-claimed').textContent = `★ Reported: ${G.whiteClaimedCycle || 0}`;
       document.getElementById('hud-tracker').textContent = document.body.classList.contains('is-mobile') ? `T ${G.tracker}/3` : `Tracker ${G.tracker}/3`;
       document.getElementById('hud-sz').classList.toggle('hidden', G.comm < 3);
       const specChip = document.getElementById('hud-spectators');
@@ -11772,7 +11964,7 @@
       const mSec = document.getElementById('mob-meta-sec');
       const mPrem = document.getElementById('mob-meta-prem');
       if (mPhase) mPhase.textContent = `R${G.round} · ${G.phase.replace(/_/g, ' ').toUpperCase()}`;
-      if (mDeck) mDeck.textContent = `${G.deckCount !== undefined ? G.deckCount : G.deck.length} · ★ ${G.whiteClaimedSeen || 0}`;
+      if (mDeck) mDeck.textContent = `${G.deckCount !== undefined ? G.deckCount : G.deck.length} · ★ ${G.whiteClaimedCycle || 0}`;
       if (mSec) mSec.textContent = secP ? secP.name : '—';
       if (mPrem) mPrem.textContent = premP ? premP.name : 'Choosing…';
       const pDesk = document.getElementById('btn-pause');
@@ -11850,11 +12042,14 @@
       ctrl.innerHTML = '';
       buttons.forEach(b => {
         const el = document.createElement('button');
+        if (b.id) el.id = b.id;
         if (b.cardType) {
           el.className = `policy-card-btn ${b.cardType}`;
-          el.innerHTML = `<span class="icon">${b.cardType === 'W' ? '★' : '☭'}</span><span>${b.label}</span>`;
+          el.innerHTML = `<span class="icon">${b.cardType === 'W' ? '★' : '☭'}</span><span>${b.htmlLabel || b.label}</span>`;
         } else {
-          el.className = b.cls || ''; el.textContent = b.label;
+          el.className = b.cls || '';
+          if (b.htmlLabel) el.innerHTML = b.htmlLabel;
+          else el.textContent = b.label;
         }
         el.addEventListener('click', () => { AUDIO.playFoley('click'); b.onClick(); });
         ctrl.appendChild(el);
@@ -12763,24 +12958,39 @@
       toggleDossiersDrawer();
       return;
     }
+    // Desktop-only gameplay & camera hotkeys
+    const isCoarseMobile = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (isCoarseMobile) return;
+
+    const me = G.players && G.players[G.mySeatIdx];
+    const amHumanAlive = !!(me && me.isHuman && me.alive && G.mode !== 'watch');
+
+    // Priority 1: Number hotkeys (1-9) when discarding/playing policies or reporting draws/peeks (disables 1/2/3 camera keys until done)
+    if (amHumanAlive && !G.winner && !G.phaseLocked && Array.isArray(G.activeNumHotkeys) && G.activeNumHotkeys.length > 0) {
+      if (/^[1-9]$/.test(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx >= 0 && idx < G.activeNumHotkeys.length) {
+          e.preventDefault();
+          AUDIO.playFoley('click');
+          const fn = G.activeNumHotkeys[idx];
+          G.activeNumHotkeys = [];
+          fn();
+        }
+        return;
+      }
+    }
+
+    // Priority 2: Camera views (1 / 2 / 3) when not picking or reporting cards
     if (e.key === '1') { const b = document.getElementById('btn-cam-seat'); if (b) b.click(); return; }
     else if (e.key === '2') { const b = document.getElementById('btn-cam-board'); if (b) b.click(); return; }
     else if (e.key === '3') { const b = document.getElementById('btn-cam-room'); if (b) b.click(); return; }
 
-    // Gameplay hotkeys: Y / N to vote ДА / НЕТ, A / B / C to discard or enact policy cards
+    // Priority 3: Voting hotkeys (Y / N)
     const k = e.key.toLowerCase();
-    const me = G.players && G.players[G.mySeatIdx];
-    const amHumanAlive = !!(me && me.isHuman && me.alive && G.mode !== 'watch');
     if (!amHumanAlive || G.winner) return;
     if (G.phase === 'voting' && !G.phaseLocked && !G.uiVoteDiscussOpen && !(G.pendingHumanVotes && G.pendingHumanVotes[G.mySeatIdx] !== undefined)) {
-      if (k === 'y') { e.preventDefault(); G.submitMyAction('vote', true); return; }
-      if (k === 'n') { e.preventDefault(); G.submitMyAction('vote', false); return; }
-    } else if (G.phase === 'legislative_sec' && !G.phaseLocked && G.mySeatIdx === G.sec && G.drawn && G.drawn.length) {
-      const idx = k === 'a' ? 0 : k === 'b' ? 1 : k === 'c' ? 2 : -1;
-      if (idx >= 0 && idx < G.drawn.length) { e.preventDefault(); G.submitMyAction('sec_discard', idx); return; }
-    } else if (G.phase === 'legislative_prem' && !G.phaseLocked && G.mySeatIdx === G.prem && G.passed && G.passed.length) {
-      const idx = k === 'a' ? 0 : k === 'b' ? 1 : -1;
-      if (idx >= 0 && idx < G.passed.length) { e.preventDefault(); G.submitMyAction('prem_enact', idx); return; }
+      if (k === 'y') { e.preventDefault(); AUDIO.playFoley('click'); G.submitMyAction('vote', true); return; }
+      if (k === 'n') { e.preventDefault(); AUDIO.playFoley('click'); G.submitMyAction('vote', false); return; }
     }
   });
 
