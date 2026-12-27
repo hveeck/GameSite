@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.4.1</title>
+<title>SNEAKY STALIN 3D — v4.6</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -1130,7 +1130,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.4.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.6 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1261,7 +1261,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.4.1</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.6</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1377,7 +1377,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.4.1</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.6</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1521,7 +1521,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.4.1</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.6</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -8368,7 +8368,20 @@
           const B = __engRef.BRAIN;
           if (!og || !B || !og.players || !og.roles) return __engRef.pickSpecialTarget ? __engRef.pickSpecialTarget(presIdx) : null;
           const role = og.roles[presIdx];
-          if (role === 'white') return __engRef.pickSpecialTarget ? __engRef.pickSpecialTarget(presIdx) : null;
+          if (role === 'white') {
+            const pick = __engRef.pickSpecialTarget ? __engRef.pickSpecialTarget(presIdx) : null;
+            const priv = (og.botInvestigations && og.botInvestigations[presIdx]) || {};
+            const disputes = og.disputes || [];
+            const isBad = (t) => priv[t] === 'communist' || disputes.some(d => (d.p1 === presIdx && d.p2 === t) || (d.p2 === presIdx && d.p1 === t));
+            if (typeof pick === 'number' && !isBad(pick)) return pick;
+            const aliveW = [];
+            for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) aliveW.push(i);
+            const cleanW = aliveW.filter(t => !isBad(t));
+            const poolW = cleanW.length ? cleanW : aliveW;
+            const v = __engRef.brainView(presIdx);
+            poolW.sort((a, b) => ((v && v.F ? v.F[a] : 0.35) - (v && v.F ? v.F[b] : 0.35)));
+            return poolW.length ? poolW[0] : pick;
+          }
           // Smart Communist/Stalin Special Election: never hand it to a publicly exposed teammate (pubF > 0.55)
           const alive = [];
           for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) alive.push(i);
@@ -8427,7 +8440,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.4.1 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.6 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8445,7 +8458,10 @@
           const pool = whites.length ? whites : (nonStalin.length ? nonStalin : alive);
           const pub = __engRef.brainView(-1);
           const pubF = (pub && pub.F) ? pub.F : [];
-          const isCrunch = (og.communistPolicies >= 5 || og.whitePolicies >= 4);
+          const myPubF = typeof pubF[presIdx] === 'number' ? pubF[presIdx] : 0.35;
+          const anyCnsWhite = pool.some(t => og.confirmedNotStalin && og.confirmedNotStalin[t]);
+          const isStalinShooter = (role === 'stalin');
+          const isCrunch = (og.communistPolicies >= 5 || og.whitePolicies >= 4 || (isStalinShooter && (myPubF >= 0.38 || anyCnsWhite)));
           const lastNC = og._v61LastNonConflictGov || null;
           const myCleared = {};
           const myRec = (og.playerRecords && og.playerRecords[presIdx]) || {};
@@ -8454,14 +8470,16 @@
           let best = pool[0], bestU = -1e9;
           for (const t of pool) {
             const pf = typeof pubF[t] === 'number' ? pubF[t] : 0.35;
+            const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
             const inAnyDispute = disputes.some(d => d.p1 === t || d.p2 === t);
             const accusedMyTeam = disputes.some(d => ((d.p1 === t && og.roles[d.p2] !== 'white') || (d.p2 === t && og.roles[d.p1] !== 'white')));
             const isOwnNonConflictPrem = (lastNC && lastNC.sec === presIdx && lastNC.prem === t && !disputes.some(d => (d.p1 === presIdx && d.p2 === t) || (d.p2 === presIdx && d.p1 === t)));
             const isSelfCleared = !!myCleared[t];
             let U;
             if (isCrunch) {
-              // Endgame crunch: eliminating the most trusted/CNS White vote wins the game
-              U = (1 - pf) * 1.4 + (og.confirmedNotStalin && og.confirmedNotStalin[t] ? 0.55 : 0);
+              // Endgame / Stalin Zone kill: eliminate the CNS anchor or most trusted White to throw the table into chaos
+              U = (1 - pf) * 1.65 + (isCns ? (isStalinShooter ? 1.65 : 1.05) : 0);
+              if (og.communistPolicies < 5 && og.whitePolicies < 4 && isOwnNonConflictPrem && !isCns) U -= 1.2;
             } else {
               // Normal 4th-Red shot: keep cover by targeting a defensible White (moderate sus, disputed, or anti-comm accuser)
               const coverSweetSpot = 1.0 - Math.abs(pf - 0.42) * 1.9;
@@ -8472,7 +8490,7 @@
               if (isOwnNonConflictPrem) U -= 4.5;
               if (isSelfCleared) U -= 3.5;
             }
-            U += Math.random() * 0.14;
+            U += Math.random() * 0.12;
             if (U > bestU) { bestU = U; best = t; }
           }
           return best;
@@ -8652,7 +8670,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.4.1 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.6 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8701,7 +8719,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.4.1 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.6 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8748,7 +8766,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.4.1: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.6: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8764,6 +8782,68 @@
                 pick = cleanElig[0].idx;
               }
             }
+          } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'S') {
+            // v4.6 Stalin Nomination Strategy:
+            // Early game (comm <= 2): build spotless White cover by nominating clean, non-feuding Premiers.
+            // Late game (comm >= 3 or white >= 4): guarantee the government PASSES so Stalin draws 3 cards & grabs the execution gun / 6th Red!
+            const pub = this.eng.brainView(-1);
+            const pubF = (pub && pub.F) ? pub.F : [];
+            const elig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx));
+            if (elig.length) {
+              const informed = g3d.players.length <= 6;
+              const lateGame = g3d.comm >= 3 || g3d.white >= 4;
+              const invLog = og.invLog || [];
+              const isAccused = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist');
+              const isClean = (idx) => (pubF[idx] ?? 0.35) < 0.46 && !BRAIN.inActiveFeud(idx) && !isAccused(idx);
+              if (lateGame) {
+                // In 5-6p, prefer an electable Communist ally first; otherwise pick the most electable (CNS / cleanest) Premier so Whites vote DA
+                const electableAlly = informed ? elig.filter(p => p.role === 'C' && (pubF[p.idx] ?? 0.35) < 0.56 && !BRAIN.inActiveFeud(p.idx) && !isAccused(p.idx)) : [];
+                if (electableAlly.length) {
+                  electableAlly.sort((a, b) => (pubF[a.idx] ?? 0.35) - (pubF[b.idx] ?? 0.35));
+                  pick = electableAlly[0].idx;
+                } else {
+                  const sorted = elig.slice().sort((a, b) => {
+                    const sa = (pubF[a.idx] ?? 0.35) + (BRAIN.inActiveFeud(a.idx) ? 0.45 : 0) + (isAccused(a.idx) ? 0.5 : 0) - (BRAIN.cns.has(a.idx) ? 0.35 : 0);
+                    const sb = (pubF[b.idx] ?? 0.35) + (BRAIN.inActiveFeud(b.idx) ? 0.45 : 0) + (isAccused(b.idx) ? 0.5 : 0) - (BRAIN.cns.has(b.idx) ? 0.35 : 0);
+                    return sa - sb;
+                  });
+                  pick = sorted[0].idx;
+                }
+              } else if (!isClean(pick)) {
+                const cleanElig = elig.filter(p => isClean(p.idx));
+                if (cleanElig.length) {
+                  cleanElig.sort((a, b) => (pubF[a.idx] ?? 0.35) - (pubF[b.idx] ?? 0.35));
+                  pick = cleanElig[0].idx;
+                }
+              }
+            }
+          } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'C') {
+            // v4.6 Communist Nomination Guards:
+            // 1) In Stalin Zone (comm >= 3): if Stalin is eligible and reasonably electable (or tracker=2 panic), nominate Stalin for the win!
+            // 2) Pre-Stalin Zone (comm <= 2): if Comm Secretary is already burned/feuding, NEVER nominate Stalin and taint Stalin's cover!
+            const pub = this.eng.brainView(-1);
+            const pubF = (pub && pub.F) ? pub.F : [];
+            const elig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx));
+            const stalinP = elig.find(p => p.role === 'S');
+            if (stalinP) {
+              const stSus = typeof pubF[stalinP.idx] === 'number' ? pubF[stalinP.idx] : 0.35;
+              const invLog = og.invLog || [];
+              const stAccused = invLog.some(iv => iv.target === stalinP.idx && iv.declared === 'Communist');
+              if (g3d.comm >= 3) {
+                if ((stSus < 0.62 && !BRAIN.inActiveFeud(stalinP.idx) && !stAccused) || g3d.tracker === 2) {
+                  pick = stalinP.idx;
+                }
+              } else if (pick === stalinP.idx) {
+                const mySus = typeof pubF[secIdx] === 'number' ? pubF[secIdx] : 0.35;
+                if (mySus >= 0.45 || BRAIN.inActiveFeud(secIdx)) {
+                  const nonStalin = elig.filter(p => p.idx !== stalinP.idx);
+                  if (nonStalin.length) {
+                    nonStalin.sort((a, b) => (pubF[a.idx] ?? 0.35) - (pubF[b.idx] ?? 0.35));
+                    pick = nonStalin[0].idx;
+                  }
+                }
+              }
+            }
           }
           return pick;
         }
@@ -8777,7 +8857,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.4.1 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.6 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -8835,6 +8915,10 @@
               if (ticketClean && safeInSZ && pFSec < 0.34 && pFPrem < 0.34 && nextIsSketchy) {
                 return true;
               }
+              // 4. White match point (4W): vote YES on a clean safe ticket to close out the win!
+              if (g3d.white >= 4 && ticketClean && safeInSZ && pFSec < 0.34 && pFPrem < 0.34) {
+                return true;
+              }
             }
 
             // B) HARD NO GUARDS (Feud Box, Accused Comm, CNS Discipline & Coordinate-NO to Better Secretary)
@@ -8859,6 +8943,54 @@
                 }
               }
             }
+          } else if (me && me.role === 'S' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
+            // v4.6 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
+            const pub = this.eng.brainView(-1);
+            const pubF = (pub && pub.F) ? pub.F : [];
+            const mySus = typeof pubF[botIdx] === 'number' ? pubF[botIdx] : 0.35;
+            const secSus = typeof pubF[g3d.sec] === 'number' ? pubF[g3d.sec] : 0.35;
+            const premSus = typeof pubF[g3d.prem] === 'number' ? pubF[g3d.prem] : 0.35;
+            const informed = g3d.players.length <= 6;
+            const secIsKnownAlly = informed && g3d.players[g3d.sec] && g3d.players[g3d.sec].role === 'C';
+            const premIsKnownAlly = informed && g3d.players[g3d.prem] && g3d.players[g3d.prem].role === 'C';
+            // 1. At 5 Comm & tracker=2, force Chaos flip instead of handing a clean CNS Premier Veto power!
+            if (g3d.comm >= 5 && g3d.tracker === 2 && BRAIN.cns.has(g3d.prem) && !premIsKnownAlly && premSus < 0.48) {
+              return false;
+            }
+            // 2. At 4 White (White match point) & tracker < 2, block clean White/CNS tickets instead of handing Whites the win!
+            if (g3d.white >= 4 && g3d.tracker < 2 && !secIsKnownAlly && !premIsKnownAlly && secSus < 0.45 && premSus < 0.45) {
+              return false;
+            }
+            // 3. In Execution Gun rounds (3-4 Comm) & tracker < 2, never vote to hand a clean White Secretary a bullet if Stalin is under suspicion or feuding with them
+            if ((g3d.comm === 3 || g3d.comm === 4) && g3d.tracker < 2 && !secIsKnownAlly) {
+              const directFeudWithSec = (this.eng.game.disputes || []).some(d => (d.p1 === botIdx && d.p2 === g3d.sec) || (d.p2 === botIdx && d.p1 === g3d.sec));
+              if (directFeudWithSec || (secSus < 0.40 && (mySus >= 0.34 || BRAIN.inActiveFeud(botIdx)))) {
+                return false;
+              }
+            }
+            // 4. In 5-6p Stalin Zone, back own Communist teammate as Secretary (unless 5C tracker=2 CNS veto trap already handled above)
+            if (g3d.comm >= 3 && secIsKnownAlly && !(g3d.comm >= 5 && g3d.tracker === 2 && BRAIN.cns.has(g3d.prem))) {
+              return true;
+            }
+          } else if (me && me.role === 'C' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
+            // v4.6 Communist Voting Edge-Case Guards:
+            const secP = g3d.players[g3d.sec], premP = g3d.players[g3d.prem];
+            // 1. Stalin on ballot in Stalin Zone -> ALWAYS vote DA (instant win!)
+            if (g3d.comm >= 3 && premP && premP.role === 'S') return true;
+            // 2. At 5 Comm & tracker=2 against a White Premier -> vote NET to force a Chaos top-deck instead of giving Veto power!
+            if (g3d.comm >= 5 && g3d.tracker === 2 && premP && premP.role === 'W') return false;
+            // 3. At 4 White (White match point) & tracker < 2 -> NEVER vote DA on a double-White ticket!
+            if (g3d.white >= 4 && g3d.tracker < 2 && secP && premP && secP.role === 'W' && premP.role === 'W') return false;
+            // 4. Execution Gun rounds (3-4 Comm) & tracker < 2 -> don't hand a White Secretary a bullet when Stalin is suspected or feuding with them!
+            if ((g3d.comm === 3 || g3d.comm === 4) && g3d.tracker < 2 && secP && secP.role === 'W') {
+              const stalinP = g3d.players.find(p => p.alive && p.role === 'S');
+              if (stalinP) {
+                const pub = this.eng.brainView(-1);
+                const stSus = (pub && pub.F && typeof pub.F[stalinP.idx] === 'number') ? pub.F[stalinP.idx] : 0.35;
+                const secFeudsStalin = (this.eng.game.disputes || []).some(d => (d.p1 === g3d.sec && d.p2 === stalinP.idx) || (d.p2 === g3d.sec && d.p1 === stalinP.idx));
+                if (secFeudsStalin || stSus >= 0.36 || BRAIN.inActiveFeud(stalinP.idx)) return false;
+              }
+            }
           }
           return res;
         }
@@ -8870,6 +9002,61 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
+        const secP = g3d.players[secIdx];
+        if (secP && secP.role === 'S') {
+          // v4.6 Stalin Secretary Discard Overhaul:
+          // - Early game (comm <= 1, white <= 2): disciplined White cover (even in 5-6p!) so Stalin isn't exposed early.
+          // - Late game / Stalin Zone (comm >= 3): aggressive for execution bullets! At comm === 4 (final bullet + Veto unlock,
+          //   making Stalin un-executable!), ALWAYS toss White on CCW to force CC and shoot the CNS!
+          const wi = drawn.indexOf('W'), ci = drawn.indexOf('C');
+          if (wi < 0 || ci < 0) return 0;
+          const wCount = drawn.filter(c => c === 'W').length;
+          const comm = g3d.comm, white = g3d.white, n = g3d.players.length;
+          const informed = n <= 6;
+          const premP = g3d.players[g3d.prem];
+          const pub = this.eng.brainView(-1);
+          const pubF = (pub && pub.F) ? pub.F : [];
+          const mySus = typeof pubF[secIdx] === 'number' ? pubF[secIdx] : 0.35;
+          const premSus = typeof pubF[g3d.prem] === 'number' ? pubF[g3d.prem] : 0.35;
+          const myInFeud = BRAIN.inActiveFeud(secIdx);
+          const aliveCnsCount = g3d.players.filter(p => p.alive && BRAIN.cns.has(p.idx)).length;
+          const premIsKnownAlly = !!(informed && premP && premP.role === 'C');
+          const premLikelyAlly = premIsKnownAlly || (!informed && premSus >= 0.44);
+
+          // 1. Match point (5 Comm or 4 White): NEVER throw away Red!
+          if (comm >= 5 || white >= 4) return wi;
+
+          // 2. 4 Comm enacted -> 5th Red gives FINAL EXECUTION BULLET + VETO UNLOCK (Stalin can NEVER be executed again!)
+          if (comm === 4) {
+            if (wCount === 1) return wi; // CCW -> 100% discard White, force CC, execute CNS!
+            // CWW -> pass CW if Premier might play Red, Whites are at 3W, or Stalin's cover is already shaky
+            return (premLikelyAlly || white >= 3 || mySus >= 0.36 || myInFeud) ? wi : ci;
+          }
+
+          // 3. 3 Comm enacted (Stalin Zone) -> 4th Red gives FIRST EXECUTION BULLET!
+          if (comm === 3) {
+            if (wCount === 1) {
+              // CCW -> Always take the bullet if Whites are at 3W, a CNS exists to shoot, cover is shaky, or Premier is likely ally
+              if (white >= 3 || aliveCnsCount >= 1 || mySus >= 0.32 || myInFeud || premLikelyAlly) return wi;
+              return Math.random() < 0.72 ? wi : ci;
+            }
+            // CWW -> pass CW if ally/suspected Comm or Whites at 3W; otherwise pass WW for cover
+            return (premIsKnownAlly || (!informed && premSus >= 0.50) || white >= 3) ? wi : ci;
+          }
+
+          // 4. 2 Comm enacted (doorstep of Stalin Zone)
+          if (comm === 2) {
+            if (wCount === 1) {
+              // Push into Stalin Zone if Whites at 3W, known ally, or cover already shaky; else stay spotless entering SZ
+              return (white >= 3 || premIsKnownAlly || mySus >= 0.42 || myInFeud) ? wi : ci;
+            }
+            return (white >= 3 && premLikelyAlly) ? wi : ci;
+          }
+
+          // 5. Early game (0-1 Comm): disciplined White cover (fixes 5-6p Stalin acting too aggressive early)
+          if (wCount === 1 && white >= 3 && (premIsKnownAlly || mySus >= 0.45)) return wi;
+          return ci;
+        }
         const idx = this.eng.pickPresidentDiscardIdx(secIdx, g3d.prem, drawn.map(c => this.mapCard(c)));
         if (typeof idx === 'number' && idx >= 0 && idx < drawn.length) return idx;
       } catch (e) {}
@@ -8880,6 +9067,23 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
+        const premP = g3d.players[premIdx];
+        if (premP && premP.role === 'S') {
+          const wi = passed.indexOf('W'), ci = passed.indexOf('C');
+          if (wi < 0 || ci < 0) return 0;
+          // At White match point (4W) or 5C, ALWAYS play Red
+          if (g3d.white >= 4 || g3d.comm >= 5) return ci;
+          // At 2 Comm & 3 White with an ally/burned Secretary, push straight into Stalin Zone & deny 4W
+          if (g3d.comm === 2 && g3d.white >= 3) {
+            const informed = g3d.players.length <= 6;
+            const secP = g3d.players[g3d.sec];
+            const pub = this.eng.brainView(-1);
+            const secSus = (pub && pub.F && typeof pub.F[g3d.sec] === 'number') ? pub.F[g3d.sec] : 0.35;
+            if ((informed && secP && secP.role === 'C') || (!informed && secSus >= 0.55)) return ci;
+          }
+          // Otherwise stay disciplined White early so Stalin enters Stalin Zone clean
+          return wi;
+        }
         const idx = this.eng.pickChancellorEnactIdx(premIdx, g3d.sec, passed.map(c => this.mapCard(c)));
         if (typeof idx === 'number' && idx >= 0 && idx < passed.length) return idx;
       } catch (e) {}
@@ -8890,6 +9094,19 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
+        const premP = g3d.players[premIdx];
+        const secP = g3d.players[g3d.sec];
+        const hasW = passed.includes('W'), hasC = passed.includes('C');
+        if (premP && premP.role === 'W') {
+          return !hasW; // White Premier vetoes ONLY on CC (never WW or WC)
+        }
+        if (premP && (premP.role === 'C' || premP.role === 'S')) {
+          if (hasC) return false; // Playing Red at 5 Comm wins immediately — never veto!
+          // Holding WW: ONLY propose Veto if Whites are at 4W match point OR Secretary is a teammate who will actually consent!
+          // Never propose Veto on WW to a White Secretary when white < 4 (guaranteed refusal + instant self-outing!).
+          const secIsTeammate = !!(secP && (secP.role === 'C' || secP.role === 'S'));
+          return g3d.white >= 4 || secIsTeammate;
+        }
         return !!this.eng.botWantsVeto(this.mapRole(g3d.players[premIdx].role), passed.map(c => this.mapCard(c)));
       } catch (e) {}
       return null;
@@ -8899,6 +9116,15 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
+        const secP = g3d.players[g3d.sec];
+        const cards = g3d.passed || [];
+        const hasW = cards.includes('W'), hasC = cards.includes('C');
+        if (secP && secP.role === 'W') {
+          return !hasW; // White Secretary consents ONLY on CC (prevents instant 6th Red loss)
+        }
+        if (secP && (secP.role === 'C' || secP.role === 'S')) {
+          return !hasC; // Comm/Stalin Secretary refuses any hand with Red (forces Red win on CC), consents on WW (burns 2 Whites + advances tracker)
+        }
         return !!this.eng.botPresidentConsents();
       } catch (e) {}
       return null;
@@ -8908,6 +9134,40 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
+        const secP = g3d.players[secIdx];
+        if (secP && secP.role === 'S' && enacted === 'C') {
+          const wPassed = (g3d.passed || []).filter(c => c === 'W').length;
+          if (wPassed === 0) {
+            // Stalin passed CC (either drew 3C or tossed White from CCW)
+            if (g3d.comm <= 3) return '3C'; // Clean plausible deniability; never start an early feud as Stalin
+            const informed = g3d.players.length <= 6;
+            const premP = g3d.players[g3d.prem];
+            const premIsKnownAlly = !!(informed && premP && premP.role === 'C');
+            if (premIsKnownAlly) return '3C';
+            const pub = this.eng.brainView(-1);
+            const pubF = (pub && pub.F) ? pub.F : [];
+            const mySus = typeof pubF[secIdx] === 'number' ? pubF[secIdx] : 0.35;
+            const premSus = typeof pubF[g3d.prem] === 'number' ? pubF[g3d.prem] : 0.35;
+            // At 4-5 Comm, mostly claim 3C (safe cover), occasionally frame a White Premier to seed chaos
+            if (g3d.white < 4 && mySus < premSus + 0.15 && !BRAIN.inActiveFeud(secIdx) && Math.random() < 0.28) {
+              return '2C1W';
+            }
+            return '3C';
+          }
+        }
+        if (secP && secP.role === 'C' && enacted === 'C') {
+          const wPassed = (g3d.passed || []).filter(c => c === 'W').length;
+          const premP = g3d.players[g3d.prem];
+          if (wPassed === 0 && premP) {
+            // Communist Secretary must NEVER frame Stalin, and never frame a clean Communist teammate!
+            if (premP.role === 'S') return '3C';
+            if (premP.role === 'C') {
+              const pub = this.eng.brainView(-1);
+              const premSus = (pub && pub.F && typeof pub.F[g3d.prem] === 'number') ? pub.F[g3d.prem] : 0.35;
+              if (premSus < 0.65) return '3C';
+            }
+          }
+        }
         const res = this.eng.brainPresClaim(secIdx, g3d.prem, this.mapCard(enacted), drawn.map(c => this.mapCard(c)), (g3d.passed || []).map(c => this.mapCard(c)));
         if (res && typeof res.cd === 'number') {
           const w = Math.max(0, Math.min(3, res.cd));
@@ -9101,7 +9361,22 @@
           const pool = nonFeud.length ? nonFeud : tIds;
           const res = this.eng.brainPickInvestigation(secIdx, pool);
           if (res && pool.includes(res.target)) {
-            this.lastInvDecl[secIdx + ':' + res.target] = (res.declared === 'White' || res.declared === 'white') ? 'W' : 'C';
+            let decl = (res.declared === 'White' || res.declared === 'white') ? 'W' : 'C';
+            const secP = g3d.players[secIdx];
+            const tgtP = g3d.players[res.target];
+            if (secP && tgtP) {
+              if (secP.role === 'W') {
+                decl = tgtP.role === 'W' ? 'W' : 'C'; // White always reports truth
+              } else if (secP.role === 'C') {
+                if (tgtP.role === 'S') decl = 'W'; // Never accuse Stalin!
+                else if (decl === 'C' && tgtP.role === 'W') {
+                  const pub = this.eng.brainView(-1);
+                  const tgtSus = (pub && pub.F && typeof pub.F[res.target] === 'number') ? pub.F[res.target] : 0.35;
+                  if (tgtSus < 0.16) decl = 'W'; // Don't pick a losing feud against a proven-clean White
+                }
+              }
+            }
+            this.lastInvDecl[secIdx + ':' + res.target] = decl;
             return res.target;
           }
         } else if (pw === 'execution') {
