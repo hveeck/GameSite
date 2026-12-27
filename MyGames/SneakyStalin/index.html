@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.6</title>
+<title>SNEAKY STALIN 3D — v4.7</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -1130,7 +1130,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.6 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.7 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1249,6 +1249,41 @@
   .log-entry { padding: 4px 6px !important; margin-bottom: 3px !important; font-size: 11px !important; }
   .hk-hint { opacity: 0.72; font-size: 0.85em; font-weight: 600; letter-spacing: 0.02em; }
   @media (pointer: coarse), (max-width: 768px) { .hk-hint { display: none !important; } }
+  /* Physical 2D Investigation Envelope & Sliding Party Card Overlay (2D view fallback) */
+  #inv-card-2d-overlay {
+    position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    z-index: 420; pointer-events: none; width: 220px; height: 290px;
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  #inv-card-2d-overlay.show { opacity: 1; }
+  #inv-card-2d-overlay .inv2d-env {
+    position: relative; width: 204px; height: 152px;
+    background: linear-gradient(180deg, #cda666, #b68d4e);
+    border: 2px solid #8a6632; border-radius: 4px 4px 8px 8px;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.68);
+  }
+  #inv-card-2d-overlay .inv2d-env::after {
+    content: 'TOP SECRET DOSSIER'; position: absolute; left: 0; right: 0; bottom: 26px;
+    text-align: center; font: 700 10px/1 'Cinzel', Georgia, serif; letter-spacing: 0.14em;
+    color: rgba(95, 22, 16, 0.85); pointer-events: none; z-index: 4;
+  }
+  #inv-card-2d-overlay .inv2d-front {
+    position: absolute; inset: 0; border-radius: 4px 4px 8px 8px; z-index: 3;
+    background: linear-gradient(180deg, #cfa868 0%, #b48a4c 100%);
+    border-top: 2px solid #966f37;
+  }
+  #inv-card-2d-overlay .inv2d-card {
+    position: absolute; left: 14px; bottom: 18px; width: 172px; height: 226px;
+    border-radius: 6px; z-index: 2; overflow: hidden;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+    transform: translateY(72px) scale(0.94); opacity: 0;
+    transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+  #inv-card-2d-overlay.pulled .inv2d-card {
+    transform: translateY(-96px) scale(1); opacity: 1;
+  }
+  #inv-card-2d-overlay .inv2d-card img { width: 100%; height: 100%; display: block; object-fit: cover; }
 </style>
 </head>
 <body>
@@ -1261,7 +1296,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.6</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.7</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1377,7 +1412,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.6</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.7</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1521,7 +1556,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.6</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.7</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -6790,49 +6825,166 @@
       this.execDimTime = 0;
     },
 
+    makeInvPartyCardCanvas(party, targetName) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 700;
+      const ctx = c.getContext('2d');
+      const isW = party === 'W';
+      // Outer card stock
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, 700);
+      if (isW) {
+        bgGrad.addColorStop(0, '#163b63'); bgGrad.addColorStop(1, '#0e2540');
+      } else {
+        bgGrad.addColorStop(0, '#8c1712'); bgGrad.addColorStop(1, '#4f0a09');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 512, 700);
+      // Inner parchment / panel
+      ctx.fillStyle = isW ? '#f3ead3' : '#6c100e';
+      ctx.fillRect(24, 24, 464, 652);
+      // Double gold ornate border
+      ctx.strokeStyle = isW ? '#c89b3c' : '#e6bc58';
+      ctx.lineWidth = 6; ctx.strokeRect(32, 32, 448, 636);
+      ctx.lineWidth = 2; ctx.strokeRect(42, 42, 428, 616);
+      // Header banner
+      ctx.fillStyle = isW ? '#143354' : '#3a0707';
+      ctx.fillRect(42, 42, 428, 72);
+      ctx.fillStyle = isW ? '#f5dca0' : '#f7d883';
+      ctx.font = 'bold 26px Georgia, serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('PARTY MEMBERSHIP', 256, 79);
+      // Central emblem medallion
+      ctx.save();
+      ctx.beginPath(); ctx.arc(256, 286, 118, 0, Math.PI * 2);
+      ctx.fillStyle = isW ? '#143354' : '#3d0808'; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = isW ? '#c89b3c' : '#f0c65d'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(256, 286, 104, 0, Math.PI * 2);
+      ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = isW ? '#f5dca0' : '#ffd86b';
+      ctx.font = 'bold 148px Georgia, serif';
+      ctx.fillText(isW ? '★' : '☭', 256, isW ? 296 : 300);
+      ctx.restore();
+      // Party name
+      ctx.fillStyle = isW ? '#143354' : '#ffe59c';
+      ctx.font = 'bold 48px Georgia, serif';
+      ctx.fillText(isW ? 'WHITE PARTY' : 'COMMUNIST', 256, 462);
+      if (!isW) {
+        ctx.font = 'bold 34px Georgia, serif';
+        ctx.fillText('PARTY', 256, 506);
+      }
+      // Divider
+      ctx.strokeStyle = isW ? 'rgba(20,51,84,0.35)' : 'rgba(240,198,93,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(86, 540); ctx.lineTo(426, 540); ctx.stroke();
+      // Subject name & archive stamp
+      ctx.fillStyle = isW ? '#2c3d4f' : '#f5d7a3';
+      ctx.font = 'bold 28px "Courier New", monospace';
+      ctx.fillText((targetName || 'COMRADE').toUpperCase().slice(0, 18), 256, 582);
+      ctx.fillStyle = isW ? 'rgba(20,51,84,0.68)' : 'rgba(255,216,107,0.75)';
+      ctx.font = 'bold 16px "Courier New", monospace';
+      ctx.fillText(isW ? 'CONFIDENTIAL · ARCHIVE VERIFIED' : 'TOP SECRET · KGB ARCHIVE', 256, 624);
+      return c;
+    },
+
+    hideInv2DOverlay() {
+      const ov = document.getElementById('inv-card-2d-overlay');
+      if (ov) { ov.classList.remove('pulled', 'show'); setTimeout(() => { if (ov.parentNode && !ov.classList.contains('show')) ov.remove(); }, 420); }
+    },
+
+    showInv2DOverlay(party, targetName) {
+      this.hideInv2DOverlay();
+      const ov = document.createElement('div');
+      ov.id = 'inv-card-2d-overlay';
+      const canvas = this.makeInvPartyCardCanvas(party, targetName);
+      ov.innerHTML = `<div class="inv2d-env"><div class="inv2d-card"><img src="${canvas.toDataURL('image/png')}" alt="Party Card"></div><div class="inv2d-front"></div></div>`;
+      document.body.appendChild(ov);
+      requestAnimationFrame(() => {
+        ov.classList.add('show');
+        setTimeout(() => { if (ov.parentNode) ov.classList.add('pulled'); }, 320);
+      });
+    },
+
     clearInvFolder() {
-      if (this.invFolder && this.invFolder.mesh) {
-        this.tableGroup.remove(this.invFolder.mesh);
+      if (this.invFolder && this.invFolder.mesh && this.invFolder.mesh.parent) {
+        this.invFolder.mesh.parent.remove(this.invFolder.mesh);
       }
       this.invFolder = null;
+      this.hideInv2DOverlay();
     },
 
     triggerInvestigationReturn() {
+      this.hideInv2DOverlay();
       if (!this.invFolder) return;
       this.invFolder.returning = true;
       this.invFolder.retT = 0;
-      this.invFolder.retDur = 1.45;
+      this.invFolder.retDur = 1.20;
       this.invFolder.closeT = 0;
+      this.invFolder.putBackT = 0;
       AUDIO.playFoley('paperRustle');
     },
 
     triggerInvestigationPass(fromSeat, toSeat) {
       this.clearInvFolder();
+      const targetName = (typeof G !== 'undefined' && G.players && G.players[fromSeat]) ? G.players[fromSeat].name : 'COMRADE';
+      const isMyInvestigation = !!(typeof G !== 'undefined' && G.mySeatIdx === toSeat && G.mode !== 'watch' && !NET.isSpectator);
+      if (typeof SETUP !== 'undefined' && SETUP.view === '2d') {
+        if (isMyInvestigation) {
+          setTimeout(() => {
+            if (typeof G !== 'undefined' && G.pendingInvTrueParty && G.mySeatIdx === toSeat) {
+              this.showInv2DOverlay(G.pendingInvTrueParty, targetName);
+              AUDIO.playFoley('paperRustle');
+            }
+          }, 1200);
+        }
+        AUDIO.playFoley('paperRustle');
+        return;
+      }
       if (!this.seatPositions[fromSeat] || !this.seatPositions[toSeat]) return;
       const folder = new THREE.Group();
       const manila = new THREE.MeshStandardMaterial({ color: 0xcfa96a, roughness: 0.76 });
-      const paper  = new THREE.MeshStandardMaterial({ color: 0xefe3c6, roughness: 0.85 });
+      const manilaFront = new THREE.MeshStandardMaterial({ color: 0xc49c5e, roughness: 0.78 });
       const ribbon = new THREE.MeshStandardMaterial({ color: 0xb01e18, roughness: 0.50 });
       const sealM  = new THREE.MeshStandardMaterial({ color: 0xd93025, roughness: 0.38 });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.028, 0.80), manila);
-      const page = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.012, 0.72), paper);
-      page.position.y = 0.018;
-      // Hinged front cover that opens dramatically once the folder arrives
+
+      // Envelope back panel + open-top front pocket
+      const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.014, 0.84), manila);
+      const frontPocket = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.014, 0.68), manilaFront);
+      frontPocket.position.set(0, 0.026, 0.08);
+      // Crimson band across front pocket
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.018, 0.085), ribbon);
+      band.position.set(0, 0.028, 0.08);
+
+      // Hinged top envelope flap that swings open along top edge (z = -0.42)
       const coverPivot = new THREE.Group();
-      coverPivot.position.set(-0.32, 0.028, 0);
-      const cover = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.018, 0.80), manila);
-      cover.position.set(0.32, 0.008, 0);
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.024, 0.095), ribbon);
-      band.position.set(0.32, 0.010, 0);
-      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.028, 12), sealM);
-      seal.position.set(0.32, 0.016, 0);
-      coverPivot.add(cover, band, seal);
-      folder.add(base, page, coverPivot);
+      coverPivot.position.set(0, 0.026, -0.42);
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.012, 0.30), manila);
+      flap.position.set(0, 0.008, 0.15);
+      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 14), sealM);
+      seal.position.set(0, 0.015, 0.25);
+      coverPivot.add(flap, seal);
+
+      // Physical Party Membership Card tucked inside the envelope pocket
+      const cardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xdccaa4, roughness: 0.7 });
+      const cardBackMat = new THREE.MeshStandardMaterial({ color: 0x3b1714, roughness: 0.68 });
+      const cardFrontMat = new THREE.MeshStandardMaterial({ color: 0xefe3c6, roughness: 0.52 });
+      const idCard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.58, 0.010, 0.76),
+        [cardEdgeMat, cardEdgeMat, cardFrontMat, cardBackMat, cardEdgeMat, cardEdgeMat]
+      );
+      idCard.position.set(0, 0.014, 0.02);
+
+      folder.add(backPanel, idCard, frontPocket, band, coverPivot);
       const start = this.seatPositions[fromSeat].clone().multiplyScalar(0.66); start.y = 0.095;
       const end   = this.seatPositions[toSeat].clone().multiplyScalar(0.66);   end.y = 0.095;
       folder.position.copy(start);
       this.tableGroup.add(folder);
-      this.invFolder = { mesh: folder, coverPivot, start, end, t: 0, dur: 1.85, openT: 0, openedSfx: false, hold: 8.5 };
+      this.invFolder = {
+        mesh: folder, coverPivot, idCard, cardFrontMat,
+        start, end, targetName, isMyInvestigation, cardTexBuilt: false,
+        t: 0, dur: 1.45, openT: 0, liftT: 0, pullT: 0,
+        openedSfx: false, pulledSfx: false, hold: 8.5,
+        returning: false, putBackT: 0, closeT: 0, retT: 0, retDur: 1.20
+      };
       if (this.triggerSeatReach) this.triggerSeatReach(toSeat, end, 950);
       AUDIO.playFoley('paperRustle');
     },
@@ -7457,32 +7609,121 @@
         if (this.chaosFlashTime > 0) this.chaosFlashTime = Math.max(0, this.chaosFlashTime - 0.016);
         if (this.invFolder) {
           const iv = this.invFolder;
+          // Lazily apply secret Party Membership Card texture ONLY for the investigating Secretary
+          if (iv.isMyInvestigation && !iv.cardTexBuilt && typeof G !== 'undefined' && G.pendingInvTrueParty) {
+            iv.cardTexBuilt = true;
+            const tex = new THREE.CanvasTexture(this.makeInvPartyCardCanvas(G.pendingInvTrueParty, iv.targetName));
+            tex.anisotropy = 4;
+            iv.cardFrontMat.map = tex;
+            iv.cardFrontMat.color.setHex(0xffffff);
+            iv.cardFrontMat.emissive.setHex(G.pendingInvTrueParty === 'W' ? 0x10243a : 0x2b0a08);
+            iv.cardFrontMat.emissiveIntensity = 0.35;
+            iv.cardFrontMat.needsUpdate = true;
+          }
+          // Helper: compute comfortable camera-facing in-hand reading pose in tableGroup local space
+          const getHandPose = () => {
+            const camFwd = new THREE.Vector3();
+            this.camera.getWorldDirection(camFwd);
+            const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).normalize();
+            const handWorld = this.camera.position.clone()
+              .addScaledVector(camFwd, 1.32)
+              .addScaledVector(camUp, -0.18 + Math.sin(t * 1.7) * 0.008);
+            const handLocal = this.tableGroup.worldToLocal(handWorld);
+            // Orient envelope so its +Y face (card front) faces the camera, and -Z (top slot) points toward camUp
+            const m = new THREE.Matrix4().makeBasis(
+              new THREE.Vector3().crossVectors(camFwd, camUp).normalize(), // +X = camera right
+              camFwd.clone().negate(),                                     // +Y = toward camera
+              camUp.clone().negate()                                       // -Z = toward camera up (top of envelope)
+            );
+            const handQuat = new THREE.Quaternion().setFromRotationMatrix(m);
+            return { pos: handLocal, quat: handQuat };
+          };
+          const tableQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.35, 0));
+
           if (!iv.returning) {
-            // Beat 1: Slow dramatic slide across the table felt
+            // Beat 1: Slide sealed envelope across table felt
             iv.t = Math.min(1, iv.t + 0.016 / iv.dur);
             const ease = iv.t < 0.5 ? 2 * iv.t * iv.t : 1 - Math.pow(-2 * iv.t + 2, 2) / 2;
-            iv.mesh.position.lerpVectors(iv.start, iv.end, ease);
-            iv.mesh.position.y = 0.095 + Math.sin(ease * Math.PI) * 0.045;
-            iv.mesh.rotation.y = ease * Math.PI * 0.45;
-            // Beat 2: Open hinged cover to read once arrived
-            if (iv.t >= 1) {
+            if (iv.t < 1) {
+              iv.mesh.position.lerpVectors(iv.start, iv.end, ease);
+              iv.mesh.position.y = 0.095 + Math.sin(ease * Math.PI) * 0.045;
+              iv.mesh.rotation.set(0, ease * Math.PI * 0.35, 0);
+            } else {
+              // Beat 2: Open envelope flap (and if I am investigating, lift smoothly up into hands to read!)
               if (!iv.openedSfx) { iv.openedSfx = true; AUDIO.playFoley('paperRustle'); }
-              iv.openT = Math.min(1, (iv.openT || 0) + 0.016 / 0.65);
+              iv.openT = Math.min(1, (iv.openT || 0) + 0.016 / 0.50);
               const oEase = 1 - Math.pow(1 - iv.openT, 3);
-              if (iv.coverPivot) iv.coverPivot.rotation.z = oEase * 1.95;
-              iv.hold -= 0.016;
-              if (iv.hold <= 0) this.triggerInvestigationReturn();
+              if (iv.coverPivot) iv.coverPivot.rotation.x = -oEase * 2.35;
+
+              if (iv.isMyInvestigation) {
+                iv.liftT = Math.min(1, (iv.liftT || 0) + 0.016 / 0.58);
+                const lEase = 1 - Math.pow(1 - iv.liftT, 3);
+                const hp = getHandPose();
+                iv.mesh.position.lerpVectors(iv.end, hp.pos, lEase);
+                iv.mesh.quaternion.slerpQuaternions(tableQuat, hp.quat, lEase);
+                const sc = 1.0 - lEase * 0.14;
+                iv.mesh.scale.set(sc, sc, sc);
+
+                // Beat 3: Pull physical Party Membership Card smoothly OUT of the envelope & hold to read!
+                if (iv.openT >= 0.72) {
+                  if (!iv.pulledSfx) { iv.pulledSfx = true; AUDIO.playFoley('paperRustle'); }
+                  iv.pullT = Math.min(1, (iv.pullT || 0) + 0.016 / 0.68);
+                  const pEase = 1 - Math.pow(1 - iv.pullT, 3);
+                  if (iv.idCard) {
+                    iv.idCard.position.z = 0.02 - pEase * 0.56;
+                    iv.idCard.position.y = 0.014 + pEase * 0.055;
+                    iv.idCard.rotation.x = pEase * 0.08;
+                  }
+                }
+                // Keep card held up while human is deciding on power_inv_declare!
+                if (typeof G !== 'undefined' && G.phase !== 'power_inv_declare' && G.phase !== 'power') {
+                  this.triggerInvestigationReturn();
+                }
+              } else {
+                // Onlooker view: slight peek out of envelope on table, then auto-return
+                if (iv.openT >= 0.75) {
+                  iv.pullT = Math.min(1, (iv.pullT || 0) + 0.016 / 0.65);
+                  const pEase = 1 - Math.pow(1 - iv.pullT, 3);
+                  if (iv.idCard) iv.idCard.position.z = 0.02 - pEase * 0.22;
+                }
+                iv.hold -= 0.016;
+                if (iv.hold <= 0) this.triggerInvestigationReturn();
+              }
             }
           } else {
-            // Beat 4: Close cover smoothly, then slide folder back across the table to the investigated player
-            iv.closeT = Math.min(1, (iv.closeT || 0) + 0.016 / 0.40);
-            if (iv.coverPivot) iv.coverPivot.rotation.z = (1 - iv.closeT) * 1.95;
-            if (iv.closeT >= 1) {
-              iv.retT = Math.min(1, (iv.retT || 0) + 0.016 / (iv.retDur || 1.45));
+            // Beat 4: Slide card back into envelope -> close flap -> lower to table -> slide back to investigated player
+            if (iv.pullT > 0) {
+              iv.pullT = Math.max(0, iv.pullT - 0.016 / 0.34);
+              const pEase = 1 - Math.pow(1 - iv.pullT, 3);
+              if (iv.idCard) {
+                iv.idCard.position.z = 0.02 - pEase * (iv.isMyInvestigation ? 0.56 : 0.22);
+                iv.idCard.position.y = 0.014 + (iv.isMyInvestigation ? pEase * 0.055 : 0);
+                iv.idCard.rotation.x = iv.isMyInvestigation ? pEase * 0.08 : 0;
+              }
+              if (iv.isMyInvestigation && iv.liftT > 0) {
+                const hp = getHandPose();
+                iv.mesh.position.copy(hp.pos);
+                iv.mesh.quaternion.copy(hp.quat);
+              }
+            } else if (iv.closeT < 1) {
+              iv.closeT = Math.min(1, (iv.closeT || 0) + 0.016 / 0.32);
+              if (iv.coverPivot) iv.coverPivot.rotation.x = -(1 - iv.closeT) * 2.35;
+              if (iv.isMyInvestigation && iv.liftT > 0) {
+                iv.liftT = Math.max(0, iv.liftT - 0.016 / 0.36);
+                const lEase = 1 - Math.pow(1 - iv.liftT, 3);
+                const hp = getHandPose();
+                iv.mesh.position.lerpVectors(iv.end, hp.pos, lEase);
+                iv.mesh.quaternion.slerpQuaternions(tableQuat, hp.quat, lEase);
+                const sc = 1.0 - lEase * 0.14;
+                iv.mesh.scale.set(sc, sc, sc);
+              }
+            } else {
+              iv.mesh.scale.set(1, 1, 1);
+              iv.retT = Math.min(1, (iv.retT || 0) + 0.016 / (iv.retDur || 1.20));
               const rEase = iv.retT < 0.5 ? 2 * iv.retT * iv.retT : 1 - Math.pow(-2 * iv.retT + 2, 2) / 2;
               iv.mesh.position.lerpVectors(iv.end, iv.start, rEase);
               iv.mesh.position.y = 0.095 + Math.sin(rEase * Math.PI) * 0.045;
-              iv.mesh.rotation.y = (1 - rEase) * Math.PI * 0.45;
+              iv.mesh.rotation.set(0, (1 - rEase) * Math.PI * 0.35, 0);
               if (iv.retT >= 1) this.clearInvFolder();
             }
           }
@@ -8440,7 +8681,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.6 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.7 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8670,7 +8911,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.6 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.7 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8719,7 +8960,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.6 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.7 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8766,7 +9007,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.6: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.7: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -8783,7 +9024,7 @@
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'S') {
-            // v4.6 Stalin Nomination Strategy:
+            // v4.7 Stalin Nomination Strategy:
             // Early game (comm <= 2): build spotless White cover by nominating clean, non-feuding Premiers.
             // Late game (comm >= 3 or white >= 4): guarantee the government PASSES so Stalin draws 3 cards & grabs the execution gun / 6th Red!
             const pub = this.eng.brainView(-1);
@@ -8818,7 +9059,7 @@
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'C') {
-            // v4.6 Communist Nomination Guards:
+            // v4.7 Communist Nomination Guards:
             // 1) In Stalin Zone (comm >= 3): if Stalin is eligible and reasonably electable (or tracker=2 panic), nominate Stalin for the win!
             // 2) Pre-Stalin Zone (comm <= 2): if Comm Secretary is already burned/feuding, NEVER nominate Stalin and taint Stalin's cover!
             const pub = this.eng.brainView(-1);
@@ -8857,7 +9098,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.6 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.7 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -8944,7 +9185,7 @@
               }
             }
           } else if (me && me.role === 'S' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v4.6 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
+            // v4.7 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
             const pub = this.eng.brainView(-1);
             const pubF = (pub && pub.F) ? pub.F : [];
             const mySus = typeof pubF[botIdx] === 'number' ? pubF[botIdx] : 0.35;
@@ -8973,7 +9214,7 @@
               return true;
             }
           } else if (me && me.role === 'C' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v4.6 Communist Voting Edge-Case Guards:
+            // v4.7 Communist Voting Edge-Case Guards:
             const secP = g3d.players[g3d.sec], premP = g3d.players[g3d.prem];
             // 1. Stalin on ballot in Stalin Zone -> ALWAYS vote DA (instant win!)
             if (g3d.comm >= 3 && premP && premP.role === 'S') return true;
@@ -9004,7 +9245,7 @@
         this.sync(g3d);
         const secP = g3d.players[secIdx];
         if (secP && secP.role === 'S') {
-          // v4.6 Stalin Secretary Discard Overhaul:
+          // v4.7 Stalin Secretary Discard Overhaul:
           // - Early game (comm <= 1, white <= 2): disciplined White cover (even in 5-6p!) so Stalin isn't exposed early.
           // - Late game / Stalin Zone (comm >= 3): aggressive for execution bullets! At comm === 4 (final bullet + Veto unlock,
           //   making Stalin un-executable!), ALWAYS toss White on CCW to force CC and shoot the CNS!
@@ -9820,7 +10061,7 @@
           drawn: (this.phase === 'legislative_sec' || this.phase === 'claims_sec') && p.idx === this.sec ? this.drawn : null,
           passed: (this.phase === 'legislative_prem' || this.phase === 'claims_prem') && p.idx === this.prem ? this.passed : null,
           peek: this.phase === 'power' && this.activePower === 'peek' && p.idx === this.sec ? this.pendingPeek : null,
-          invTrueParty: this.phase === 'power_inv_declare' && p.idx === this.sec ? this.pendingInvTrueParty : null
+          invTrueParty: (this.phase === 'power_inv_declare' || (this.phase === 'power' && this.activePower === 'investigate' && this.pendingInvTarget !== null)) && p.idx === this.sec ? this.pendingInvTrueParty : null
         };
       });
 
@@ -10214,8 +10455,8 @@
             UI.showAction('Address the Comrades', 'Choose a board-grounded argument (bots judge both logic and trust):', listBtns, '', false, true, true);
           } else {
             const btns = [
-              { htmlLabel: `✓ ДА${hk('Y')}`, cls: 'yes', onClick: () => this.submitMyAction('vote', true) },
-              { htmlLabel: `✕ НЕТ${hk('N')}`, cls: 'danger', onClick: () => this.submitMyAction('vote', false) }
+              { htmlLabel: `✓ ДА${hk('Y')}`, cls: 'yes', skipNumHotkey: true, onClick: () => this.submitMyAction('vote', true) },
+              { htmlLabel: `✕ НЕТ${hk('N')}`, cls: 'danger', skipNumHotkey: true, onClick: () => this.submitMyAction('vote', false) }
             ];
             if (!this.persuadedThisVote) {
               btns.push({ label: 'ADDRESS COMRADES', onClick: () => { this.uiVoteDiscussOpen = true; this.renderClientActionDock(votedSeats); } });
@@ -10402,16 +10643,12 @@
       } else if (this.phase === 'power_inv_declare') {
         const tgt = this.players[this.pendingInvTarget];
         if (amHumanAlive && this.mySeatIdx === this.sec && this.pendingInvTrueParty) {
-          const tp = this.pendingInvTrueParty;
-          const isWhite = me.role === 'W';
-          const btns = isWhite
-            ? [{ label: (tp === 'W' ? 'Declare ★ WHITE (Truth)' : 'Declare ☭ COMMUNIST (Truth)'), cls: tp === 'W' ? 'primary' : 'danger', onClick: () => this.submitMyAction('inv_declare', tp) }]
-            : [
-                { label: 'Declare ★ WHITE' + (tp === 'W' ? ' (Truth)' : ' (Bluff)'), cls: tp === 'W' ? 'primary' : '', onClick: () => this.submitMyAction('inv_declare', 'W') },
-                { label: 'Declare ☭ COMMUNIST' + (tp === 'C' ? ' (Truth)' : ' (Bluff)'), cls: tp === 'C' ? 'danger' : '', onClick: () => this.submitMyAction('inv_declare', 'C') }
-              ];
-          UI.showAction(`Your Turn — Investigation Result: ${tgt?.name}`,
-            `Confirmed party: ${tp === 'W' ? '★ WHITE' : '☭ COMMUNIST'}.${isWhite ? ' Whites must report truthfully.' : ' Announce to the table:'}`,
+          const btns = [
+            { label: 'Declare ★ WHITE', cls: 'primary', onClick: () => this.submitMyAction('inv_declare', 'W') },
+            { label: 'Declare ☭ COMMUNIST', cls: 'danger', onClick: () => this.submitMyAction('inv_declare', 'C') }
+          ];
+          UI.showAction(`Investigating ${tgt?.name}`,
+            `Read the party card pulled from ${tgt?.name}'s dossier envelope, then declare their party to the table:`,
             btns, '', false, true);
         } else {
           UI.showAction('Investigation in Progress', `Secretary ${secP.name} is reading ${tgt?.name}'s party file…`, [], '', false, false);
@@ -10775,7 +11012,7 @@
           if (this.phase !== 'nom_persuade' || this.phaseLocked || this.uiNomSuggestOpen) { this.clearNomAutoTimer(); return; }
           this.nomAutoRemain = Math.max(0, this.nomAutoRemain - 1);
           const sb = document.getElementById('btn-suggest-prem');
-          if (sb) sb.textContent = `SUGGEST PREMIER${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}`;
+          if (sb) sb.innerHTML = `SUGGEST PREMIER${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}<span class="hk-hint"> (1)</span>`;
         }, 1000);
         this.nomAutoTimer = setTimeout(() => {
           this.clearNomAutoTimer();
@@ -11559,7 +11796,7 @@
       if (this.phase === 'power_inv_declare' && this.phaseLocked) return;
       this.phaseLocked = true; this.phase = 'power_done'; this.stopTurnTimer();
       const secP = this.players[this.sec], tgt = this.players[this.pendingInvTarget];
-      if (secP && secP.role === 'W' && this.pendingInvTrueParty) declared = this.pendingInvTrueParty;
+      if (secP && !secP.isHuman && secP.role === 'W' && this.pendingInvTrueParty) declared = this.pendingInvTrueParty;
       BRAIN.observeInvestigation(this.sec, this.pendingInvTarget, declared, this.pendingInvTrueParty);
       ORIG_AI.observeInvestigation(this, this.sec, this.pendingInvTarget, declared, this.pendingInvTrueParty);
       secP.dossier.investigations.push(`R${this.round}: Checked ${tgt.name} → ${declared === 'W' ? '★ White' : '☭ Comm'}`);
@@ -12307,16 +12544,29 @@
       const ctrl = document.getElementById('action-controls');
       ctrl.classList.toggle('persuade-list', !!persuadeListMode);
       ctrl.innerHTML = '';
+      G.activeNumHotkeys = [];
+      const _escHk = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       buttons.forEach(b => {
         const el = document.createElement('button');
         if (b.id) el.id = b.id;
+        let hkSuffix = '';
+        if (!b.skipNumHotkey && typeof b.onClick === 'function' && G.activeNumHotkeys.length < 10) {
+          const numIdx = G.activeNumHotkeys.length;
+          const keyLbl = numIdx === 9 ? '0' : String(numIdx + 1);
+          G.activeNumHotkeys.push(b.onClick);
+          const existingHtml = b.htmlLabel || '';
+          if (!existingHtml.includes('hk-hint')) {
+            hkSuffix = `<span class="hk-hint"> (${keyLbl})</span>`;
+          }
+        }
         if (b.cardType) {
           el.className = `policy-card-btn ${b.cardType}`;
-          el.innerHTML = `<span class="icon">${b.cardType === 'W' ? '★' : '☭'}</span><span>${b.htmlLabel || b.label}</span>`;
+          const inner = b.htmlLabel ? `${b.htmlLabel}${hkSuffix}` : `${_escHk(b.label)}${hkSuffix}`;
+          el.innerHTML = `<span class="icon">${b.cardType === 'W' ? '★' : '☭'}</span><span>${inner}</span>`;
         } else {
           el.className = b.cls || '';
-          if (b.htmlLabel) el.innerHTML = b.htmlLabel;
-          else el.textContent = b.label;
+          if (b.htmlLabel) el.innerHTML = `${b.htmlLabel}${hkSuffix}`;
+          else el.innerHTML = `${_escHk(b.label)}${hkSuffix}`;
         }
         el.addEventListener('click', () => { AUDIO.playFoley('click'); b.onClick(); });
         ctrl.appendChild(el);
@@ -13260,10 +13510,10 @@
     const me = G.players && G.players[G.mySeatIdx];
     const amHumanAlive = !!(me && me.isHuman && me.alive && G.mode !== 'watch');
 
-    // Priority 1: Number hotkeys (1-9) when discarding/playing policies or reporting draws/peeks (disables 1/2/3 camera keys until done)
+    // Priority 1: Number hotkeys (1-9, 0 for 10th) for ALL bottom action-dock choices (disables 1/2/3 camera keys while active)
     if (amHumanAlive && !G.winner && !G.phaseLocked && Array.isArray(G.activeNumHotkeys) && G.activeNumHotkeys.length > 0) {
-      if (/^[1-9]$/.test(e.key)) {
-        const idx = parseInt(e.key, 10) - 1;
+      if (/^[0-9]$/.test(e.key)) {
+        const idx = e.key === '0' ? 9 : parseInt(e.key, 10) - 1;
         if (idx >= 0 && idx < G.activeNumHotkeys.length) {
           e.preventDefault();
           AUDIO.playFoley('click');
