@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v4.7</title>
+<title>SNEAKY STALIN 3D — v4.8</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -1130,7 +1130,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v4.7 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v4.8 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1257,6 +1257,7 @@
     opacity: 0; transition: opacity 0.35s ease;
   }
   #inv-card-2d-overlay.show { opacity: 1; }
+  body.inv-reading #seat-labels { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.25s ease; }
   #inv-card-2d-overlay .inv2d-env {
     position: relative; width: 204px; height: 152px;
     background: linear-gradient(180deg, #cda666, #b68d4e);
@@ -1296,7 +1297,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v4.7</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v4.8</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1412,7 +1413,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v4.7</div>
+      <div class="title-stamp">MOSCOW · 1953 · v4.8</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1556,7 +1557,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.7</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v4.8</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -6909,6 +6910,7 @@
         this.invFolder.mesh.parent.remove(this.invFolder.mesh);
       }
       this.invFolder = null;
+      document.body.classList.remove('inv-reading');
       this.hideInv2DOverlay();
     },
 
@@ -6946,32 +6948,33 @@
       const ribbon = new THREE.MeshStandardMaterial({ color: 0xb01e18, roughness: 0.50 });
       const sealM  = new THREE.MeshStandardMaterial({ color: 0xd93025, roughness: 0.38 });
 
-      // Envelope back panel + open-top front pocket
-      const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.014, 0.84), manila);
-      const frontPocket = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.014, 0.68), manilaFront);
-      frontPocket.position.set(0, 0.026, 0.08);
-      // Crimson band across front pocket
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.018, 0.085), ribbon);
-      band.position.set(0, 0.028, 0.08);
+      // Envelope back panel + open-top front pocket (card slides strictly between y=0 and y=0.030 — zero clipping!)
+      const backPanel = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.012, 0.84), manila);
+      backPanel.position.set(0, 0, 0);
+      const frontPocket = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.012, 0.72), manilaFront);
+      frontPocket.position.set(0, 0.030, 0.06);
+      // Crimson band across lower front pocket
+      const band = new THREE.Mesh(new THREE.BoxGeometry(0.67, 0.015, 0.085), ribbon);
+      band.position.set(0, 0.032, 0.14);
 
-      // Hinged top envelope flap that swings open along top edge (z = -0.42)
+      // Hinged top envelope flap attached to top back edge (z = -0.42); positive X rotation swings it cleanly UP & BEHIND the back panel!
       const coverPivot = new THREE.Group();
-      coverPivot.position.set(0, 0.026, -0.42);
-      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.012, 0.30), manila);
-      flap.position.set(0, 0.008, 0.15);
-      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.022, 14), sealM);
-      seal.position.set(0, 0.015, 0.25);
+      coverPivot.position.set(0, 0.036, -0.42);
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.010, 0.28), manila);
+      flap.position.set(0, 0.005, 0.14);
+      const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.018, 14), sealM);
+      seal.position.set(0, 0.012, 0.23);
       coverPivot.add(flap, seal);
 
-      // Physical Party Membership Card tucked inside the envelope pocket
+      // Physical Party Membership Card tucked cleanly inside the envelope pocket (y = 0.015, strictly between backPanel & frontPocket)
       const cardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xdccaa4, roughness: 0.7 });
       const cardBackMat = new THREE.MeshStandardMaterial({ color: 0x3b1714, roughness: 0.68 });
       const cardFrontMat = new THREE.MeshStandardMaterial({ color: 0xefe3c6, roughness: 0.52 });
       const idCard = new THREE.Mesh(
-        new THREE.BoxGeometry(0.58, 0.010, 0.76),
+        new THREE.BoxGeometry(0.58, 0.008, 0.76),
         [cardEdgeMat, cardEdgeMat, cardFrontMat, cardBackMat, cardEdgeMat, cardEdgeMat]
       );
-      idCard.position.set(0, 0.014, 0.02);
+      idCard.position.set(0, 0.015, 0.02);
 
       folder.add(backPanel, idCard, frontPocket, band, coverPivot);
       const start = this.seatPositions[fromSeat].clone().multiplyScalar(0.66); start.y = 0.095;
@@ -7626,8 +7629,8 @@
             this.camera.getWorldDirection(camFwd);
             const camUp = new THREE.Vector3(0, 1, 0).applyQuaternion(this.camera.quaternion).normalize();
             const handWorld = this.camera.position.clone()
-              .addScaledVector(camFwd, 1.32)
-              .addScaledVector(camUp, -0.18 + Math.sin(t * 1.7) * 0.008);
+              .addScaledVector(camFwd, 1.56)
+              .addScaledVector(camUp, -0.44 + Math.sin(t * 1.7) * 0.007);
             const handLocal = this.tableGroup.worldToLocal(handWorld);
             // Orient envelope so its +Y face (card front) faces the camera, and -Z (top slot) points toward camUp
             const m = new THREE.Matrix4().makeBasis(
@@ -7649,30 +7652,31 @@
               iv.mesh.position.y = 0.095 + Math.sin(ease * Math.PI) * 0.045;
               iv.mesh.rotation.set(0, ease * Math.PI * 0.35, 0);
             } else {
-              // Beat 2: Open envelope flap (and if I am investigating, lift smoothly up into hands to read!)
+              // Beat 2: Swing flap UP & BEHIND envelope (+2.65 rad) and lift into hands to read!
               if (!iv.openedSfx) { iv.openedSfx = true; AUDIO.playFoley('paperRustle'); }
               iv.openT = Math.min(1, (iv.openT || 0) + 0.016 / 0.50);
               const oEase = 1 - Math.pow(1 - iv.openT, 3);
-              if (iv.coverPivot) iv.coverPivot.rotation.x = -oEase * 2.35;
+              if (iv.coverPivot) iv.coverPivot.rotation.x = oEase * 2.65;
 
               if (iv.isMyInvestigation) {
                 iv.liftT = Math.min(1, (iv.liftT || 0) + 0.016 / 0.58);
+                document.body.classList.toggle('inv-reading', iv.liftT > 0.15);
                 const lEase = 1 - Math.pow(1 - iv.liftT, 3);
                 const hp = getHandPose();
                 iv.mesh.position.lerpVectors(iv.end, hp.pos, lEase);
                 iv.mesh.quaternion.slerpQuaternions(tableQuat, hp.quat, lEase);
-                const sc = 1.0 - lEase * 0.14;
+                const sc = 1.0 - lEase * 0.16;
                 iv.mesh.scale.set(sc, sc, sc);
 
-                // Beat 3: Pull physical Party Membership Card smoothly OUT of the envelope & hold to read!
+                // Beat 3: Pull physical Party Membership Card smoothly OUT of the envelope slot (zero clipping!)
                 if (iv.openT >= 0.72) {
                   if (!iv.pulledSfx) { iv.pulledSfx = true; AUDIO.playFoley('paperRustle'); }
                   iv.pullT = Math.min(1, (iv.pullT || 0) + 0.016 / 0.68);
                   const pEase = 1 - Math.pow(1 - iv.pullT, 3);
                   if (iv.idCard) {
-                    iv.idCard.position.z = 0.02 - pEase * 0.56;
-                    iv.idCard.position.y = 0.014 + pEase * 0.055;
-                    iv.idCard.rotation.x = pEase * 0.08;
+                    iv.idCard.position.z = 0.02 - pEase * 0.78;
+                    iv.idCard.position.y = 0.015;
+                    iv.idCard.rotation.x = 0;
                   }
                 }
                 // Keep card held up while human is deciding on power_inv_declare!
@@ -7696,9 +7700,9 @@
               iv.pullT = Math.max(0, iv.pullT - 0.016 / 0.34);
               const pEase = 1 - Math.pow(1 - iv.pullT, 3);
               if (iv.idCard) {
-                iv.idCard.position.z = 0.02 - pEase * (iv.isMyInvestigation ? 0.56 : 0.22);
-                iv.idCard.position.y = 0.014 + (iv.isMyInvestigation ? pEase * 0.055 : 0);
-                iv.idCard.rotation.x = iv.isMyInvestigation ? pEase * 0.08 : 0;
+                iv.idCard.position.z = 0.02 - pEase * (iv.isMyInvestigation ? 0.78 : 0.22);
+                iv.idCard.position.y = 0.015;
+                iv.idCard.rotation.x = 0;
               }
               if (iv.isMyInvestigation && iv.liftT > 0) {
                 const hp = getHandPose();
@@ -7707,17 +7711,19 @@
               }
             } else if (iv.closeT < 1) {
               iv.closeT = Math.min(1, (iv.closeT || 0) + 0.016 / 0.32);
-              if (iv.coverPivot) iv.coverPivot.rotation.x = -(1 - iv.closeT) * 2.35;
+              if (iv.coverPivot) iv.coverPivot.rotation.x = (1 - iv.closeT) * 2.65;
               if (iv.isMyInvestigation && iv.liftT > 0) {
                 iv.liftT = Math.max(0, iv.liftT - 0.016 / 0.36);
+                if (iv.liftT <= 0.15) document.body.classList.remove('inv-reading');
                 const lEase = 1 - Math.pow(1 - iv.liftT, 3);
                 const hp = getHandPose();
                 iv.mesh.position.lerpVectors(iv.end, hp.pos, lEase);
                 iv.mesh.quaternion.slerpQuaternions(tableQuat, hp.quat, lEase);
-                const sc = 1.0 - lEase * 0.14;
+                const sc = 1.0 - lEase * 0.16;
                 iv.mesh.scale.set(sc, sc, sc);
               }
             } else {
+              document.body.classList.remove('inv-reading');
               iv.mesh.scale.set(1, 1, 1);
               iv.retT = Math.min(1, (iv.retT || 0) + 0.016 / (iv.retDur || 1.20));
               const rEase = iv.retT < 0.5 ? 2 * iv.retT * iv.retT : 1 - Math.pow(-2 * iv.retT + 2, 2) / 2;
@@ -8681,7 +8687,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v4.7 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v4.8 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -8911,7 +8917,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v4.7 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v4.8 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -8960,7 +8966,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v4.7 Hard logic: a White Secretary never falsely declares another White Communist
+        // v4.8 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -9007,7 +9013,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v4.7: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v4.8: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -9024,7 +9030,7 @@
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'S') {
-            // v4.7 Stalin Nomination Strategy:
+            // v4.8 Stalin Nomination Strategy:
             // Early game (comm <= 2): build spotless White cover by nominating clean, non-feuding Premiers.
             // Late game (comm >= 3 or white >= 4): guarantee the government PASSES so Stalin draws 3 cards & grabs the execution gun / 6th Red!
             const pub = this.eng.brainView(-1);
@@ -9059,7 +9065,7 @@
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'C') {
-            // v4.7 Communist Nomination Guards:
+            // v4.8 Communist Nomination Guards:
             // 1) In Stalin Zone (comm >= 3): if Stalin is eligible and reasonably electable (or tracker=2 panic), nominate Stalin for the win!
             // 2) Pre-Stalin Zone (comm <= 2): if Comm Secretary is already burned/feuding, NEVER nominate Stalin and taint Stalin's cover!
             const pub = this.eng.brainView(-1);
@@ -9098,7 +9104,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v4.7 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v4.8 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -9138,31 +9144,65 @@
               !isCrediblyAccused(p.idx) && !inUnresolvedFeud(p.idx) && priv[p.idx] !== 'communist'
             );
 
-            // A) SMART YES OVERRIDES (prevent paranoid Chaos loops & skip sketchy upcoming Secretaries)
+            // v4.8 Trusted-Anchor Ranking: each White bot identifies the top 1-2 most trustworthy players at the table
+            // so Whites rally around trusted anchors without locking into endless NO votes, while forcing Stalin to EARN the seat!
+            const whitePassesOf = (idx) => (og.policyHistory || []).filter(h => (h.president === idx || h.chancellor === idx) && h.policy === 'white').length;
+            const trustRankList = g3d.players
+              .filter(p => p.alive && p.idx !== botIdx)
+              .map(p => {
+                const idx = p.idx;
+                const pf = typeof pF[idx] === 'number' ? pF[idx] : 0.35;
+                const ps = (v && v.S && typeof v.S[idx] === 'number') ? v.S[idx] : 0.12;
+                let sc = (1 - pf) + Math.min(0.24, whitePassesOf(idx) * 0.11);
+                if (priv[idx] === 'white') sc += 0.45;
+                if (priv[idx] === 'communist') sc -= 1.20;
+                if (g3d.comm >= 3 && BRAIN.cns.has(idx)) sc += 0.34;
+                if (inUnresolvedFeud(idx)) sc -= 0.48;
+                if (isCrediblyAccused(idx)) sc -= 0.45;
+                if (g3d.comm >= 3 && !BRAIN.cns.has(idx)) sc -= ps * 1.15;
+                return { idx, sc, pf, ps };
+              })
+              .sort((a, b) => b.sc - a.sc);
+            const premRank = trustRankList.findIndex(x => x.idx === g3d.prem);
+            const bestAnchorScore = trustRankList.length ? trustRankList[0].sc : 0.5;
+            const premIsTopAnchor = (premRank === 0) || (premRank === 1 && trustRankList[1] && trustRankList[1].sc >= bestAnchorScore - 0.10);
+            const premEarnedTrust = whitePassesOf(g3d.prem) >= 1 || priv[g3d.prem] === 'white';
+            const noOneTrustworthy = bestAnchorScore < 0.68;
+            const ticketClean = !feudTicket && priv[g3d.sec] !== 'communist' && priv[g3d.prem] !== 'communist' &&
+              !isCrediblyAccused(g3d.sec) && !isCrediblyAccused(g3d.prem) &&
+              !inUnresolvedFeud(g3d.sec) && !inUnresolvedFeud(g3d.prem);
+            const strictStalinCap = n >= 9 ? 0.115 : (n >= 7 ? 0.135 : 0.20);
+            const premSafeNonCns = ticketClean && !anyCleanCnsElig && pFSec < 0.36 && pFPrem < 0.34 && (
+              (premIsTopAnchor && (premEarnedTrust || noOneTrustworthy) && pS < strictStalinCap) ||
+              (noOneTrustworthy && premRank <= 1 && pS < (strictStalinCap + 0.02))
+            );
+
+            // A) SMART YES OVERRIDES (rally around 1-2 trusted CNS / top-anchor players so Whites don't lock up into all-NO)
             if (res === false) {
-              const ticketClean = !feudTicket && priv[g3d.sec] !== 'communist' && priv[g3d.prem] !== 'communist' &&
-                !isCrediblyAccused(g3d.sec) && !isCrediblyAccused(g3d.prem) &&
-                !inUnresolvedFeud(g3d.sec) && !inUnresolvedFeud(g3d.prem);
               // 1. At tracker=2 & 5 Comm, a CNS Premier (can't lose to Stalin + has Veto!) beats a fatal Chaos flip
               if (g3d.tracker === 2 && g3d.comm >= 5 && BRAIN.cns.has(g3d.prem) && priv[g3d.prem] !== 'communist') {
                 return true;
               }
-              // 2. Clean CNS ticket in Stalin Zone when nextSec is NOT dramatically cleaner -> smart YES
-              if (g3d.comm >= 3 && BRAIN.cns.has(g3d.prem) && ticketClean && pFSec < 0.36 && pFPrem < 0.36 && !(g3d.tracker < 2 && nextIsClean && pFNext < pFSec - 0.16)) {
+              // 2. Clean CNS ticket in Stalin Zone -> rally YES around trusted CNS anchors!
+              if (g3d.comm >= 3 && BRAIN.cns.has(g3d.prem) && ticketClean && pFSec < 0.42 && pFPrem < 0.42 && !(g3d.tracker < 2 && nextIsClean && pFNext < pFSec - 0.18)) {
                 return true;
               }
-              // 3. Clean safe ticket right before a sketchy Secretary -> vote YES to block passing the gavel to a suspect!
-              const safeInSZ = (g3d.comm < 3) || BRAIN.cns.has(g3d.prem) || (!anyCleanCnsElig && pS < 0.12);
+              // 3. No CNS yet in Stalin Zone, but Premier is the #1/#2 earned-trust anchor with clean Secretary -> vote YES to keep Blues moving!
+              if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem) && premSafeNonCns && premRank === 0 && !(g3d.tracker < 2 && nextIsClean && pFNext < pFSec - 0.16)) {
+                return true;
+              }
+              // 4. Clean safe ticket right before a sketchy Secretary -> vote YES to block passing the gavel to a suspect!
+              const safeInSZ = (g3d.comm < 3) || BRAIN.cns.has(g3d.prem) || premSafeNonCns;
               if (ticketClean && safeInSZ && pFSec < 0.34 && pFPrem < 0.34 && nextIsSketchy) {
                 return true;
               }
-              // 4. White match point (4W): vote YES on a clean safe ticket to close out the win!
-              if (g3d.white >= 4 && ticketClean && safeInSZ && pFSec < 0.34 && pFPrem < 0.34) {
+              // 5. White match point (4W): vote YES on a clean safe ticket to close out the win!
+              if (g3d.white >= 4 && ticketClean && safeInSZ && pFSec < 0.36 && pFPrem < 0.36) {
                 return true;
               }
             }
 
-            // B) HARD NO GUARDS (Feud Box, Accused Comm, CNS Discipline & Coordinate-NO to Better Secretary)
+            // B) HARD NO GUARDS (Feud Box, Accused Comm, Earned-Premiership Stalin-Zone Discipline)
             if (res === true) {
               if (g3d.tracker < 2) {
                 if (priv[g3d.sec] === 'communist' || priv[g3d.prem] === 'communist' || feudTicket) return false;
@@ -9173,19 +9213,21 @@
                 if (g3d.comm >= 3 && nextIsClean && pFSec > 0.38 && pFNext < pFSec - 0.14) return false;
               }
               if (g3d.comm >= 3 && !BRAIN.cns.has(g3d.prem)) {
-                // Even at tracker=2, never gamble on a credibly accused Premier or extreme Stalin suspect (unless 5 Comm fatal chaos)
-                if (isCrediblyAccused(g3d.prem) || (pS >= 0.34 && g3d.comm < 5)) return false;
+                // Even at tracker=2, never gamble on a credibly accused Premier, or an unearned non-anchor at 3-4 Comm (Chaos flip beats instant Stalin loss!)
+                if (isCrediblyAccused(g3d.prem)) return false;
+                if (g3d.comm < 5 && g3d.tracker === 2) {
+                  if (!premSafeNonCns && (pS >= 0.16 || pFSec >= 0.44 || pFPrem >= 0.40 || premRank > 1)) return false;
+                }
                 if (g3d.tracker < 2) {
                   // Hard CNS discipline: if a trustworthy CNS is eligible, Whites do NOT risk an unconfirmed Premier
                   if (anyCleanCnsElig) return false;
-                  const stalinLimit = n >= 9 ? 0.14 : (n >= 7 ? 0.17 : 0.23);
-                  if (pS >= stalinLimit) return false;
-                  if (pFSec > 0.42 || pFPrem > 0.42) return false;
+                  // Earned-Premiership rule: in Stalin Zone, an unconfirmed Premier must be a top-1/2 trusted anchor with clean Secretary (or least-sus if no one is trusted)
+                  if (!premSafeNonCns) return false;
                 }
               }
             }
           } else if (me && me.role === 'S' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v4.7 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
+            // v4.8 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
             const pub = this.eng.brainView(-1);
             const pubF = (pub && pub.F) ? pub.F : [];
             const mySus = typeof pubF[botIdx] === 'number' ? pubF[botIdx] : 0.35;
@@ -9214,7 +9256,7 @@
               return true;
             }
           } else if (me && me.role === 'C' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v4.7 Communist Voting Edge-Case Guards:
+            // v4.8 Communist Voting Edge-Case Guards:
             const secP = g3d.players[g3d.sec], premP = g3d.players[g3d.prem];
             // 1. Stalin on ballot in Stalin Zone -> ALWAYS vote DA (instant win!)
             if (g3d.comm >= 3 && premP && premP.role === 'S') return true;
@@ -9245,7 +9287,7 @@
         this.sync(g3d);
         const secP = g3d.players[secIdx];
         if (secP && secP.role === 'S') {
-          // v4.7 Stalin Secretary Discard Overhaul:
+          // v4.8 Stalin Secretary Discard Overhaul:
           // - Early game (comm <= 1, white <= 2): disciplined White cover (even in 5-6p!) so Stalin isn't exposed early.
           // - Late game / Stalin Zone (comm >= 3): aggressive for execution bullets! At comm === 4 (final bullet + Veto unlock,
           //   making Stalin un-executable!), ALWAYS toss White on CCW to force CC and shoot the CNS!
