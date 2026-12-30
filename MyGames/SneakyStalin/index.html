@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v5.3.1</title>
+<title>SNEAKY STALIN 3D — v5.4</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -142,7 +142,7 @@
   .pill.you { background: rgba(79,163,199,0.35); color: #d6f4ff; }
 
   .speech-bubble {
-    position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: calc(100% + 7px + var(--bubble-lift, 0px)); left: 50%; transform: translateX(-50%);
     background: #f2e6ce; color: #140f0c; font-family: 'Oswald', 'Segoe UI', sans-serif;
     font-size: 11px; font-weight: 700; letter-spacing: 0.45px; line-height: 1.2;
     text-transform: uppercase; text-align: center;
@@ -1203,7 +1203,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v5.3.1 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v5.4 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1338,11 +1338,83 @@
     filter: brightness(1.22);
     transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
   }
-  .table-call-banner {
-    display: inline-block; margin: 4px 0 2px; padding: 4px 9px;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.35px;
-    color: #f6dc9b; background: rgba(168, 42, 32, 0.28);
-    border: 1px solid rgba(242, 184, 92, 0.55); border-left: 3px solid #f2b85c;
+  #action-table-call {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin: 2px 0 7px; padding: 4px 9px; border-radius: 3px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.25px;
+    color: #f6dc9b; background: rgba(145, 32, 24, 0.34);
+    border: 1px solid rgba(242, 184, 92, 0.48); border-left: 3px solid #f2b85c;
+  }
+  #action-table-call.hidden { display: none; }
+  .tc-tag {
+    font-size: 9px; font-weight: 900; letter-spacing: 0.7px;
+    padding: 1px 5px; border-radius: 2px;
+    background: #f2b85c; color: #1a110b; text-transform: uppercase;
+  }
+  .tc-back { color: #c8bba4; font-weight: 600; font-size: 10.5px; }
+  /* v5.4 Compact Table Read strip (Feuds + 1-2 Sus + 1-2 Clean) */
+  #action-read-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin: 2px 0 7px; padding: 4px 8px; border-radius: 3px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.2px;
+    background: rgba(18, 15, 13, 0.72);
+    border: 1px solid rgba(217, 180, 108, 0.22);
+  }
+  #action-read-strip.hidden { display: none; }
+  .tr-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 6px; border-radius: 2px; line-height: 1.35;
+  }
+  .tr-chip b { font-size: 9px; font-weight: 900; letter-spacing: 0.65px; text-transform: uppercase; }
+  .tr-chip.feud { background: rgba(178, 42, 34, 0.28); color: #ffb4a8; border: 1px solid rgba(235, 92, 76, 0.48); }
+  .tr-chip.feud b { color: #ff8c7a; }
+  .tr-chip.sus { background: rgba(196, 118, 28, 0.24); color: #f6cf8c; border: 1px solid rgba(234, 158, 56, 0.42); }
+  .tr-chip.sus b { color: #f2b85c; }
+  .tr-chip.clean { background: rgba(46, 128, 168, 0.24); color: #b8e4f8; border: 1px solid rgba(92, 182, 224, 0.42); }
+  .tr-chip.clean b { color: #7ccbf0; }
+  /* Distinct visual hierarchy: Flavor (muted) vs READ/Sway (steel-blue) vs TABLE CALL (gold-on-crimson) */
+  .speech-bubble.chatter, .speech-bubble.banter {
+    background: rgba(236, 224, 200, 0.86) !important;
+    border-color: rgba(45, 34, 26, 0.75) !important;
+    color: #2b211a !important;
+    font-size: 10.5px !important;
+  }
+  .speech-bubble.strat {
+    background: linear-gradient(180deg, rgba(18, 28, 40, 0.96), rgba(12, 19, 28, 0.96)) !important;
+    border: 2px solid #6ab0de !important;
+    color: #e4f2fc !important;
+    max-width: 225px !important;
+    text-transform: none !important;
+    letter-spacing: 0.15px !important;
+  }
+  .speech-bubble.call {
+    background: linear-gradient(180deg, rgba(72, 18, 16, 0.97), rgba(38, 10, 10, 0.97)) !important;
+    border: 2px solid #f2b85c !important;
+    color: #fff3d6 !important;
+    max-width: 235px !important;
+    text-transform: none !important;
+    letter-spacing: 0.15px !important;
+  }
+  .sb-kind {
+    display: inline-block; font-size: 8.5px; font-weight: 900; letter-spacing: 0.7px;
+    padding: 0 4px; margin-right: 4px; border-radius: 2px; vertical-align: 1px;
+    text-transform: uppercase;
+  }
+  .sb-kind.strat { background: #6ab0de; color: #0c141d; }
+  .sb-kind.call { background: #f2b85c; color: #1b0f09; }
+  .periph-bubble.chatter, .periph-bubble.banter {
+    border-color: rgba(180, 165, 140, 0.35) !important;
+    opacity: 0.84;
+  }
+  .periph-bubble.strat {
+    background: rgba(14, 22, 32, 0.95) !important;
+    border-color: #6ab0de !important;
+    border-left: 3px solid #6ab0de !important;
+  }
+  .periph-bubble.call {
+    background: rgba(58, 15, 14, 0.96) !important;
+    border-color: #f2b85c !important;
+    border-left: 3px solid #f2b85c !important;
   }
   .dos-subtabs {
     display: flex; gap: 6px; margin-bottom: 8px;
@@ -1457,7 +1529,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v5.3.1</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v5.4</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1548,6 +1620,8 @@
     <span id="action-sub" style="font-size:11px;color:var(--muted);font-weight:600;"></span>
   </div>
   <div id="action-desc"></div>
+  <div id="action-read-strip" class="hidden"></div>
+  <div id="action-table-call" class="hidden"></div>
   <div id="action-controls"></div>
   <div id="action-tip">Drag to orbit · Scroll to zoom · Click any seat to open their Dossier</div>
 </div>
@@ -1573,7 +1647,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v5.3.1</div>
+      <div class="title-stamp">MOSCOW · 1953 · v5.4</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1718,7 +1792,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v5.3.1</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v5.4</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -5146,7 +5220,7 @@
         });
       };
 
-      // Gilded Imperial/Kremlin architectural materials (v5.3.1)
+      // Gilded Imperial/Kremlin architectural materials (v5.4)
       const goldLeaf = new THREE.MeshStandardMaterial({ color: 0xe6bf5e, roughness: 0.28, metalness: 0.84, emissive: 0x2c1c05, emissiveIntensity: 0.42 });
       const goldTrim = new THREE.MeshStandardMaterial({ color: 0xcfa242, roughness: 0.36, metalness: 0.78, emissive: 0x1e1303, emissiveIntensity: 0.28 });
       const velvetMat = new THREE.MeshStandardMaterial({ color: 0x5c0c15, roughness: 0.82, metalness: 0.06, emissive: 0x1c0306, emissiveIntensity: 0.32 });
@@ -9312,7 +9386,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v5.3.1 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v5.4 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -9542,7 +9616,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v5.3.1 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v5.4 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -9591,7 +9665,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v5.3.1 Hard logic: a White Secretary never falsely declares another White Communist
+        // v5.4 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -9638,7 +9712,7 @@
             const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v5.3.1: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            // v5.4: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -9655,7 +9729,7 @@
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'S') {
-            // v5.3.1 Stalin Nomination Strategy:
+            // v5.4 Stalin Nomination Strategy:
             // Early game (comm <= 2): build spotless White cover by nominating clean, non-feuding Premiers.
             // Late game (comm >= 3 or white >= 4): guarantee the government PASSES so Stalin draws 3 cards & grabs the execution gun / 6th Red!
             const pub = this.eng.brainView(-1);
@@ -9690,7 +9764,7 @@
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'C') {
-            // v5.3.1 Communist Nomination Guards:
+            // v5.4 Communist Nomination Guards:
             // 1) In Stalin Zone (comm >= 3): if Stalin is eligible and reasonably electable (or tracker=2 panic), nominate Stalin for the win!
             // 2) Pre-Stalin Zone (comm <= 2): if Comm Secretary is already burned/feuding, NEVER nominate Stalin and taint Stalin's cover!
             const pub = this.eng.brainView(-1);
@@ -9729,7 +9803,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v5.3.1 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v5.4 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -9769,7 +9843,7 @@
               !isCrediblyAccused(p.idx) && !inUnresolvedFeud(p.idx) && priv[p.idx] !== 'communist'
             );
 
-            // v5.3.1 Trusted-Anchor Ranking: each White bot identifies the top 1-2 most trustworthy players at the table
+            // v5.4 Trusted-Anchor Ranking: each White bot identifies the top 1-2 most trustworthy players at the table
             // so Whites rally around trusted anchors without locking into endless NO votes, while forcing Stalin to EARN the seat!
             const whitePassesOf = (idx) => (og.policyHistory || []).filter(h => (h.president === idx || h.chancellor === idx) && h.policy === 'white').length;
             const trustRankList = g3d.players
@@ -9851,7 +9925,7 @@
                 }
               }
             }
-            // C) v5.3.1 Table Proposal Consensus Coordination (Conflict Freeze, Deliberate Force-Flip CNS Reset, Skip to Clean President)
+            // C) v5.4 Table Proposal Consensus Coordination (Conflict Freeze, Deliberate Force-Flip CNS Reset, Skip to Clean President)
             if (g3d.tablePlan) {
               const tp = g3d.tablePlan;
               const propSus = typeof pF[tp.proposer] === 'number' ? pF[tp.proposer] : 0.35;
@@ -9863,7 +9937,7 @@
                 if (tp.kind === 'SKIP_TO_CLEAN' && g3d.tracker < 2 && !(g3d.white >= 4 && BRAIN.cns.has(g3d.prem))) return false;
               }
             }
-            // D) v5.3.1 Weighted Bot Comment Sway (small trust-weighted nudge on borderline decisions)
+            // D) v5.4 Weighted Bot Comment Sway (small trust-weighted nudge on borderline decisions)
             const sway = (g3d.botVoteSway && typeof g3d.botVoteSway[botIdx] === 'number') ? g3d.botVoteSway[botIdx] : 0;
             if (Math.abs(sway) >= 0.035 && !feudTicket && !(g3d.comm >= 3 && pS >= 0.16)) {
               const avgRisk = (pFSec + pFPrem) * 0.5;
@@ -9871,7 +9945,7 @@
               else if (sway < 0 && res && avgRisk > 0.32 && !(g3d.white >= 4 && BRAIN.cns.has(g3d.prem))) res = false;
             }
           } else if (me && me.role === 'S' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v5.3.1 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
+            // v5.4 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
             const pub = this.eng.brainView(-1);
             const pubF = (pub && pub.F) ? pub.F : [];
             const mySus = typeof pubF[botIdx] === 'number' ? pubF[botIdx] : 0.35;
@@ -9899,7 +9973,7 @@
             if (g3d.comm >= 3 && secIsKnownAlly && !(g3d.comm >= 5 && g3d.tracker === 2 && BRAIN.cns.has(g3d.prem))) {
               return true;
             }
-            // 5. v5.3.1 Dynamic Stalin Playstyle (DEEP_COVER / OPPORTUNIST / DISRUPTOR):
+            // 5. v5.4 Dynamic Stalin Playstyle (DEEP_COVER / OPPORTUNIST / DISRUPTOR):
             //    Avoid predictable Stalin voting & dodge Voting Bloc detection!
             const stStyle = g3d.stalinStyle || 'OPPORTUNIST';
             const secP2 = g3d.players[g3d.sec], premP2 = g3d.players[g3d.prem];
@@ -9915,7 +9989,7 @@
               if (stStyle === 'DISRUPTOR' && secSus < 0.30 && premSus < 0.30 && Math.random() < 0.28) return false;
             }
           } else if (me && me.role === 'C' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v5.3.1 Communist Voting Edge-Case Guards:
+            // v5.4 Communist Voting Edge-Case Guards:
             const secP = g3d.players[g3d.sec], premP = g3d.players[g3d.prem];
             // 1. Stalin on ballot in Stalin Zone -> ALWAYS vote DA (instant win!)
             if (g3d.comm >= 3 && premP && premP.role === 'S') return true;
@@ -9933,7 +10007,7 @@
                 if (secFeudsStalin || stSus >= 0.36 || BRAIN.inActiveFeud(stalinP.idx)) return false;
               }
             }
-            // 4b. v5.3.1 Burned Communist Stalin-Protection Guard:
+            // 4b. v5.4 Burned Communist Stalin-Protection Guard:
             //     If this Communist's cover is blown, NEVER vote DA on a Stalin ticket unless it's a Stalin-Zone instant win!
             if (g3d.tracker < 2 && !(g3d.comm >= 3 && premP && premP.role === 'S')) {
               const pub0 = this.eng.brainView(-1);
@@ -9944,7 +10018,7 @@
                 return false;
               }
             }
-            // 5. v5.3.1 Communist "Bussing" (High-Suspicion Threshold Only):
+            // 5. v5.4 Communist "Bussing" (High-Suspicion Threshold Only):
             //    When a Communist teammate is decently suspicious (pub pF >= 0.58, in a policy conflict, or investigated Red),
             //    actively vote NET to sacrifice the burned teammate and build White cover for late-game bullets/nominations!
             if (g3d.tracker < 2 && g3d.comm < 5) {
@@ -9972,7 +10046,7 @@
         this.sync(g3d);
         const secP = g3d.players[secIdx];
         if (secP && secP.role === 'S') {
-          // v5.3.1 Stalin Secretary Discard Overhaul:
+          // v5.4 Stalin Secretary Discard Overhaul:
           // - Early game (comm <= 1, white <= 2): disciplined White cover (even in 5-6p!) so Stalin isn't exposed early.
           // - Late game / Stalin Zone (comm >= 3): aggressive for execution bullets! At comm === 4 (final bullet + Veto unlock,
           //   making Stalin un-executable!), ALWAYS toss White on CCW to force CC and shoot the CNS!
@@ -10630,7 +10704,7 @@
       this.stalinStyle = ['DEEP_COVER', 'OPPORTUNIST', 'DISRUPTOR'][Math.floor(Math.random() * 3)];
       this.pendingHumanTableCall = null;
       this.cycleClaims = []; this.cycleDeckStartLen = 17; this.cycleTrueBluesStart = 6;
-      this.lastPeekReport = null; this.powerCallRecs = [];
+      this.lastPeekReport = null; this.powerCallRecs = []; this.agreedFreezes = new Set(); this.agreedBlocs = new Set(); this._lastFlavorRound = -99;
       this.pendingHumanVotes = {}; this.pendingPeek = null; this.pendingInvTarget = null; this.pendingInvTrueParty = null;
 
       const rc = ROLE_COUNTS[count];
@@ -11130,33 +11204,76 @@
         return;
       }
 
+      const getPubSus = (idx) => {
+        const pubV = (ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView) ? ORIG_AI.eng.brainView(-1) : null;
+        if (pubV && pubV.F && typeof pubV.F[idx] === 'number') return pubV.F[idx];
+        const bv = (BRAIN && BRAIN.view) ? BRAIN.view(-1) : null;
+        return (bv && bv[idx] && typeof bv[idx].pE === 'number') ? bv[idx].pE : 0.35;
+      };
+      const fmtSeatTags = (idx) => {
+        const pf = getPubSus(idx);
+        const tags = [];
+        if (BRAIN.cns.has(idx)) tags.push('CNS');
+        if (BRAIN.inActiveFeud(idx)) tags.push('FEUD');
+        else if (pf >= 0.48) tags.push('SUS');
+        else if (pf <= 0.27) tags.push('CLEAN');
+        return tags.length ? ` [${tags.join(' · ')}]` : '';
+      };
+      const showTableReadStrip = (excludeIdx = -1) => {
+        const trEl = document.getElementById('action-read-strip');
+        if (!trEl) return;
+        const alive = this.players.filter(p => p.alive);
+        // Active deduped feuds among alive players
+        const seenFeud = new Set();
+        const feudPairs = [];
+        (BRAIN.feuds || []).forEach(f => {
+          const pa = this.players[f.a], pb = this.players[f.b];
+          if (!pa || !pb || !pa.alive || !pb.alive) return;
+          const k = Math.min(f.a, f.b) + '-' + Math.max(f.a, f.b);
+          if (seenFeud.has(k)) return;
+          seenFeud.add(k);
+          feudPairs.push(`${pa.name} vs ${pb.name}`);
+        });
+        const pool = alive.filter(p => p.idx !== this.mySeatIdx && p.idx !== excludeIdx);
+        const scored = pool.map(p => ({ p, pf: getPubSus(p.idx), feud: BRAIN.inActiveFeud(p.idx), cns: BRAIN.cns.has(p.idx) }));
+        const susList = scored
+          .filter(x => x.pf >= 0.44 || x.feud)
+          .sort((a, b) => (b.pf + (b.feud ? 0.12 : 0)) - (a.pf + (a.feud ? 0.12 : 0)))
+          .slice(0, 2)
+          .map(x => x.p.name);
+        const cleanList = scored
+          .filter(x => !x.feud && (x.cns || x.pf <= 0.29))
+          .sort((a, b) => (a.pf - (a.cns ? 0.12 : 0)) - (b.pf - (b.cns ? 0.12 : 0)))
+          .slice(0, 2)
+          .map(x => x.p.name + (x.cns ? ' (CNS)' : ''));
+        const chips = [];
+        if (feudPairs.length) chips.push(`<span class="tr-chip feud"><b>FEUD</b> ${feudPairs.slice(0, 2).join(' · ')}</span>`);
+        if (susList.length) chips.push(`<span class="tr-chip sus"><b>SUS</b> ${susList.join(', ')}</span>`);
+        if (cleanList.length) chips.push(`<span class="tr-chip clean"><b>CLEAN</b> ${cleanList.join(', ')}</span>`);
+        if (chips.length) {
+          trEl.innerHTML = chips.join('');
+          trEl.classList.remove('hidden');
+        }
+      };
+
       if (this.phase === 'nom_persuade') {
         const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
         if (amHumanAlive) {
           if (!this.uiNomSuggestOpen) {
             UI.showAction(
               `Secretary ${secP.name} is Nominating…`,
-              `${secP.name} will nominate in a moment — jump in to suggest a Premier:`,
+              `${secP.name} will nominate in a moment — jump in to address the Secretary:`,
               [
-                { label: `TABLE CALL${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}`, cls: 'primary', id: 'btn-suggest-prem', onClick: () => { this.clearNomAutoTimer(); this.uiNomSuggestOpen = true; this.renderClientActionDock(); } },
+                { label: `ADDRESS SECRETARY${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}`, cls: 'primary', id: 'btn-suggest-prem', onClick: () => { this.clearNomAutoTimer(); this.uiNomSuggestOpen = true; this.renderClientActionDock(); } },
                 { label: 'Nominate Now →', onClick: () => { this.clearNomAutoTimer(); this.submitMyAction('nom_persuade', null); } }
               ], '', false, true
             );
           } else {
-            const pubV = (ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView) ? ORIG_AI.eng.brainView(-1) : null;
-            const btns = elig.map(p => {
-              const pf = (pubV && pubV.F && typeof pubV.F[p.idx] === 'number') ? pubV.F[p.idx] : 0.35;
-              const tags = [];
-              if (BRAIN.cns.has(p.idx)) tags.push('CNS');
-              if (BRAIN.inActiveFeud(p.idx)) tags.push('FEUD');
-              else if (pf < 0.25) tags.push('Clean ★');
-              else if (pf > 0.55) tags.push('SUS');
-              return {
-                label: `Suggest: ${p.name}` + (tags.length ? ` [${tags.join(' · ')}]` : ''),
-                onClick: () => { this.clearNomAutoTimer(); this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', p.idx); }
-              };
-            });
-            // v5.3.1 Human-Initiated Table Calls unified right inside the same TABLE CALL picker
+            const btns = elig.map(p => ({
+              label: `Suggest: ${p.name}${fmtSeatTags(p.idx)}`,
+              onClick: () => { this.clearNomAutoTimer(); this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', p.idx); }
+            }));
+            // Human-Initiated Table Calls unified right inside the same Address Secretary picker
             const hCalls = this.getHumanTableCallOptions(false);
             hCalls.forEach(hc => {
               btns.push({
@@ -11171,10 +11288,11 @@
             });
             btns.push({ label: '← Back / Nominate Now', onClick: () => { this.uiNomSuggestOpen = false; this.submitMyAction('nom_persuade', null); } });
             UI.showAction(
-              `Suggest Premier to ${secP.name}`,
-              `Pick who to urge ${secP.name} to nominate (they weigh your trust + whether the pick makes sense):`,
+              `Address Secretary ${secP.name}`,
+              `Suggest a Premier or make a Table Call:`,
               btns, '', false, true
             );
+            showTableReadStrip(this.sec);
           }
         } else {
           UI.showAction(`${secP.name} is Nominating…`, `Secretary ${secP.name} is choosing a Premier.`, []);
@@ -11184,11 +11302,12 @@
           const elig = this.players.filter(p => this.isEligiblePremier(p.idx));
           UI.showAction('Your Turn — Nominate a Premier', 'Click a glowing seat around the table or pick below.',
             elig.map(p => ({
-              label: p.name + (BRAIN.cns.has(p.idx) ? ' (CNS)' : '') + (BRAIN.inActiveFeud(p.idx) ? ' [FEUD]' : ''),
+              label: p.name + fmtSeatTags(p.idx),
               onClick: () => this.submitMyAction('nominate', p.idx)
             })),
             'Eligible seats are glowing gold around the table.'
           );
+          showTableReadStrip(this.sec);
         } else {
           UI.showAction(`${secP.name} is Nominating…`, `Secretary ${secP.name} is choosing a Premier.`, []);
         }
@@ -11233,12 +11352,15 @@
             const spokeNote = this.persuadedThisVote && this.persuadeSpeechText
               ? ` You spoke: "${this.persuadeSpeechText.slice(0, 90)}${this.persuadeSpeechText.length > 90 ? '…' : ''}"`
               : '';
-            let planHtml = '';
+            UI.showAction(`Vote: ${secP.name} (Sec) & ${premP.name} (Prem)`, `Cast your ballot for this government.${stalinWarn}${spokeNote}`, btns, '', false, true);
             if (this.tablePlan && !NET.active) {
-              const backers = this.tablePlan.supporters.map(idx => this.players[idx]?.name).filter(Boolean);
-              planHtml = `<div class="table-call-banner">TABLE CALL: ${this.tablePlan.shortLabel} (${backers.join(', ')} backing)</div>`;
+              const tcEl = document.getElementById('action-table-call');
+              if (tcEl) {
+                const nBack = (this.tablePlan.supporters || []).length;
+                tcEl.innerHTML = `<span class="tc-tag">TABLE CALL</span><span>${this.tablePlan.shortLabel}</span><span class="tc-back">· ${nBack} backing</span>`;
+                tcEl.classList.remove('hidden');
+              }
             }
-            UI.showAction(`Vote: ${secP.name} (Sec) & ${premP.name} (Prem)`, `Cast your ballot for this government.${stalinWarn}${spokeNote}${planHtml}`, btns, '', false, true);
           }
         } else {
           const waitingOn = this.players.filter(p => p.alive && p.isHuman && !votedSeats.includes(p.idx)).map(p => p.name);
@@ -11360,7 +11482,7 @@
             } else {
               UI.showAction(`${titleMap[this.activePower]}`, `Pick a target:`,
                 targets.map(t => ({
-                  label: t.name + (BRAIN.inActiveFeud(t.idx) ? ' [FEUD]' : ''),
+                  label: t.name + fmtSeatTags(t.idx),
                   cls: this.activePower === 'execution' ? 'danger' : '',
                   onClick: () => {
                     if (this.activePower === 'execution') {
@@ -11372,6 +11494,7 @@
                   }
                 }))
               );
+              showTableReadStrip(this.sec);
             }
           } else {
             UI.showAction(`Executive Power: ${titleMap[this.activePower]}`, `Secretary ${secP.name} is selecting a target…`, []);
@@ -11390,26 +11513,18 @@
               ], '', false, true
             );
           } else {
-            const pubV = (ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.brainView) ? ORIG_AI.eng.brainView(-1) : null;
-            const btns = targets.map(t => {
-              const pf = (pubV && pubV.F && typeof pubV.F[t.idx] === 'number') ? pubV.F[t.idx] : 0.35;
-              const tags = [];
-              if (BRAIN.inActiveFeud(t.idx)) tags.push('FEUD');
-              else if (pf > 0.52) tags.push('SUS');
-              else if (pf < 0.24) tags.push('Clean');
-              if (BRAIN.cns.has(t.idx)) tags.push('CNS');
-              return {
-                label: `Shoot ${t.name}` + (tags.length ? ` [${tags.join(' · ')}]` : ''),
-                cls: 'danger',
-                onClick: () => { this.uiExecSuggestOpen = false; this.submitMyAction('exec_persuade', t.idx); }
-              };
-            });
+            const btns = targets.map(t => ({
+              label: `Shoot ${t.name}${fmtSeatTags(t.idx)}`,
+              cls: 'danger',
+              onClick: () => { this.uiExecSuggestOpen = false; this.submitMyAction('exec_persuade', t.idx); }
+            }));
             btns.push({ label: '← Back', onClick: () => { this.uiExecSuggestOpen = false; this.renderClientActionDock(); } });
             UI.showAction(
               `Suggest Execution Target to ${secP.name}`,
-              `Pick who to urge ${secP.name} to execute (they weigh your trust + the case against them):`,
+              `Pick who to urge ${secP.name} to execute:`,
               btns, '', false, true
             );
+            showTableReadStrip(this.sec);
           }
         } else {
           UI.showAction('Executive Power: Execution', `Secretary ${secP.name} is listening to the table before shooting…`, []);
@@ -11440,6 +11555,7 @@
     },
 
     speak(idx, text, kind = 'official') {
+      this._lastSpeakAt = Date.now();
       this.showRemoteSpeech(idx, text, kind);
       if (NET.active && NET.isHost) NET.send('speech', { seat: idx, text, kind });
     },
@@ -11483,10 +11599,30 @@
     showRemoteSpeech(idx, text, kind = 'official') {
       // Suppress bot chat bubbles in Multiplayer so human VC/table stays uncluttered
       if (NET.active && this.players[idx] && !this.players[idx].isHuman) return;
+      const now = performance.now();
+      const prio = (k) => k === 'official' ? 3 : k === 'call' ? 2 : k === 'strat' ? 1 : 0;
+      const newPrio = prio(kind);
+      // Prune expired bubbles and cap simultaneous bubbles to 2 so the table stays easy to follow
+      const activeKeys = [];
+      for (const k of Object.keys(this.speeches)) {
+        const sp = this.speeches[k];
+        if (!sp || sp.until <= now) { delete this.speeches[k]; continue; }
+        if (Number(k) !== idx) activeKeys.push(k);
+      }
+      if (activeKeys.length >= 2) {
+        // Never let flavor chatter clobber 2 live strategic/official bubbles
+        if (newPrio === 0 && activeKeys.every(k => prio(this.speeches[k].kind) > 0)) return;
+        // Evict lowest-priority, oldest bubble
+        activeKeys.sort((a, b) => (prio(this.speeches[a].kind) - prio(this.speeches[b].kind)) || (this.speeches[a].until - this.speeches[b].until));
+        while (activeKeys.length >= 2) {
+          const drop = activeKeys.shift();
+          delete this.speeches[drop];
+        }
+      }
       this.speakingSeat = idx;
       const chars = (text || '').length;
-      const dur = this.fast ? 1200 : Math.max(3600, Math.min(7200, 2650 + chars * 75));
-      this.speeches[idx] = { text, until: performance.now() + dur, kind };
+      const dur = this.fast ? 1200 : Math.max(3200, Math.min(5800, 2250 + chars * 60));
+      this.speeches[idx] = { text, until: now + dur, kind };
       AUDIO.playFoley('bubbleTick');
       let pan = 0;
       if (SCENE && SCENE.camera && SCENE.seatPositions && SCENE.seatPositions[idx]) {
@@ -11515,7 +11651,16 @@
 
     sayEventReaction(kind, ctx = {}, delayMs = 650) {
       if (NET.active) return; // Keep Multiplayer VC uncluttered
-      if (this.comm >= 3) return; // v5.3.1: Zero cosmetic/goofy chatter in Stalin Zone — strategic sway comments only!
+      if (this.comm >= 3) {
+        // In Stalin Zone keep voting/nomination purely strategic; allow a rare dry 1-liner only on chaos/execution
+        if (kind !== 'chaos' && kind !== 'execution') return;
+        if (Math.random() < 0.65) return;
+      } else {
+        if (this._lastFlavorRound && (this.round - this._lastFlavorRound) < 1) return;
+        if (Math.random() < 0.45) return; // Balanced early-game wit without spamming
+      }
+      if (this._lastSpeakAt && (Date.now() - this._lastSpeakAt) < 2200) return;
+      this._lastFlavorRound = this.round;
       const exclude = new Set(ctx.exclude || []);
       const cands = this.players.filter(p => p.alive && !p.isHuman && !exclude.has(p.idx));
       if (!cands.length) return;
@@ -11788,7 +11933,7 @@
           if (this.phase !== 'nom_persuade' || this.phaseLocked || this.uiNomSuggestOpen) { this.clearNomAutoTimer(); return; }
           this.nomAutoRemain = Math.max(0, this.nomAutoRemain - 1);
           const sb = document.getElementById('btn-suggest-prem');
-          if (sb) sb.innerHTML = `SUGGEST PREMIER${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}<span class="hk-hint"> (1)</span>`;
+          if (sb) sb.innerHTML = `ADDRESS SECRETARY${this.nomAutoRemain > 0 ? ` (${this.nomAutoRemain}s)` : ''}<span class="hk-hint"> (1)</span>`;
         }, 1000);
         this.nomAutoTimer = setTimeout(() => {
           this.clearNomAutoTimer();
@@ -11889,6 +12034,7 @@
       SCENE.syncTableState(); UI.updateHUD();
       this.log(`Secretary ${this.players[this.sec].name} nominated ${this.players[premIdx].name} as Premier.`, 'sys');
 
+      this.speeches = {}; // Clear stale prior-phase bubbles so only active voting reads/calls appear
       this.tablePlan = null;
       this.botVoteSway = {};
       const voteRound = this.round;
@@ -11903,35 +12049,38 @@
 
       if (plan) {
         this.tablePlan = plan;
-        // Beat 1: Proposer pitches the Table Proposal out loud
+        // Beat 1: Proposer pitches the Table Call out loud (distinct 'call' bubble)
         this.later(() => {
           if (this.phase !== 'voting' || this.round !== voteRound || !this.tablePlan) return;
-          this.speak(plan.proposer, plan.pitch, 'strat');
+          this.speak(plan.proposer, plan.pitch, 'call');
           this.applyBotCommentSway(plan.proposer, false, 0.055);
           this.renderClientActionDock();
-        }, 550);
+        }, 500);
 
-        // Beat 2 & 3: Up to 2 other bots second or push back based on their own role & trust
-        const reactors = this.pickSpeakers(commentPool.filter(p => p.idx !== plan.proposer), 2);
-        reactors.forEach((b, ri) => {
+        // Beat 2: 1 bot seconds or pushes back cleanly so bubbles stay readable
+        const reactors = this.pickSpeakers(commentPool.filter(p => p.idx !== plan.proposer), 1);
+        reactors.forEach((b) => {
           this.later(() => {
             if (this.phase !== 'voting' || this.round !== voteRound || !b.alive || !this.tablePlan) return;
             const agree = this.botEvaluatesTablePlan(b.idx, this.tablePlan);
             if (agree) {
               if (!this.tablePlan.supporters.includes(b.idx)) this.tablePlan.supporters.push(b.idx);
-              this.speak(b.idx, this.tablePlan.secondLine, 'strat');
+              if (this.tablePlan.feudKey && this.agreedFreezes) this.agreedFreezes.add(this.tablePlan.feudKey);
+              if (this.tablePlan.blocKey && this.agreedBlocs) this.agreedBlocs.add(this.tablePlan.blocKey);
+              this.speak(b.idx, this.tablePlan.secondLine, 'call');
               this.applyBotCommentSway(b.idx, false, 0.045);
             } else {
               if (!this.tablePlan.opponents.includes(b.idx)) this.tablePlan.opponents.push(b.idx);
-              this.speak(b.idx, this.tablePlan.pushbackLine, 'strat');
+              this.speak(b.idx, this.tablePlan.pushbackLine, 'call');
               this.applyBotCommentSway(b.idx, true, 0.035);
             }
             this.renderClientActionDock();
-          }, 1750 + ri * 1350);
+          }, 1850);
         });
       } else {
-        // Strategic sway-carrying vote comments (evidence-based reads; zero goofy chatter in Stalin Zone)
-        const commenters = this.pickSpeakers(commentPool, 2);
+        // 1 crisp strategic READ (or 2 spaced reads in Stalin Zone) — zero clutter
+        const maxC = this.comm >= 3 ? 2 : 1;
+        const commenters = this.pickSpeakers(commentPool, maxC);
         commenters.forEach((b, ci) => {
           this.later(() => {
             if (this.phase !== 'voting' || this.round !== voteRound || !b.alive) return;
@@ -11939,7 +12088,7 @@
             const line = this.botStratVoteComment(b.idx, this.sec, this.prem, leanYes);
             this.speak(b.idx, line, 'strat');
             this.applyBotCommentSway(b.idx, leanYes, 0.045);
-          }, 750 + ci * 1550);
+          }, 700 + ci * 1900);
         });
       }
 
@@ -12834,7 +12983,7 @@
       const pool = this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec);
       if (!pool.length) return;
       const avgs = this.captureWhiteSus();
-      const callers = this.pickSpeakers(pool, 2);
+      const callers = this.pickSpeakers(pool, 1);
       callers.forEach((b, ci) => {
         let pick = null, reason = '';
         if (pw === 'execution') {
@@ -12882,7 +13031,7 @@
         this.powerCallRecs.push({ caller: b.idx, target: pick.idx, pw });
         this.later(() => {
           if (this.phase === 'power' || this.phase === 'power_exec_persuade') {
-            this.speak(b.idx, reason, 'strat');
+            this.speak(b.idx, reason, 'call');
           }
         }, 400 + ci * 950);
       });
@@ -13018,81 +13167,106 @@
     getHumanTableCallOptions(isVotingPhase) {
       const opts = [];
       const avgs = this.captureWhiteSus();
-      // 1. Call Out Sus Voting Bloc
-      const activeBloc = (this.voteBlocs || []).find(b => b.seats.filter(s => this.players[s]?.alive).length >= 2);
-      if (activeBloc) {
-        const aliveBloc = activeBloc.seats.filter(s => this.players[s]?.alive);
-        const names = aliveBloc.map(s => this.players[s].name).join(' & ');
-        opts.push({
-          kind: 'BLOC_CALL',
-          btnLabel: `Freeze Sus Bloc (${names})`,
-          shortLabel: `НЕТ — sus bloc (${names})`,
-          pitch: `Look at the vote record: ${names} are voting as a sus bloc. Freeze them out — vote НЕТ.`,
-          secondLine: `Good catch — ${names}'s vote pattern is way too coordinated. Voting НЕТ.`,
-          pushbackLine: `Hold on — voting together isn't hard proof against ${names}.`
-        });
+      const aliveCnt = this.alivePlayers().length;
+
+      // 1. PRIORITY IN STALIN ZONE: Force Flip -> Reset Term-Limited Nominees (CNS or trusted anchor)
+      if (this.comm >= 3 && this.comm <= 4) {
+        const tlTrusted = this.players
+          .filter(p =>
+            p.alive && !BRAIN.inActiveFeud(p.idx) &&
+            (BRAIN.cns.has(p.idx) || (avgs[p.idx] ?? 0.35) < 0.36) &&
+            (p.idx === this.lastPrem || (aliveCnt > 5 && p.idx === this.lastSec))
+          )
+          .sort((a, b) => (BRAIN.cns.has(b.idx) ? 1 : 0) - (BRAIN.cns.has(a.idx) ? 1 : 0) || (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35))[0];
+        if (tlTrusted) {
+          const tag = BRAIN.cns.has(tlTrusted.idx) ? ' (CNS)' : '';
+          opts.push({
+            kind: 'FORCE_FLIP',
+            btnLabel: `Force Flip → Reset ${tlTrusted.name}${tag}`,
+            shortLabel: `Force flip → reset ${tlTrusted.name}`,
+            pitch: `${tlTrusted.name} is term-limited — let's НЕТ to a Chaos flip to reset nominees and re-elect ${tlTrusted.name}.`,
+            secondLine: `Smart play — forcing a flip to reset ${tlTrusted.name} beats gambling on an unconfirmed Premier. НЕТ.`,
+            pushbackLine: `A Chaos flip is too risky right now — I'm not forcing a top-deck.`
+          });
+        }
       }
-      // 2. Call Conflict Freeze
-      const activeFeud = (BRAIN.feuds || []).find(f => this.players[f.a]?.alive && this.players[f.b]?.alive);
+
+      // 2. Skip to a Trustworthy Upcoming Secretary (next 1-3 seats)
+      if (this.tracker < 2) {
+        const n = this.players.length;
+        const cleanCands = [];
+        for (let step = 1, seen = 0; step <= n && seen < 3; step++) {
+          const cand = (this.sec + step) % n;
+          if (!this.players[cand] || !this.players[cand].alive) continue;
+          seen++;
+          const sus = avgs[cand] ?? 0.35;
+          if ((sus < 0.36 || BRAIN.cns.has(cand)) && !BRAIN.inActiveFeud(cand)) {
+            cleanCands.push({ player: this.players[cand], stepsAway: seen, sus });
+          }
+        }
+        cleanCands.sort((a, b) => a.sus - b.sus);
+        if (cleanCands.length) {
+          const best = cleanCands[0];
+          opts.push({
+            kind: 'SKIP_TO_CLEAN',
+            btnLabel: `Skip → ${best.player.name} (${best.stepsAway} away)`,
+            shortLabel: `Skip → ${best.player.name}`,
+            pitch: `Let's vote НЕТ and pass the gavel to ${best.player.name} in ${best.stepsAway === 1 ? 'the next seat' : best.stepsAway + ' seats'}.`,
+            secondLine: `I trust ${best.player.name} with the gavel — voting НЕТ to skip there.`,
+            pushbackLine: `No reason to burn election tracker skipping to ${best.player.name}.`
+          });
+        }
+      }
+
+      // 3. Call Conflict Freeze ONLY if not already agreed upon
+      const activeFeud = (BRAIN.feuds || []).find(f => {
+        if (!this.players[f.a]?.alive || !this.players[f.b]?.alive) return false;
+        const fk = `${Math.min(f.a, f.b)}-${Math.max(f.a, f.b)}`;
+        return !(this.agreedFreezes && this.agreedFreezes.has(fk));
+      });
       if (activeFeud) {
+        const fk = `${Math.min(activeFeud.a, activeFeud.b)}-${Math.max(activeFeud.a, activeFeud.b)}`;
         const pairTxt = `${this.players[activeFeud.a].name} & ${this.players[activeFeud.b].name}`;
         opts.push({
           kind: 'CONFLICT_FREEZE',
+          feudKey: fk,
           btnLabel: `Freeze Conflict (${pairTxt})`,
-          shortLabel: `НЕТ — freeze conflict (${pairTxt})`,
+          shortLabel: `Freeze ${pairTxt}`,
           pitch: `${pairTxt} are in an unresolved policy conflict — box them both out. Vote НЕТ.`,
           secondLine: `Agreed — freeze both halves of that conflict. Voting НЕТ.`,
           pushbackLine: `One of ${pairTxt} is White — we shouldn't automatically box both.`
         });
       }
-      // 3. Call Force Flip to Reset Trusted CNS
-      if (this.comm >= 3 && this.comm <= 4) {
-        const aliveCnt = this.alivePlayers().length;
-        const tlCns = this.players.find(p =>
-          p.alive && BRAIN.cns.has(p.idx) && !BRAIN.inActiveFeud(p.idx) &&
-          (p.idx === this.lastPrem || (aliveCnt > 5 && p.idx === this.lastSec))
-        );
-        if (tlCns) {
-          opts.push({
-            kind: 'FORCE_FLIP',
-            btnLabel: `Force Flip → Reset ${tlCns.name} (CNS)`,
-            shortLabel: `НЕТ → chaos flip to reset ${tlCns.name} (CNS)`,
-            pitch: `${tlCns.name} is term-limited CNS — let's НЕТ to a Chaos flip and re-elect ${tlCns.name} back-to-back.`,
-            secondLine: `Smart play — forcing a flip to unlock ${tlCns.name} beats gambling on an unconfirmed Premier. НЕТ.`,
-            pushbackLine: `A Chaos flip is too risky right now — I'm not forcing a top-deck.`
-          });
-        }
-      }
-      // 4. Call Skip to Clean Upcoming Secretary (next 1-3 seats)
-      if (this.tracker < 2) {
-        const n = this.players.length;
-        let cleanTarget = null, stepsAway = 0;
-        for (let step = 1, seen = 0; step <= n && seen < 3; step++) {
-          const cand = (this.sec + step) % n;
-          if (!this.players[cand] || !this.players[cand].alive) continue;
-          seen++;
-          if ((avgs[cand] ?? 0.35) < 0.30 && !BRAIN.inActiveFeud(cand)) {
-            cleanTarget = this.players[cand]; stepsAway = seen; break;
-          }
-        }
-        if (cleanTarget) {
-          opts.push({
-            kind: 'SKIP_TO_CLEAN',
-            btnLabel: `Skip → ${cleanTarget.name} (${stepsAway} away)`,
-            shortLabel: `НЕТ — skip to ${cleanTarget.name}`,
-            pitch: `Let's vote НЕТ and pass the gavel to ${cleanTarget.name} in ${stepsAway === 1 ? 'the next seat' : stepsAway + ' seats'}.`,
-            secondLine: `I trust ${cleanTarget.name} with the gavel — I'm voting НЕТ to skip there.`,
-            pushbackLine: `No reason to burn election tracker skipping to ${cleanTarget.name}.`
-          });
-        }
+
+      // 4. Call Out Sus Voting Bloc ONLY if not already agreed upon
+      const activeBloc = (this.voteBlocs || []).find(b =>
+        !(this.agreedBlocs && this.agreedBlocs.has(b.key)) &&
+        b.seats.filter(s => this.players[s]?.alive).length >= 2
+      );
+      if (activeBloc) {
+        const aliveBloc = activeBloc.seats.filter(s => this.players[s]?.alive);
+        const names = aliveBloc.map(s => this.players[s].name).join(' & ');
+        opts.push({
+          kind: 'BLOC_CALL',
+          blocKey: activeBloc.key,
+          btnLabel: `Freeze Sus Bloc (${names})`,
+          shortLabel: `Sus bloc: ${names}`,
+          pitch: `Look at the vote record: ${names} are voting as a sus bloc. Freeze them out — vote НЕТ.`,
+          secondLine: `Good catch — ${names}'s vote pattern is way too coordinated. Voting НЕТ.`,
+          pushbackLine: `Hold on — voting together isn't hard proof against ${names}.`
+        });
       }
       return opts;
     },
 
     triggerHumanTableCall(seatIdx, callOpt, fromNomPhase) {
       if (!callOpt) return;
+      if (callOpt.feudKey && this.agreedFreezes) this.agreedFreezes.add(callOpt.feudKey);
+      if (callOpt.blocKey && this.agreedBlocs) this.agreedBlocs.add(callOpt.blocKey);
       const plan = {
         kind: callOpt.kind,
+        feudKey: callOpt.feudKey || null,
+        blocKey: callOpt.blocKey || null,
         proposer: seatIdx,
         supporters: [seatIdx],
         opponents: [],
@@ -13101,7 +13275,7 @@
         secondLine: callOpt.secondLine,
         pushbackLine: callOpt.pushbackLine
       };
-      this.speak(seatIdx, plan.pitch, 'strat');
+      this.speak(seatIdx, plan.pitch, 'call');
       this.log(`${this.players[seatIdx]?.name || 'You'} called a Table Call: ${plan.shortLabel}.`, 'sys');
       if (fromNomPhase) {
         this.pendingHumanTableCall = plan;
@@ -13116,22 +13290,24 @@
         this.renderClientActionDock();
         const voteRound = this.round;
         const pool = this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec && p.idx !== this.prem && p.idx !== seatIdx);
-        const reactors = this.pickSpeakers(pool, 2);
-        reactors.forEach((b, ri) => {
+        const reactors = this.pickSpeakers(pool, 1);
+        reactors.forEach((b) => {
           this.later(() => {
             if (this.phase !== 'voting' || this.round !== voteRound || !b.alive || !this.tablePlan) return;
             const agree = this.botEvaluatesTablePlan(b.idx, this.tablePlan);
             if (agree) {
               if (!this.tablePlan.supporters.includes(b.idx)) this.tablePlan.supporters.push(b.idx);
-              this.speak(b.idx, this.tablePlan.secondLine, 'strat');
+              if (this.tablePlan.feudKey && this.agreedFreezes) this.agreedFreezes.add(this.tablePlan.feudKey);
+              if (this.tablePlan.blocKey && this.agreedBlocs) this.agreedBlocs.add(this.tablePlan.blocKey);
+              this.speak(b.idx, this.tablePlan.secondLine, 'call');
               this.applyBotCommentSway(b.idx, false, 0.045);
             } else {
               if (!this.tablePlan.opponents.includes(b.idx)) this.tablePlan.opponents.push(b.idx);
-              this.speak(b.idx, this.tablePlan.pushbackLine, 'strat');
+              this.speak(b.idx, this.tablePlan.pushbackLine, 'call');
               this.applyBotCommentSway(b.idx, true, 0.035);
             }
             this.renderClientActionDock();
-          }, 950 + ri * 1250);
+          }, 1150);
         });
       }
     },
@@ -13142,11 +13318,11 @@
       const secP = this.players[this.sec], premP = this.players[this.prem];
       if (!secP || !premP) return null;
 
-      // v5.3.1 Both White AND Communist/Stalin bots can initiate Table Calls (Comms do it to look White or sow confusion!)
+      // v5.4 Both White AND Communist/Stalin bots can initiate Table Calls (Comms do it to look White or sow confusion!)
       const whiteSpeakers = this.players
         .filter(p => p.alive && !p.isHuman && p.role === 'W' && p.idx !== this.sec && p.idx !== this.prem)
         .sort((a, b) => (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35));
-      // v5.3.1 Burned Communists can still speak & make Table Calls to sow confusion (while NEVER vouching for or incriminating Stalin!)
+      // v5.4 Burned Communists can still speak & make Table Calls to sow confusion (while NEVER vouching for or incriminating Stalin!)
       const evilSpeakers = this.players
         .filter(p => p.alive && !p.isHuman && p.role !== 'W' && p.idx !== this.sec && p.idx !== this.prem)
         .sort((a, b) => (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35));
@@ -13158,8 +13334,9 @@
       const secFeud = BRAIN.inActiveFeud(this.sec);
       const premFeud = BRAIN.inActiveFeud(this.prem);
 
-      // 0. VOTING BLOC CALLOUT (v5.3.1): Shout out suspicious voting blocs on the ballot!
+      // 0. VOTING BLOC CALLOUT (v5.4): Shout out suspicious voting blocs on the ballot!
       const activeBloc = (this.voteBlocs || []).find(b =>
+        !(this.agreedBlocs && this.agreedBlocs.has(b.key)) &&
         b.seats.some(s => (s === this.sec || s === this.prem) && this.players[s]?.alive && !BRAIN.cns.has(s)) &&
         b.seats.filter(s => this.players[s]?.alive).length >= 2
       );
@@ -13171,32 +13348,37 @@
           : `voted in lockstep across ${activeBloc.count || 2} failed elections`;
         return {
           kind: 'BLOC_CALL',
+          blocKey: activeBloc.key,
           proposer,
           supporters: [proposer],
           opponents: [],
-          shortLabel: `НЕТ — sus voting bloc (${names})`,
+          shortLabel: `Sus bloc: ${names}`,
           pitch: `Watch the vote record: ${names} ${why}. Don't hand that bloc government — vote НЕТ.`,
           secondLine: `I noticed ${names} voting together too — freezing that bloc. Voting НЕТ.`,
           pushbackLine: `Voting together once or twice isn't proof — don't freeze ${names} without card evidence.`
         };
       }
 
-      // 1. CONFLICT FREEZE ("Box Them Both"): Freeze both halves of an active policy conflict out of government
+      // 1. CONFLICT FREEZE ("Box Them Both"): Only call ONCE per feud — once agreed, bots enforce it silently without spamming!
       if ((secFeud || premFeud) && !(this.white >= 4 && !premFeud && BRAIN.cns.has(this.prem))) {
         const bad = premFeud ? premP : secP;
         const feudPair = BRAIN.feuds.find(f => f.a === bad.idx || f.b === bad.idx);
-        const other = feudPair ? this.players[feudPair.a === bad.idx ? feudPair.b : feudPair.a] : null;
-        const pairTxt = other ? `${bad.name} and ${other.name}` : bad.name;
-        return {
-          kind: 'CONFLICT_FREEZE',
-          proposer,
+        const fKey = feudPair ? `${Math.min(feudPair.a, feudPair.b)}-${Math.max(feudPair.a, feudPair.b)}` : `solo-${bad.idx}`;
+        if (!(this.agreedFreezes && this.agreedFreezes.has(fKey))) {
+          const other = feudPair ? this.players[feudPair.a === bad.idx ? feudPair.b : feudPair.a] : null;
+          const pairTxt = other ? `${bad.name} and ${other.name}` : bad.name;
+          return {
+            kind: 'CONFLICT_FREEZE',
+            feudKey: fKey,
+            proposer,
           supporters: [proposer],
           opponents: [],
-          shortLabel: `НЕТ — freeze conflict (${pairTxt})`,
+          shortLabel: `Freeze ${pairTxt}`,
           pitch: `${pairTxt} are in a policy conflict — box them both out until we shoot one. Vote НЕТ.`,
           secondLine: `Agreed — freeze both halves of that conflict. Voting НЕТ.`,
-          pushbackLine: `Don't automatically freeze ${bad.name} — one of them is White, let's see cards.`
-        };
+            pushbackLine: `Don't automatically freeze ${bad.name} — one of them is White, let's see cards.`
+          };
+        }
       }
 
       // 2. DELIBERATE НЕТ-VOTE -> CHAOS FLIP (Term-Limit Reset) to re-elect a trusted CNS Premier back-to-back
@@ -13248,7 +13430,7 @@
         }
       }
 
-      // 5. v5.3.1 Communist Misdirection / Cover Table Call: sow plausible-sounding doubt!
+      // 5. v5.4 Communist Misdirection / Cover Table Call: sow plausible-sounding doubt!
       //    CRITICAL: If the Communist caller has their cover blown, NEVER skip to / vouch for Stalin (don't incriminate Stalin!)
       if (evilSpeakers.length && this.tracker < 2 && Math.random() < 0.26) {
         const commProp = evilSpeakers[0].idx;
@@ -13267,7 +13449,7 @@
             proposer: commProp,
             supporters: [commProp],
             opponents: [],
-            shortLabel: `НЕТ — skip to ${sneakyAlly.player.name}`,
+            shortLabel: `Skip → ${sneakyAlly.player.name}`,
             pitch: `I don't love this pairing — ${sneakyAlly.player.name} is ${stepTxt} and has looked steady. Let's НЕТ to them.`,
             secondLine: `Makes sense — ${sneakyAlly.player.name} is a cleaner seat. Voting НЕТ.`,
             pushbackLine: `No reason to skip a clean government just to reach ${sneakyAlly.player.name}.`
@@ -13279,7 +13461,7 @@
             proposer: commProp,
             supporters: [commProp],
             opponents: [],
-            shortLabel: `НЕТ — question ${secP.name}/${premP.name}`,
+            shortLabel: `Hold off on ${secP.name} / ${premP.name}`,
             pitch: `${secP.name} and ${premP.name} feel way too eager to run this ticket together — I'm not buying it. Vote НЕТ.`,
             secondLine: `Fair point — something feels off about that pairing. Voting НЕТ.`,
             pushbackLine: `That's pure noise — ${secP.name} and ${premP.name} have clean records. Voting ДА.`
@@ -13335,7 +13517,7 @@
       const pCns = BRAIN.cns.has(premIdx);
       const sWhite = BRAIN.whitePassed[secIdx] || 0, pWhite = BRAIN.whitePassed[premIdx] || 0;
 
-      // v5.3.1 White vote-record fingerprinting callout (shout out sus voting blocs or repeat anomalies)
+      // v5.4 White vote-record fingerprinting callout (shout out sus voting blocs or repeat anomalies)
       if (me.role === 'W' && !leanYes && this.voterFlags) {
         const sFlag = this.voterFlags[secIdx] || {};
         const pFlag = this.voterFlags[premIdx] || {};
@@ -13351,7 +13533,7 @@
         }
       }
 
-      // v5.3.1 Communist & Stalin strategic cover / subtle misdirection comments (sound White or sow plausible doubt!)
+      // v5.4 Communist & Stalin strategic cover / subtle misdirection comments (sound White or sow plausible doubt!)
       if ((me.role === 'C' || me.role === 'S') && Math.random() < 0.45) {
         if (!leanYes && secP.role === 'W' && sSus < 0.38 && premP.role === 'W') {
           const misdirect = [
@@ -13815,7 +13997,7 @@
 
     botSecretaryDiscard(secIdx, drawn) {
       const me = this.players[secIdx], wIdx = drawn.indexOf('W'), cIdx = drawn.indexOf('C');
-      // v5.3.1 Non-Stalin Communist Presidents pass Reds as much as possible (~85-96%), varied & deck-aware
+      // v5.4 Non-Stalin Communist Presidents pass Reds as much as possible (~85-96%), varied & deck-aware
       if (me && me.role === 'C' && wIdx !== -1 && cIdx !== -1) {
         const wCount = drawn.filter(x => x === 'W').length;
         const premP = this.players[this.prem];
@@ -13833,7 +14015,7 @@
           return cIdx;
         }
       }
-      // v5.3.1 Dynamic Stalin legislative tempo (overrides predictable defaults when Stalin has a choice)
+      // v5.4 Dynamic Stalin legislative tempo (overrides predictable defaults when Stalin has a choice)
       if (me && me.role === 'S' && wIdx !== -1 && cIdx !== -1 && this.white < 4) {
         const stStyle = this.stalinStyle || 'OPPORTUNIST';
         const avgs = this.captureWhiteSus();
@@ -13857,7 +14039,7 @@
 
     botPremierPlay(premIdx, passed) {
       const me = this.players[premIdx], wIdx = passed.indexOf('W'), cIdx = passed.indexOf('C');
-      // v5.3.1 Non-Stalin Communist Premiers push Reds when safe/high-value, but vary play & avoid blowing cover into unnecessary conflicts!
+      // v5.4 Non-Stalin Communist Premiers push Reds when safe/high-value, but vary play & avoid blowing cover into unnecessary conflicts!
       if (me && me.role === 'C' && wIdx !== -1 && cIdx !== -1) {
         const secP = this.players[this.sec];
         if (this.comm >= 5) return cIdx; // Instant Communist win!
@@ -13874,7 +14056,7 @@
         else if (secSus >= 0.42) playRedProb = 0.74; // Easy frame against already-murky Secretary
         return (Math.random() < playRedProb) ? cIdx : wIdx;
       }
-      // v5.3.1 Dynamic Stalin Premier play (DEEP_COVER earns trust early, DISRUPTOR pushes tempo)
+      // v5.4 Dynamic Stalin Premier play (DEEP_COVER earns trust early, DISRUPTOR pushes tempo)
       if (me && me.role === 'S' && wIdx !== -1 && cIdx !== -1 && this.white < 4) {
         const stStyle = this.stalinStyle || 'OPPORTUNIST';
         const avgs = this.captureWhiteSus();
@@ -13902,6 +14084,13 @@
     },
 
     botMakeSecClaim(secIdx, drawn, enacted) {
+      // v5.4 Never start a pointless 2W vs 1W1C feud when a White policy was already enacted!
+      const me0 = this.players[secIdx];
+      if (enacted === 'W' && me0 && me0.role !== 'W' && this.passed && this.passed.length === 2) {
+        const pw = this.passed.filter(c => c === 'W').length;
+        if (pw === 1) return '2C1W'; // honestly implies passed 1W1C -> zero useless conflict
+        if (pw === 2) return (drawn.filter(c => c === 'W').length === 3 ? '3W' : '1C2W'); // honestly implies passed 2W
+      }
       const origClaim = ORIG_AI.makeSecClaim(this, secIdx, drawn, enacted);
       if (origClaim) return sanitizeSecClaim(origClaim, enacted);
       const me = this.players[secIdx], w = drawn.filter(c => c === 'W').length, truth = w === 3 ? '3W' : `${3 - w}C${w ? w + 'W' : ''}`;
@@ -13911,6 +14100,13 @@
     },
 
     botMakePremClaim(premIdx, enacted, passed) {
+      // v5.4 Never start a pointless 2W vs 1W1C feud when a White policy was already enacted!
+      const me0 = this.players[premIdx];
+      if (enacted === 'W' && me0 && me0.role !== 'W') {
+        if (this.secPassed === '2W' || this.secPassed === '1W1C') return this.secPassed;
+        const pw = passed.filter(c => c === 'W').length;
+        return pw === 2 ? '2W' : '1W1C';
+      }
       const origClaim = ORIG_AI.makePremClaim(this, premIdx, enacted, passed);
       if (origClaim) return sanitizePremClaim(origClaim, enacted);
       const me = this.players[premIdx], w = passed.filter(c => c === 'W').length, truth = w === 2 ? '2W' : w === 1 ? '1W1C' : '2C';
@@ -14330,11 +14526,15 @@
         dock.classList.toggle('idle', !myTurn && (!buttons || buttons.length === 0));
       }
       document.getElementById('action-heading').textContent = title;
+      const tcEl = document.getElementById('action-table-call');
+      if (tcEl) { tcEl.classList.add('hidden'); tcEl.innerHTML = ''; }
+      const trEl = document.getElementById('action-read-strip');
+      if (trEl) { trEl.classList.add('hidden'); trEl.innerHTML = ''; }
       const stepLabels = {
-        nomination: 'STEP 1 · NOMINATE', voting: 'STEP 2 · VOTE', vote_reveal: 'VOTE RESULT',
+        nom_persuade: 'PRE-NOMINATION', nomination: 'STEP 1 · NOMINATE', voting: 'STEP 2 · VOTE', vote_reveal: 'VOTE RESULT',
         legislative_sec: 'STEP 3 · DISCARD', legislative_prem: 'STEP 3 · ENACT', veto_confirm: 'VETO',
         claims_sec: 'STEP 4 · DEBRIEF', claims_prem: 'STEP 4 · DEBRIEF',
-        power: 'EXECUTIVE POWER', power_inv_declare: 'INVESTIGATION'
+        power: 'EXECUTIVE POWER', power_exec_persuade: 'EXECUTION', power_inv_declare: 'INVESTIGATION'
       };
       const subEl = document.getElementById('action-sub');
       if (subEl) {
@@ -14452,7 +14652,8 @@
           ? `<div class="seat-vote-stamp ${voteVal ? 'ja' : 'nein'}">${voteVal ? '✓ ДА' : '✕ НЕТ'}</div>`
           : '';
         const sp = G.speeches[i];
-        const bubble = sp && sp.until > now ? `<div class="speech-bubble ${sp.kind || 'official'}">${sp.text}</div>` : '';
+        const sbTag = sp && sp.kind === 'call' ? '<span class="sb-kind call">TABLE CALL</span>' : (sp && sp.kind === 'strat' ? '<span class="sb-kind strat">READ</span>' : '');
+        const bubble = sp && sp.until > now ? `<div class="speech-bubble ${sp.kind || 'official'}">${sbTag}${sp.text}</div>` : '';
         const myRole = (me && G.mode !== 'watch' && !NET.isSpectator) ? me.role : null;
         const allyInline = allyIdxSet.has(i) ? ` <span class="pill ally" style="margin-left:4px;vertical-align:middle;">${p.role === 'S' ? 'STALIN' : 'ALLY'}</span>` : '';
         let markInline = '';
@@ -14493,7 +14694,7 @@
       const now = performance.now();
       const minTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hud-top'), 10) || 68;
       const maxBot = SCENE.camMode === 'room' ? Math.max(minTop + 80, h - 185) : h - 96;
-      const periphLeft = [], periphRight = [];
+      const periphLeft = [], periphRight = [], visBubbles = [];
       SCENE.seatPositions.forEach((pos, i) => {
         const el = this.seatEls[i]; if (!el) return;
         if (SCENE.camMode === 'seat' && G.mode !== 'watch' && i === G.mySeatIdx) { el.style.display = 'none'; return; }
@@ -14512,9 +14713,24 @@
           return;
         }
         el.style.display = 'block';
-        el.style.left = Math.max(68, Math.min(w - 68, (v.x * 0.5 + 0.5) * w)) + 'px';
-        el.style.top = Math.max(minTop + 14, Math.min(maxBot, (-v.y * 0.5 + 0.5) * h)) + 'px';
+        const sx = Math.max(68, Math.min(w - 68, (v.x * 0.5 + 0.5) * w));
+        const sy = Math.max(minTop + 14, Math.min(maxBot, (-v.y * 0.5 + 0.5) * h));
+        el.style.left = sx + 'px';
+        el.style.top = sy + 'px';
+        el.style.setProperty('--bubble-lift', '0px');
+        const sp = G.speeches && G.speeches[i];
+        if (sp && sp.until > now) visBubbles.push({ el, x: sx, y: sy, until: sp.until });
       });
+      // Anti-overlap pass: if two live bubbles sit near each other in screen space, lift one cleanly
+      if (visBubbles.length > 1) {
+        visBubbles.sort((a, b) => a.x - b.x);
+        for (let bi = 1; bi < visBubbles.length; bi++) {
+          const prev = visBubbles[bi - 1], cur = visBubbles[bi];
+          if (Math.abs(cur.x - prev.x) < 195 && Math.abs(cur.y - prev.y) < 52) {
+            cur.el.style.setProperty('--bubble-lift', '48px');
+          }
+        }
+      }
 
       // Render peripheral off-screen speech bubbles pinned cleanly to nearest screen edge
       let pHost = document.getElementById('periph-bubbles');
@@ -14530,7 +14746,8 @@
         const renderEdge = (list, side) => list.map((item, idx) => {
           const topPx = Math.min(h - 150, baseTop + idx * 72);
           const spkLbl = side === 'left' ? `◀ ${item.name}` : `${item.name} ▶`;
-          return `<div class="periph-bubble ${side} ${item.kind || 'official'}" style="top:${topPx}px"><div class="periph-spk">${spkLbl}</div><div class="periph-txt">${item.text}</div></div>`;
+          const pTag = item.kind === 'call' ? '<span class="sb-kind call">TABLE CALL</span>' : (item.kind === 'strat' ? '<span class="sb-kind strat">READ</span>' : '');
+          return `<div class="periph-bubble ${side} ${item.kind || 'official'}" style="top:${topPx}px"><div class="periph-spk">${spkLbl}</div><div class="periph-txt">${pTag}${item.text}</div></div>`;
         }).join('');
         pHost.innerHTML = renderEdge(periphLeft, 'left') + renderEdge(periphRight, 'right');
       }
