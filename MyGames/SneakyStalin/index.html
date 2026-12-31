@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>SNEAKY STALIN 3D — v5.8</title>
+<title>SNEAKY STALIN 3D — v5.9</title>
 <meta name="description" content="A 3D candlelit 1953 Moscow social deduction game for 5–10 players. Play solo against game-theory AI or live online multiplayer with voice chat." />
 <meta name="theme-color" content="#110d0a" />
 <meta property="og:title" content="Sneaky Stalin 3D — 1953 Moscow Social Deduction" />
@@ -1036,6 +1036,18 @@
     opacity: 1;
     background: radial-gradient(ellipse at center, transparent 40%, rgba(148, 16, 12, 0.48) 100%);
   }
+  body.win-white-glow #canvas-wrap::after {
+    opacity: 1;
+    background: radial-gradient(ellipse at center, transparent 50%, rgba(255, 224, 148, 0.24) 100%);
+  }
+  body.win-comm-dark #canvas-wrap::after {
+    opacity: 1;
+    background: radial-gradient(ellipse at center, transparent 22%, rgba(92, 6, 6, 0.66) 76%, rgba(12, 2, 2, 0.88) 100%);
+  }
+  body.stalin-check-dark #canvas-wrap::after {
+    opacity: 1;
+    background: radial-gradient(ellipse at center, transparent 16%, rgba(4, 2, 2, 0.68) 64%, rgba(0, 0, 0, 0.92) 100%);
+  }
   .solo-dos-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     margin-bottom: 8px; padding: 6px 9px; border-radius: 7px;
@@ -1207,7 +1219,7 @@
     #side-drawer { width: 270px; }
   }
 
-  /* === v5.8 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
+  /* === v5.9 BRUTALIST CONSTRUCTIVIST / ART DECO MINIMALIST THEME === */
   :root {
     --bg: #0a0807;
     --panel: rgba(12, 10, 9, 0.94);
@@ -1356,7 +1368,7 @@
     background: #f2b85c; color: #1a110b; text-transform: uppercase;
   }
   .tc-back { color: #c8bba4; font-weight: 600; font-size: 10.5px; }
-  /* v5.8 Compact Table Read strip (Feuds + 1-2 Sus + 1-2 Clean) */
+  /* v5.9 Compact Table Read strip (Feuds + 1-2 Sus + 1-2 Clean) */
   #action-read-strip {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     margin: 2px 0 7px; padding: 4px 8px; border-radius: 3px;
@@ -1376,7 +1388,7 @@
   .tr-chip.sus b { color: #f2b85c; }
   .tr-chip.clean { background: rgba(46, 128, 168, 0.24); color: #b8e4f8; border: 1px solid rgba(92, 182, 224, 0.42); }
   .tr-chip.clean b { color: #7ccbf0; }
-  /* v5.8 Center-stage dramatic Stalin / CNS reveal banner (zero-spoiler suspense -> obvious verdict) */
+  /* v5.9 Center-stage dramatic Stalin / CNS reveal banner (zero-spoiler suspense -> obvious verdict) */
   #stalin-check-banner {
     position: fixed; left: 50%; top: 24%; transform: translate(-50%, -50%) scale(1);
     z-index: 95; pointer-events: none; text-align: center;
@@ -1567,7 +1579,7 @@
 <div id="top-bar" class="hidden">
   <div class="hud-group">
     <span class="brand mob-hide">☭ Sneaky Stalin</span>
-    <span class="stat-chip ver mob-hide" id="hud-version">v5.8</span>
+    <span class="stat-chip ver mob-hide" id="hud-version">v5.9</span>
     <span class="stat-chip code hidden mob-hide" id="hud-room-code" title="Click to copy room code">ROOM: -----</span>
     <span class="stat-chip phase mob-hide" id="hud-phase">R1</span>
     <span class="stat-chip white" id="hud-white">★ 0/5</span>
@@ -1686,7 +1698,7 @@
       <div class="emblem">☭</div>
       <h1 class="start-title">Sneaky Stalin</h1>
       <div class="title-rule"></div>
-      <div class="title-stamp">MOSCOW · 1953 · v5.8</div>
+      <div class="title-stamp">MOSCOW · 1953 · v5.9</div>
     </div>
 
     <!-- Main Entry View -->
@@ -1831,7 +1843,7 @@
     <div id="view-lobby" class="hidden" style="text-align:left;">
       <div class="room-code-banner">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v5.8</div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">ROOM INVITE CODE · v5.9</div>
           <div class="room-code-big" id="lobby-code-display">-----</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
@@ -3630,7 +3642,128 @@
         }
         this.syncVcDuck();
         const inActiveMatch = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
+        const vMood = this.victoryMood || (typeof G !== 'undefined' && G.winner ? G.winner : null);
         const st = this.musicStep++;
+
+        // v5.9 LIBERAL / WHITE VICTORY: Happy, upbeat, triumphant Soviet-retro parade march (D Major)
+        if (vMood === 'W') {
+          this.stalinZoneDrama = false;
+          if (this.ambNode) this.stopMenuAmbience();
+          if (this.droneOsc1) this.stopDrone();
+          const wBass = [146.83, 220.00, 146.83, 220.00, 196.00, 293.66, 196.00, 293.66, 220.00, 329.63, 220.00, 329.63, 146.83, 220.00, 146.83, 220.00];
+          const wMel  = [587.33, 0, 739.99, 880.00, 987.77, 880.00, 783.99, 739.99, 659.25, 783.99, 987.77, 880.00, 739.99, 659.25, 587.33, 0,
+                         880.00, 739.99, 880.00, 1174.66, 987.77, 880.00, 783.99, 659.25, 739.99, 880.00, 659.25, 554.37, 587.33, 739.99, 587.33, 0];
+          const wChords = [
+            [293.66, 369.99, 440.00], // D
+            [293.66, 369.99, 440.00], // D
+            [392.00, 493.88, 587.33], // G
+            [392.00, 493.88, 587.33], // G
+            [220.00, 277.18, 329.63], // A
+            [220.00, 277.18, 329.63], // A
+            [293.66, 369.99, 440.00], // D
+            [220.00, 277.18, 329.63]  // A7 turnaround
+          ];
+          // 1. Bouncy oom-pah Soviet parade tuba/bass
+          const bf = wBass[st % wBass.length];
+          const bo = this.ctx.createOscillator(), bflt = this.ctx.createBiquadFilter(), bg = this.ctx.createGain();
+          bo.type = (st % 2 === 0) ? 'triangle' : 'sawtooth';
+          bo.frequency.setValueAtTime(bf * (st % 2 === 0 ? 0.5 : 1), now);
+          bflt.type = 'lowpass'; bflt.frequency.value = st % 2 === 0 ? 340 : 480;
+          bg.gain.setValueAtTime(0.001, now);
+          bg.gain.linearRampToValueAtTime(st % 2 === 0 ? 0.24 : 0.14, now + 0.018);
+          bg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          bo.connect(bflt); bflt.connect(bg); bg.connect(this.musicGain);
+          bo.start(now); bo.stop(now + 0.26);
+          // 2. Crisp off-beat Soviet bayan/accordion major chord chops
+          if (st % 2 === 1) {
+            const ch = wChords[Math.floor(st / 2) % wChords.length];
+            ch.forEach((cf, ci) => {
+              const co = this.ctx.createOscillator(), cflt = this.ctx.createBiquadFilter(), cg = this.ctx.createGain();
+              co.type = 'sawtooth'; co.frequency.setValueAtTime(cf, now);
+              cflt.type = 'lowpass'; cflt.frequency.value = 1180;
+              cg.gain.setValueAtTime(0.001, now);
+              cg.gain.linearRampToValueAtTime(0.052 / (1 + ci * 0.2), now + 0.014);
+              cg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+              co.connect(cflt); cflt.connect(cg); cg.connect(this.musicGain);
+              co.start(now); co.stop(now + 0.20);
+            });
+          }
+          // 3. Jubilant retro balalaika + chiptune brass lead melody
+          const mf = wMel[st % wMel.length];
+          if (mf > 0) {
+            const mo = this.ctx.createOscillator(), mflt = this.ctx.createBiquadFilter(), mg = this.ctx.createGain();
+            mo.type = 'square'; mo.frequency.setValueAtTime(mf, now);
+            mflt.type = 'lowpass'; mflt.frequency.setValueAtTime(2200, now); mflt.frequency.exponentialRampToValueAtTime(980, now + 0.24);
+            mg.gain.setValueAtTime(0.001, now);
+            mg.gain.linearRampToValueAtTime(0.088, now + 0.014);
+            mg.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            mo.connect(mflt); mflt.connect(mg); mg.connect(this.musicGain);
+            mo.start(now); mo.stop(now + 0.27);
+            // Sparkly balalaika octave pluck
+            const po = this.ctx.createOscillator(), pg = this.ctx.createGain();
+            po.type = 'triangle'; po.frequency.setValueAtTime(mf * 2, now + 0.01);
+            pg.gain.setValueAtTime(0.001, now + 0.01);
+            pg.gain.linearRampToValueAtTime(0.038, now + 0.022);
+            pg.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            po.connect(pg); pg.connect(this.musicGain);
+            po.start(now + 0.01); po.stop(now + 0.15);
+          }
+          // 4. Light retro parade snare / tambourine tick on offbeats
+          if (st % 2 === 1) {
+            const sb = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.07), this.ctx.sampleRate);
+            const sd = sb.getChannelData(0);
+            for (let i = 0; i < sd.length; i++) sd[i] = (Math.random() * 2 - 1) * (1 - i / sd.length);
+            const sn = this.ctx.createBufferSource(); sn.buffer = sb;
+            const sf = this.ctx.createBiquadFilter(); sf.type = 'highpass'; sf.frequency.value = 2600;
+            const sg = this.ctx.createGain(); sg.gain.setValueAtTime(0.045, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+            sn.connect(sf); sf.connect(sg); sg.connect(this.musicGain); sn.start(now);
+          }
+          return;
+        }
+
+        // v5.9 COMMUNIST VILLAIN VICTORY: Dark, menacing, heavy Soviet imperial dirge
+        if (vMood === 'C') {
+          if (this.ambNode) this.stopMenuAmbience();
+          if (!this.droneOsc1) {
+            this.droneGain = this.ctx.createGain();
+            this.droneGain.gain.setValueAtTime(0.001, now);
+            this.droneGain.gain.linearRampToValueAtTime(0.185, now + 1.2);
+            const dFlt = this.ctx.createBiquadFilter(); dFlt.type = 'lowpass'; dFlt.frequency.value = 210;
+            this.droneFilter = dFlt;
+            this.droneOsc1 = this.ctx.createOscillator(); this.droneOsc1.type = 'sawtooth'; this.droneOsc1.frequency.value = 55.0;
+            this.droneOsc2 = this.ctx.createOscillator(); this.droneOsc2.type = 'sawtooth'; this.droneOsc2.frequency.value = 73.42;
+            this.droneOsc1.connect(dFlt); this.droneOsc2.connect(dFlt);
+            dFlt.connect(this.droneGain); this.droneGain.connect(this.musicGain);
+            this.droneOsc1.start(now); this.droneOsc2.start(now);
+          } else if (this.droneGain) {
+            this.droneGain.gain.setTargetAtTime(0.185, now, 0.5);
+            if (this.droneFilter) this.droneFilter.frequency.setTargetAtTime(220, now, 0.5);
+          }
+          const cChords = [
+            [73.42, 110.00, 146.83, 174.61], // Dm
+            [69.30, 103.83, 138.59, 164.81], // C#dim/minor descent
+            [65.41, 98.00, 130.81, 155.56],  // Cm
+            [58.27, 87.31, 116.54, 146.83]   // Bb -> ominous drop
+          ];
+          if (st % 4 === 0) {
+            const ch = cChords[Math.floor(st / 4) % cChords.length];
+            ch.forEach((cf, ci) => {
+              const o = this.ctx.createOscillator(), flt = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+              o.type = 'sawtooth'; o.frequency.setValueAtTime(cf, now);
+              flt.type = 'lowpass'; flt.frequency.setValueAtTime(280, now); flt.frequency.linearRampToValueAtTime(520, now + 0.55); flt.frequency.exponentialRampToValueAtTime(160, now + 2.1);
+              g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.095 / (1 + ci * 0.25), now + 0.16); g.gain.exponentialRampToValueAtTime(0.001, now + 2.15);
+              o.connect(flt); flt.connect(g); g.connect(this.musicGain); o.start(now); o.stop(now + 2.2);
+            });
+          }
+          // Heavy ominous march timpani
+          if (st % 2 === 0) {
+            const th = this.ctx.createOscillator(), tg = this.ctx.createGain();
+            th.type = 'sine'; th.frequency.setValueAtTime(st % 4 === 0 ? 64 : 50, now); th.frequency.exponentialRampToValueAtTime(24, now + 0.28);
+            tg.gain.setValueAtTime(0.001, now); tg.gain.linearRampToValueAtTime(st % 4 === 0 ? 0.26 : 0.16, now + 0.018); tg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            th.connect(tg); tg.connect(this.musicGain); th.start(now); th.stop(now + 0.36);
+          }
+          return;
+        }
 
         // BROODING 1953 SOVIET NOIR MENU SCORE + WINTER AMBIENCE (Title Screen / Lobby / Post-Game)
         if (!inActiveMatch) {
@@ -3706,7 +3839,7 @@
         if (inSZ) this.stalinZoneDrama = true;
         else if (lvl === 0 && G.round <= 1) this.stalinZoneDrama = false;
         const dramatic = inSZ;
-        // v5.8 Match-Point Tension Heartbeat (5 Reds OR tracker 2 in Stalin Zone)
+        // v5.9 Match-Point Tension Heartbeat (5 Reds OR tracker 2 in Stalin Zone)
         const inMatchPoint = (lvl >= 5) || (inSZ && (G.tracker || 0) >= 2);
         if (inMatchPoint && (st % 2 === 0)) {
           try {
@@ -3913,11 +4046,26 @@
       const loop = () => {
         if (!this.musicTimer) return;
         tick();
+        const vMood = this.victoryMood || (typeof G !== 'undefined' && G.winner ? G.winner : null);
         const inActive = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && G.phase !== 'gameover');
-        const delayMs = inActive ? stepMsByLvl[Math.max(0, Math.min(5, G.comm || 0))] : 590;
+        const delayMs = vMood === 'W' ? 255 : (vMood === 'C' ? 540 : (inActive ? stepMsByLvl[Math.max(0, Math.min(5, G.comm || 0))] : 590));
         this.musicTimer = setTimeout(loop, delayMs);
       };
       this.musicTimer = setTimeout(loop, 515);
+    },
+
+    setVictoryMood(winner) {
+      this.victoryMood = (winner === 'W' || winner === 'C') ? winner : null;
+      if (this.victoryMood === 'W') {
+        this.stopDrone();
+        this.stopMenuAmbience();
+        this.musicStep = 0;
+        if (this.ctx) this.musicHoldUntil = 0;
+      } else if (this.victoryMood === 'C') {
+        this.stopDrone();
+        this.stopMenuAmbience();
+        this.musicStep = 0;
+      }
     },
 
     stopDrone() {
@@ -5335,7 +5483,9 @@
 
       // Moody old-money Soviet candlelight balance (darker & higher contrast, flags & faces clearly legible)
       this.renderer.toneMappingExposure = 0.90;
-      this.scene.add(new THREE.HemisphereLight(0xffdfb8, 0x180d08, 0.24));
+      this.hemiLight = new THREE.HemisphereLight(0xffdfb8, 0x180d08, 0.24);
+      this.scene.add(this.hemiLight);
+      this.victoryMood = null;
 
       // Council room: mahogany panelled walls + trim + crown moulding + alternating Soviet (☭) & White Russia banners + flickering wall sconces
       const bCan = document.createElement('canvas'); bCan.width = 256; bCan.height = 640;
@@ -5395,7 +5545,7 @@
         });
       };
 
-      // Gilded Imperial/Kremlin architectural materials (v5.8)
+      // Gilded Imperial/Kremlin architectural materials (v5.9)
       const goldLeaf = new THREE.MeshStandardMaterial({ color: 0xe6bf5e, roughness: 0.28, metalness: 0.84, emissive: 0x2c1c05, emissiveIntensity: 0.42 });
       const goldTrim = new THREE.MeshStandardMaterial({ color: 0xcfa242, roughness: 0.36, metalness: 0.78, emissive: 0x1e1303, emissiveIntensity: 0.28 });
       const velvetMat = new THREE.MeshStandardMaterial({ color: 0x5c0c15, roughness: 0.82, metalness: 0.06, emissive: 0x1c0306, emissiveIntensity: 0.32 });
@@ -5973,14 +6123,15 @@
       this.overheadLight = overhead;
       this.overheadNormalCol = new THREE.Color(0xffd494);
       this.overheadTensionCol = new THREE.Color(0xff6b47);
-      // v5.8 Dedicated Stalin Freeze-Frame spotlight
-      this.stalinSpot = new THREE.SpotLight(0xff3824, 0, 24, Math.PI / 7.5, 0.45, 1.15);
-      this.stalinSpot.position.set(0, 8.8, 0);
+      // v5.9 Dedicated Stalin Freeze-Frame spotlight (brighter, tighter beam)
+      this.stalinSpot = new THREE.SpotLight(0xffe29e, 0, 28, Math.PI / 9.2, 0.36, 1.05);
+      this.stalinSpot.position.set(0, 7.8, 0);
       this.stalinSpotTarget = new THREE.Object3D();
       this.scene.add(this.stalinSpotTarget);
       this.stalinSpot.target = this.stalinSpotTarget;
       this.scene.add(this.stalinSpot);
       this.stalinFreeze = null;
+      this.stalinCam = null;
       this.lookAtSpeaker = null;
       this.cinematicBoardCam = null;
       const smSize = isMobInit ? 512 : 1024;
@@ -6220,7 +6371,10 @@
       if (this.legCards) this.legCards.forEach(c => this.tableGroup.remove(c.mesh));
       this.seatMeshes = []; this.ballotMeshes = []; this.enactedCardMeshes = []; this.flyingCards = []; this.legCards = []; this.seatReach = {}; this.lastAnimPhaseKey = ''; this.seatPositions = [];
       this.renderedW = 0; this.renderedC = 0;
-      this.dramaticBoardCam = null; this.stalinFreeze = null; if (this.stalinSpot) this.stalinSpot.intensity = 0;
+      this.dramaticBoardCam = null; this.stalinFreeze = null; this.stalinCam = null; if (this.stalinSpot) this.stalinSpot.intensity = 0;
+      this.victoryMood = null;
+      document.body.classList.remove('win-white-glow', 'win-comm-dark', 'sz-hall-glow', 'sz-hall-climax', 'stalin-check-dark');
+      if (typeof AUDIO !== 'undefined' && AUDIO.setVictoryMood) AUDIO.setVictoryMood(null);
 
       const radius = 5.75;
       const offset = Math.max(0, mySeatIdx);
@@ -7763,24 +7917,54 @@
 
     triggerStalinCheck(seatIdx) {
       if (seatIdx === null || seatIdx === undefined || !this.seatPositions || !this.seatPositions[seatIdx]) return;
-      this.stalinFreeze = { seat: seatIdx, reason: 'check', until: performance.now() + 2200 };
+      const now = performance.now();
+      const fast = (typeof G !== 'undefined' && G.fast);
+      const checkDur = fast ? 500 : 4200;
+      this.stalinFreeze = { seat: seatIdx, reason: 'check', until: now + checkDur };
+      this.stalinCam = {
+        active: true,
+        seat: seatIdx,
+        startMs: now,
+        easeInMs: fast ? 120 : 580,
+        zoomDurMs: fast ? 260 : 3200,
+        holdUntilMs: now + checkDur,
+        fadeOutMs: fast ? 150 : 720
+      };
       if (this.stalinSpot && this.stalinSpotTarget) {
         const p = this.seatPositions[seatIdx];
-        this.stalinSpotTarget.position.set(p.x, 1.15, p.z);
-        this.stalinSpot.color.setHex(0xe8a848); // Neutral suspense amber — zero early spoiler!
+        this.stalinSpot.position.set(p.x * 0.52, 7.6, p.z * 0.52);
+        this.stalinSpotTarget.position.set(p.x, 1.22, p.z);
+        this.stalinSpot.color.setHex(0xffe29e); // Bright neutral suspense beam — zero early spoiler!
       }
     },
 
     resolveStalinCheck(seatIdx, verdict = 'cns') {
       if (seatIdx === null || seatIdx === undefined || !this.seatPositions || !this.seatPositions[seatIdx]) return;
-      const dur = (verdict === 'elected' || verdict === 'executed') ? 2600 : 1450;
-      this.stalinFreeze = { seat: seatIdx, reason: verdict, until: performance.now() + dur };
+      const now = performance.now();
+      const fast = (typeof G !== 'undefined' && G.fast);
+      const dur = fast ? 350 : (verdict === 'elected' ? 5400 : (verdict === 'executed' ? 3200 : 1850));
+      this.stalinFreeze = { seat: seatIdx, reason: verdict, until: now + dur };
+      if (this.stalinCam && this.stalinCam.active && this.stalinCam.seat === seatIdx) {
+        this.stalinCam.holdUntilMs = now + dur;
+        if (verdict === 'elected') this.stalinCam.electedAtMs = now;
+      } else {
+        this.stalinCam = {
+          active: true,
+          seat: seatIdx,
+          startMs: now - 3200,
+          easeInMs: 320,
+          zoomDurMs: 3200,
+          holdUntilMs: now + dur,
+          fadeOutMs: fast ? 150 : 720
+        };
+      }
       if (verdict === 'elected' || verdict === 'executed') this.shakeTime = 0.56;
       if (this.stalinSpot && this.stalinSpotTarget) {
         const p = this.seatPositions[seatIdx];
-        this.stalinSpotTarget.position.set(p.x, 1.15, p.z);
-        const hexMap = { elected: 0xff3022, executed: 0xf2c96b, cns: 0x5eb9e6, not_stalin: 0x9aa8b8 };
-        this.stalinSpot.color.setHex(hexMap[verdict] || 0x5eb9e6);
+        this.stalinSpot.position.set(p.x * 0.52, 7.6, p.z * 0.52);
+        this.stalinSpotTarget.position.set(p.x, 1.22, p.z);
+        const hexMap = { elected: 0xff3426, executed: 0xffd978, cns: 0x6ad0ff, not_stalin: 0xb8c8d8 };
+        this.stalinSpot.color.setHex(hexMap[verdict] || 0x6ad0ff);
       }
     },
 
@@ -7936,7 +8120,9 @@
 
     triggerReaction(seatIdx, type, delayMs = 0, targetSeat = -1) {
       if (seatIdx < 0 || !this.seatMeshes || !this.seatMeshes[seatIdx]) return;
-      const dur = type === 'outrage' ? 2.65 : ((type === 'glare' || type === 'slump' || type === 'dismay') ? 2.15 : 1.45);
+      const dur = type === 'stalin_rise' ? 5.60
+        : (type === 'win_cheer' || type === 'lose_slump') ? 2.95
+        : (type === 'outrage' ? 2.65 : ((type === 'glare' || type === 'slump' || type === 'dismay') ? 2.15 : 1.45));
       this.seatReactions[seatIdx] = { type, elapsed: 0, delay: Math.max(0, delayMs) / 1000, dur, targetSeat };
     },
 
@@ -8089,7 +8275,7 @@
       const cardD = (slotH / 384) * 1.54 * 0.94;
       const edge = new THREE.MeshStandardMaterial({ color: 0xded2b8 });
       const trueFaceTex = isW ? this.tex.cardW : this.tex.cardC;
-      // v5.8 Zero-spoiler: dramatic match-point card starts with cardBack on BOTH faces until edge-on mid-flip!
+      // v5.9 Zero-spoiler: dramatic match-point card starts with cardBack on BOTH faces until edge-on mid-flip!
       const topMat = new THREE.MeshStandardMaterial({ map: dramaticFinal ? this.tex.cardBack : trueFaceTex, roughness: 0.5 });
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(cardW, 0.024, cardD), [
         edge, edge, topMat,
@@ -8399,7 +8585,7 @@
         this._lastBaseLook = this.lookTarget;
       }
 
-      // v5.8.1 Smooth cinematic board-cam pan during dramatic match-point policy flip (works in 1st-person & orbit)
+      // v5.9.1 Smooth cinematic board-cam pan during dramatic match-point policy flip (works in 1st-person & orbit)
       if (this.cinematicBoardCam && this.cinematicBoardCam.active) {
         const cb = this.cinematicBoardCam;
         cb.elapsed += 0.016;
@@ -8420,6 +8606,43 @@
           const baseLook = this._lastBaseLook || new THREE.Vector3(0, 0.8, 0);
           const curLook = baseLook.clone().lerp(boardLook, b);
           this.camera.lookAt(curLook);
+        }
+      }
+
+      // v5.9 Locked close-up zoom camera focused on the individual during IS/WAS [NAME] STALIN? big reveal
+      if (this.stalinCam && this.stalinCam.active) {
+        const sc = this.stalinCam;
+        const p = this.seatPositions && this.seatPositions[sc.seat];
+        if (!p) {
+          sc.active = false;
+        } else {
+          const nowMs = performance.now();
+          const elMs = Math.max(0, nowMs - sc.startMs);
+          let b = 1;
+          if (elMs < sc.easeInMs) {
+            const u = Math.max(0, Math.min(1, elMs / Math.max(1, sc.easeInMs)));
+            b = u * u * (3 - 2 * u);
+          } else if (nowMs > sc.holdUntilMs) {
+            const u = Math.max(0, Math.min(1, (nowMs - sc.holdUntilMs) / Math.max(1, sc.fadeOutMs)));
+            b = 1 - (u * u * (3 - 2 * u));
+            if (u >= 1) sc.active = false;
+          }
+          if (b > 0.001) {
+            const zU = Math.max(0, Math.min(1, elMs / Math.max(1, sc.zoomDurMs)));
+            const zEase = 1 - Math.pow(1 - zU, 2.2);
+            const inDir = new THREE.Vector3(-p.x, 0, -p.z).normalize();
+            const isElectedStalin = !!(this.stalinFreeze && this.stalinFreeze.reason === 'elected' && this.stalinFreeze.seat === sc.seat);
+            const riseU = isElectedStalin ? Math.max(0, Math.min(1, (nowMs - (sc.electedAtMs || nowMs)) / 1300)) : 0;
+            const riseEase = 1 - Math.pow(1 - riseU, 3);
+            const camDist = (2.88 - 1.20 * zEase) + 0.36 * riseEase; // Pull back slightly as he towers above the table
+            const camY = (2.02 - 0.48 * zEase) - 0.24 * riseEase; // Drop into intimidating low-angle shot looking UP at Stalin
+            const targetCamPos = new THREE.Vector3(p.x + inDir.x * camDist + sx, camY + sy, p.z + inDir.z * camDist);
+            const targetLookPos = new THREE.Vector3(p.x, 1.32 + 0.64 * riseEase, p.z);
+            this.camera.position.lerp(targetCamPos, b);
+            const baseLook = this._lastBaseLook || new THREE.Vector3(0, 0.8, 0);
+            const curLook = baseLook.clone().lerp(targetLookPos, b);
+            this.camera.lookAt(curLook);
+          }
         }
       }
 
@@ -8538,7 +8761,7 @@
           this.execDimTime = 1.35;
           if (ex.muzzleFlash) { ex.muzzleFlash.material.opacity = 1; ex.muzzleFlash.rotation.set(Math.random()*3, Math.random()*3, Math.random()*3); }
           if (ex.muzzleLight) ex.muzzleLight.intensity = 7.5;
-          // v5.8 Zero-spoiler: execStalin / execMiss plays only at revealAt after WAS [NAME] STALIN?
+          // v5.9 Zero-spoiler: execStalin / execMiss plays only at revealAt after WAS [NAME] STALIN?
         }
         if (ex.fired) {
           if (ex.muzzleFlash) ex.muzzleFlash.material.opacity *= 0.68;
@@ -8551,28 +8774,55 @@
         }
       }
       if (this.flickerLights && this.flickerLights.length) {
-        const inActiveHall = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner);
+        const vMood = this.victoryMood || (typeof G !== 'undefined' && G.winner ? G.winner : null);
+        const inActiveHall = (typeof G !== 'undefined' && G.players && G.players.length > 0 && !vMood);
         const szActive = inActiveHall && commCount >= 3;
         const szClimax = inActiveHall && commCount >= 5;
         document.body.classList.toggle('sz-hall-glow', szActive && !szClimax);
         document.body.classList.toggle('sz-hall-climax', szClimax);
-        const erratic = szActive ? (szClimax ? 1.75 : 1.48) : 1.0;
-        const dimFactor = szClimax ? 0.72 : (szActive ? 0.82 : (1.0 - Math.min(2, commCount) * 0.03));
-        // v5.8 Match-Point crimson lamp tint + Stalin Freeze-Frame spotlight
+        const nowPerfLight = performance.now();
+        const sfActive = this.stalinFreeze && this.stalinFreeze.until > nowPerfLight ? this.stalinFreeze : null;
+        if (!sfActive && this.stalinFreeze) this.stalinFreeze = null;
+        document.body.classList.toggle('win-white-glow', vMood === 'W');
+        document.body.classList.toggle('win-comm-dark', vMood === 'C');
+        document.body.classList.toggle('stalin-check-dark', !!sfActive);
+        const erratic = vMood === 'W' ? 0.45 : (vMood === 'C' ? 2.15 : (szActive ? (szClimax ? 1.75 : 1.48) : 1.0));
+        const baseDim = vMood === 'W' ? 1.32 : (vMood === 'C' ? 0.38 : (szClimax ? 0.72 : (szActive ? 0.82 : (1.0 - Math.min(2, commCount) * 0.03))));
+        const dimFactor = sfActive ? baseDim * 0.08 : baseDim;
+        // Smoothly adjust ambient hemisphere, fog & background for Stalin check blackout & victory moods
+        if (this.hemiLight) {
+          const hTgtInt = sfActive ? 0.025 : (vMood === 'W' ? 0.64 : (vMood === 'C' ? 0.09 : 0.24));
+          this.hemiLight.intensity += (hTgtInt - this.hemiLight.intensity) * (sfActive ? 0.16 : 0.05);
+          const hTgtCol = new THREE.Color(sfActive ? 0x161214 : (vMood === 'W' ? 0xfff4d6 : (vMood === 'C' ? 0x4a0e0e : 0xffdfb8)));
+          this.hemiLight.color.lerp(hTgtCol, sfActive ? 0.14 : 0.05);
+        }
+        if (this.scene && this.scene.background && this.scene.fog) {
+          const bgTgt = new THREE.Color(sfActive ? 0x020102 : (vMood === 'W' ? 0x1c1610 : (vMood === 'C' ? 0x050101 : 0x0d0907)));
+          this.scene.background.lerp(bgTgt, sfActive ? 0.14 : 0.05);
+          this.scene.fog.color.lerp(bgTgt, sfActive ? 0.14 : 0.05);
+          const fogTgt = sfActive ? 0.054 : (vMood === 'W' ? 0.023 : (vMood === 'C' ? 0.054 : 0.036));
+          this.scene.fog.density += (fogTgt - this.scene.fog.density) * (sfActive ? 0.14 : 0.05);
+        }
+        // v5.9 Victory lighting + Match-Point crimson lamp tint + Stalin Freeze-Frame spotlight (darker surround, brighter spot)
         if (this.overheadLight) {
-          const nowPerf = performance.now();
-          const sf = this.stalinFreeze && this.stalinFreeze.until > nowPerf ? this.stalinFreeze : null;
-          if (!sf && this.stalinFreeze) this.stalinFreeze = null;
-          const inMP = typeof G !== 'undefined' && G.players && G.players.length > 0 && !G.winner && ((G.comm >= 5) || (G.comm >= 3 && G.tracker >= 2));
+          const sf = sfActive;
+          const inMP = inActiveHall && ((G.comm >= 5) || (G.comm >= 3 && G.tracker >= 2));
           if (sf && this.stalinSpot) {
-            this.overheadLight.intensity += (0.48 - this.overheadLight.intensity) * 0.14;
-            const pulse = 4.2 + Math.sin(t * 10) * 0.45;
-            this.stalinSpot.intensity += (pulse - this.stalinSpot.intensity) * 0.18;
+            this.overheadLight.intensity += (0.05 - this.overheadLight.intensity) * 0.18;
+            const pulse = (sf.reason === 'elected' ? 11.4 : 9.6) + Math.sin(t * 9) * 0.85;
+            this.stalinSpot.intensity += (pulse - this.stalinSpot.intensity) * 0.22;
+            if (sf.reason === 'elected' && this.stalinSpotTarget && this.seatPositions && this.seatPositions[sf.seat]) {
+              this.stalinSpotTarget.position.y += (1.88 - this.stalinSpotTarget.position.y) * 0.08;
+            }
           } else {
             if (this.stalinSpot && this.stalinSpot.intensity > 0.01) this.stalinSpot.intensity *= 0.86;
-            const tgtCol = inMP ? this.overheadTensionCol : this.overheadNormalCol;
-            if (tgtCol) this.overheadLight.color.lerp(tgtCol, 0.045);
-            const tgtInt = inMP ? (1.58 + Math.sin(t * 3.4) * 0.14) : 1.72;
+            const tgtCol = vMood === 'W'
+              ? new THREE.Color(0xfff2cf)
+              : (vMood === 'C' ? new THREE.Color(0xc81a14) : (inMP ? this.overheadTensionCol : this.overheadNormalCol));
+            if (tgtCol) this.overheadLight.color.lerp(tgtCol, 0.05);
+            const tgtInt = vMood === 'W'
+              ? 2.38
+              : (vMood === 'C' ? (0.76 + Math.sin(t * 2.2) * 0.12) : (inMP ? (1.58 + Math.sin(t * 3.4) * 0.14) : 1.72));
             this.overheadLight.intensity += (tgtInt - this.overheadLight.intensity) * 0.06;
           }
         }
@@ -8580,7 +8830,11 @@
           const fl = this.flickerLights[li];
           fl.light.intensity = (fl.base * dimFactor) + (Math.sin(t * fl.f1 * erratic + fl.p1) * fl.amp * 0.6 + Math.sin(t * fl.f2 * erratic + fl.p1 * 1.7) * fl.amp * 0.4) * erratic;
           if (!fl.baseColor) fl.baseColor = fl.light.color.clone();
-          if (commCount > 0) {
+          if (vMood === 'W') {
+            fl.light.color.lerp(new THREE.Color(0xffe6a8), 0.08);
+          } else if (vMood === 'C') {
+            fl.light.color.lerp(new THREE.Color(0xb8120e), 0.08);
+          } else if (commCount > 0) {
             const redTint = new THREE.Color(szActive ? 0xe03224 : 0xff6b4a);
             const blend = szClimax ? 0.56 : (szActive ? 0.36 + (commCount - 3) * 0.08 : commCount * 0.06);
             fl.light.color.copy(fl.baseColor).lerp(redTint, Math.min(0.58, blend));
@@ -8742,7 +8996,7 @@
         fc.t += 0.016 / fc.dur;
         const p = Math.min(1, fc.t);
         if (fc.dramaticFinal) {
-          // v5.8 Zero-spoiler Match-Point Policy: rises dead-center completely face-down -> edge-on texture reveal -> glides to board & slams!
+          // v5.9 Zero-spoiler Match-Point Policy: rises dead-center completely face-down -> edge-on texture reveal -> glides to board & slams!
           const centerApex = new THREE.Vector3(0, 2.45, 0);
           const postFlipPos = new THREE.Vector3(fc.end.x * 0.58, 2.15, fc.end.z * 0.58);
           if (p < 0.46) {
@@ -8961,7 +9215,7 @@
             let targetLeanX = Math.sin(ph) * 0.018 + (inSZRoom ? 0.085 : 0);
             let targetHeadY = Math.sin(t * (inSZRoom ? 0.28 : 0.42) + rig.seedOffset * 1.7) * (inSZRoom ? 0.10 : 0.14);
             let targetHeadX = Math.sin(ph * 0.7) * 0.025 + (isSpeaking ? -0.04 : 0) + (inSZRoom ? 0.04 : 0);
-            // v5.8 Subtle cosmetic 3D head-turn toward whoever just dropped a claim or Table Call (zero role leaks)
+            // v5.9 Subtle cosmetic 3D head-turn toward whoever just dropped a claim or Table Call (zero role leaks)
             if (this.lookAtSpeaker && this.lookAtSpeaker.until > performance.now() && this.lookAtSpeaker.seat !== i && this.seatPositions[this.lookAtSpeaker.seat]) {
               const spPos = this.seatPositions[this.lookAtSpeaker.seat];
               const locSp = m.worldToLocal(spPos.clone());
@@ -9089,6 +9343,9 @@
             // Expressive head nod (agree) or head shake (disagree) reaction to player suggestions
             const react = this.seatReactions && this.seatReactions[i];
             let headLerpY = 0.09, headLerpX = 0.10, outrageEnv = 0;
+            let winCheerEnv = 0, winCheerProg = 0, loseSlumpEnv = 0, loseSlumpProg = 0;
+            let stalinRiseEnv = 0, stalinRiseProg = 0, stalinSlam = 0;
+            let targetHeadZ = 0, targetBgY = 0, targetBgZ = 0;
             if (react) {
               if (react.delay > 0) {
                 react.delay -= 0.016;
@@ -9112,12 +9369,89 @@
                     tSX -= 0.72 * env * (0.65 + 0.35 * Math.sin(prog * Math.PI * 4.0));
                     tEX += 0.48 * env;
                     headLerpX = 0.25;
+                  } else if (react.type === 'stalin_rise') {
+                    // v5.9 Menacing Tyrant Takeover: slow towering stand -> heavy two-fist table slam -> dominant raised-fist power stance + cold room sweep!
+                    stalinRiseProg = prog;
+                    const riseK = Math.min(1, prog / 0.22);
+                    const riseEase = 1 - Math.pow(1 - riseK, 3);
+                    stalinRiseEnv = riseEase;
+                    if (prog < 0.22) {
+                      // Act 1: Slowly, deliberately rise to full height leaning forward over the table, hands planted on edge
+                      targetBgY = 0.76 * riseEase;
+                      targetBgZ = 0.14 * riseEase;
+                      targetLeanX += 0.24 * riseEase;
+                      targetHeadX = 0.12 * riseEase; // Chin down, cold predator glare up at the table
+                      targetHeadY = 0;
+                      tSX = -1.02 * riseEase;
+                      tSZ = -0.18 * riseEase;
+                      tEX = -0.22 * riseEase;
+                    } else if (prog < 0.34) {
+                      // Act 2: Heavy two-fist slam down onto the table!
+                      const su = (prog - 0.22) / 0.12;
+                      stalinSlam = Math.sin(su * Math.PI);
+                      if (!react._slammed && su > 0.35) { react._slammed = true; this.shakeTime = Math.max(this.shakeTime || 0, 0.44); }
+                      targetBgY = 0.74 - 0.08 * stalinSlam;
+                      targetBgZ = 0.16 + 0.06 * stalinSlam;
+                      targetLeanX += 0.26 + 0.24 * stalinSlam;
+                      targetHeadX = 0.14 - 0.08 * stalinSlam;
+                      targetHeadY = 0;
+                      tSX = -1.16 - 0.28 * stalinSlam;
+                      tSZ = -0.22;
+                      tEX = -0.12;
+                    } else {
+                      // Act 3: Draw up towering & imposing — right fist raised high in iron command, left braced on table, head slowly sweeping the conquered room
+                      const au = Math.min(1, (prog - 0.34) / 0.16);
+                      const aEase = 1 - Math.pow(1 - au, 3);
+                      const sweep = Math.sin((prog - 0.34) * Math.PI * 2.15);
+                      targetBgY = 0.78 + 0.04 * aEase;
+                      targetBgZ = 0.12 - 0.04 * aEase;
+                      targetLeanX += 0.16 * (1 - aEase) - 0.09 * aEase; // Chest out, arrogant dominance
+                      targetTorsoY += sweep * 0.22 * aEase;
+                      targetHeadY = sweep * 0.52 * aEase;
+                      targetHeadX = -0.08 * aEase; // Looking down his nose at the table
+                      targetHeadZ = -sweep * 0.06 * aEase;
+                      const tremor = Math.sin(t * 24) * 0.025;
+                      tSX = -1.16 + (-2.24 - (-1.16)) * aEase + tremor;
+                      tSZ = -0.26 * aEase;
+                      tEX = -0.46 * aEase;
+                    }
+                    headLerpX = 0.16; headLerpY = 0.14;
+                  } else if (react.type === 'win_cheer') {
+                    // v5.9 Big physical post-game celebration: jump up out of chair + BOTH arms pumping high overhead + torso sway!
+                    winCheerEnv = Math.min(1, env * 1.35);
+                    winCheerProg = prog;
+                    const hop = Math.abs(Math.sin(prog * Math.PI * 5.0));
+                    const wave = Math.sin(prog * Math.PI * 5.0);
+                    targetBgY = 0.38 * hop * winCheerEnv;
+                    targetBgZ = 0.08 * winCheerEnv;
+                    targetLeanX += (0.12 - 0.14 * hop) * winCheerEnv;
+                    targetTorsoY += wave * 0.24 * winCheerEnv;
+                    targetHeadX -= (0.18 + hop * 0.20) * winCheerEnv;
+                    targetHeadZ = wave * 0.16 * winCheerEnv;
+                    tSX = -2.42 * winCheerEnv + Math.sin(prog * Math.PI * 10.0) * 0.26 * winCheerEnv;
+                    tSZ = -0.34 * winCheerEnv + wave * 0.18 * winCheerEnv;
+                    tEX = -0.25 * winCheerEnv + Math.abs(wave) * 0.36 * winCheerEnv;
+                    headLerpX = 0.28; headLerpY = 0.24;
                   } else if (react.type === 'slump') {
                     // Disappointed head drop + lean back + slow exasperated shake
                     targetLeanX -= 0.15 * env;
                     targetHeadX += 0.34 * env;
                     targetHeadY += Math.sin(prog * Math.PI * 3.0) * 0.24 * env;
                     headLerpX = 0.16; headLerpY = 0.18;
+                  } else if (react.type === 'lose_slump') {
+                    // v5.9 Deep physical post-game defeat: sink low, pitch forward onto table, bury head & slow heavy headshakes!
+                    loseSlumpEnv = Math.min(1, env * 1.45);
+                    loseSlumpProg = prog;
+                    targetBgY = -0.14 * loseSlumpEnv;
+                    targetBgZ = 0.11 * loseSlumpEnv;
+                    targetLeanX += 0.46 * loseSlumpEnv;
+                    targetHeadX += 0.44 * loseSlumpEnv;
+                    targetHeadY += Math.sin(prog * Math.PI * 3.0) * 0.34 * loseSlumpEnv;
+                    targetHeadZ = 0.18 * Math.sin(prog * Math.PI * 1.5) * loseSlumpEnv;
+                    tSX = -0.95 * loseSlumpEnv;
+                    tSZ = 0.16 * loseSlumpEnv;
+                    tEX = -0.58 * loseSlumpEnv;
+                    headLerpX = 0.14; headLerpY = 0.16;
                   } else if (react.type === 'glare') {
                     // Sharp accusing head turn toward rival + aggressive forward lean
                     targetLeanX += 0.22 * env;
@@ -9163,12 +9497,14 @@
               }
             }
 
-            // Apply smooth damped joint rotations
-            rig.upperBody.rotation.x += (targetLeanX - rig.upperBody.rotation.x) * 0.14;
-            rig.upperBody.rotation.y += (targetTorsoY - rig.upperBody.rotation.y) * 0.14;
+            // Apply smooth damped body jump/slump/rise + joint rotations
+            bg.position.y += (targetBgY - bg.position.y) * (stalinRiseEnv > 0.01 ? 0.12 : (winCheerEnv > 0.01 ? 0.26 : 0.14));
+            bg.position.z += (targetBgZ - bg.position.z) * 0.16;
+            rig.upperBody.rotation.x += (targetLeanX - rig.upperBody.rotation.x) * 0.16;
+            rig.upperBody.rotation.y += (targetTorsoY - rig.upperBody.rotation.y) * 0.16;
             rig.headGroup.rotation.y += (targetHeadY - rig.headGroup.rotation.y) * headLerpY;
             rig.headGroup.rotation.x += (targetHeadX - rig.headGroup.rotation.x) * headLerpX;
-            rig.headGroup.rotation.z += (0 - rig.headGroup.rotation.z) * 0.14;
+            rig.headGroup.rotation.z += (targetHeadZ - rig.headGroup.rotation.z) * 0.16;
             rig.armR.pivot.rotation.x += (tSX - rig.armR.pivot.rotation.x) * 0.18;
             rig.armR.pivot.rotation.y += (tSY - rig.armR.pivot.rotation.y) * 0.18;
             rig.armR.pivot.rotation.z += (tSZ - rig.armR.pivot.rotation.z) * 0.18;
@@ -9193,12 +9529,24 @@
             const speakGesture = isVcTalking
               ? (0.28 + Math.abs(Math.cos(t * 5.8 + i * 1.7)) * 0.24)
               : (isSpeaking ? Math.sin(t * 5.2 + i) * 0.08 : 0);
-            const lTargetX = outrageEnv > 0.01 ? (lRest.sx - 1.48 * outrageEnv) : (lRest.sx - speakGesture);
-            const lTargetZ = outrageEnv > 0.01 ? ((lRest.sz || 0) + 0.44 * outrageEnv) : (lRest.sz || 0);
-            const lTargetEX = outrageEnv > 0.01 ? (lRest.ex + 0.22 * outrageEnv) : (lRest.ex + (isVcTalking ? 0.20 + Math.sin(t * 5.1 + i) * 0.16 : -speakGesture * 0.6));
-            rig.armL.pivot.rotation.x += (lTargetX - rig.armL.pivot.rotation.x) * (outrageEnv > 0.01 ? 0.24 : 0.16);
+            const lTargetX = stalinRiseEnv > 0.01
+              ? (stalinRiseProg < 0.34 ? (-1.06 * stalinRiseEnv - 0.30 * stalinSlam) : (-0.88 * stalinRiseEnv))
+              : (winCheerEnv > 0.01
+                ? (-2.42 * winCheerEnv + Math.cos(winCheerProg * Math.PI * 10.0) * 0.26 * winCheerEnv)
+                : (loseSlumpEnv > 0.01 ? (-0.95 * loseSlumpEnv) : (outrageEnv > 0.01 ? (lRest.sx - 1.48 * outrageEnv) : (lRest.sx - speakGesture))));
+            const lTargetZ = stalinRiseEnv > 0.01
+              ? (0.24 * stalinRiseEnv)
+              : (winCheerEnv > 0.01
+                ? (0.34 * winCheerEnv - Math.sin(winCheerProg * Math.PI * 5.0) * 0.18 * winCheerEnv)
+                : (loseSlumpEnv > 0.01 ? (-0.16 * loseSlumpEnv) : (outrageEnv > 0.01 ? ((lRest.sz || 0) + 0.44 * outrageEnv) : (lRest.sz || 0))));
+            const lTargetEX = stalinRiseEnv > 0.01
+              ? (stalinRiseProg < 0.34 ? (-0.16 * stalinRiseEnv) : (-0.28 * stalinRiseEnv))
+              : (winCheerEnv > 0.01
+                ? (-0.25 * winCheerEnv + Math.abs(Math.cos(winCheerProg * Math.PI * 5.0)) * 0.36 * winCheerEnv)
+                : (loseSlumpEnv > 0.01 ? (-0.58 * loseSlumpEnv) : (outrageEnv > 0.01 ? (lRest.ex + 0.22 * outrageEnv) : (lRest.ex + (isVcTalking ? 0.20 + Math.sin(t * 5.1 + i) * 0.16 : -speakGesture * 0.6)))));
+            rig.armL.pivot.rotation.x += (lTargetX - rig.armL.pivot.rotation.x) * ((outrageEnv > 0.01 || winCheerEnv > 0.01 || stalinRiseEnv > 0.01) ? 0.24 : 0.16);
             rig.armL.pivot.rotation.z += (lTargetZ - rig.armL.pivot.rotation.z) * 0.22;
-            rig.armL.elbow.rotation.x += (lTargetEX - rig.armL.elbow.rotation.x) * (outrageEnv > 0.01 ? 0.24 : 0.16);
+            rig.armL.elbow.rotation.x += (lTargetEX - rig.armL.elbow.rotation.x) * ((outrageEnv > 0.01 || winCheerEnv > 0.01) ? 0.26 : 0.16);
 
             // Surprised / outraged facial overlay during feud accusations
             if (outrageEnv > 0.02 && rig.headGroup) {
@@ -9333,8 +9681,53 @@
 
     isEvil(hyp, idx) { return hyp.s === idx || !!(hyp.cMask & (1 << idx)); },
 
+    _pubSusForFeud() {
+      if (typeof ORIG_AI !== 'undefined' && ORIG_AI.ready && ORIG_AI.eng) {
+        const bv = ORIG_AI.eng.brainView(-1);
+        if (bv && bv.F) return bv.F;
+      }
+      return this.view(-1).map(x => x.pE);
+    },
+
+    isFeudActiveFor(f, idx, pubF = null) {
+      if (!f || (f.a !== idx && f.b !== idx)) return false;
+      if (!G.players[f.a]?.alive || !G.players[f.b]?.alive) return false;
+      const other = f.a === idx ? f.b : f.a;
+      // 1) Classic 2-conflict vindication: if accuser/opponent has >=2 distinct alive feud partners while idx only feuds with them, idx is vindicated!
+      const myOpps = new Set();
+      const otherOpps = new Set();
+      for (const x of this.feuds) {
+        if (!G.players[x.a]?.alive || !G.players[x.b]?.alive) continue;
+        if (x.a === idx) myOpps.add(x.b); else if (x.b === idx) myOpps.add(x.a);
+        if (x.a === other) otherOpps.add(x.b); else if (x.b === other) otherOpps.add(x.a);
+      }
+      if (otherOpps.size >= 2 && myOpps.size <= 1) return false;
+      // 2) Probability / evidence vindication: new info buried the accuser or strongly vindicated idx
+      const pf = pubF || this._pubSusForFeud();
+      const mySus = pf[idx] ?? 0.35;
+      const otherSus = pf[other] ?? 0.35;
+      if (otherSus >= 0.68 && mySus <= 0.36) return false;
+      if (mySus <= 0.22 && otherSus >= 0.52) return false;
+      // 3) Third-party trusted investigation clear: a trusted alive third party publicly investigated idx as White
+      const invLog = (typeof ORIG_AI !== 'undefined' && ORIG_AI.ready && ORIG_AI.eng && ORIG_AI.eng.game && Array.isArray(ORIG_AI.eng.game.invLog)) ? ORIG_AI.eng.game.invLog : [];
+      if (mySus < 0.40 && invLog.length) {
+        const clearedByTrusted = invLog.some(iv =>
+          iv.target === idx && (iv.declared === 'White' || iv.claimed === 'W') && iv.by !== other && iv.by !== idx &&
+          G.players[iv.by]?.alive && (pf[iv.by] ?? 0.35) < 0.32
+        );
+        if (clearedByTrusted) return false;
+      }
+      return true;
+    },
+
     activeFeudCount(idx) {
-      return this.feuds.filter(f => G.players[f.a]?.alive && G.players[f.b]?.alive && (f.a === idx || f.b === idx)).length;
+      if (!this.feuds || !this.feuds.length) return 0;
+      const pubF = this._pubSusForFeud();
+      let cnt = 0;
+      for (const f of this.feuds) {
+        if ((f.a === idx || f.b === idx) && this.isFeudActiveFor(f, idx, pubF)) cnt++;
+      }
+      return cnt;
     },
 
     inActiveFeud(idx) {
@@ -9671,16 +10064,18 @@
             poolW.sort((a, b) => ((v && v.F ? v.F[a] : 0.35) - (v && v.F ? v.F[b] : 0.35)));
             return poolW.length ? poolW[0] : pick;
           }
-          // Smart Communist/Stalin Special Election: never hand it to a publicly exposed teammate (pubF > 0.55)
+          // Smart Communist/Stalin Special Election: never hand it to a direct accuser/feud opponent or publicly exposed teammate
           const alive = [];
           for (let i = 0; i < og.players.length; i++) if (og.players[i] && !og.players[i].isDead && i !== presIdx) alive.push(i);
           if (!alive.length) return null;
           const pub = __engRef.brainView(-1);
           const pubF = (pub && pub.F) ? pub.F : [];
           const disputes = og.disputes || [];
+          const nonDirectAlive = alive.filter(t => !disputes.some(d => (d.p1 === presIdx && d.p2 === t) || (d.p2 === presIdx && d.p1 === t)));
+          const candPool = nonDirectAlive.length ? nonDirectAlive : alive;
           const inSZ = og.communistPolicies >= 3;
-          let best = alive[0], bestU = -1e9;
-          for (const t of alive) {
+          let best = candPool[0], bestU = -1e9;
+          for (const t of candPool) {
             const pf = typeof pubF[t] === 'number' ? pubF[t] : 0.35;
             const tRole = og.roles[t];
             const inDispute = disputes.some(d => d.p1 === t || d.p2 === t);
@@ -9729,7 +10124,7 @@
               const isCns = !!(og.confirmedNotStalin && og.confirmedNotStalin[t]);
               const feudCnt = disputes.filter(d => (d.p1 === t || d.p2 === t) && og.players[d.p1] && !og.players[d.p1].isDead && og.players[d.p2] && !og.players[d.p2].isDead).length;
               const isObviousComm = isPrivComm || feudCnt >= 2 || pF >= 0.72;
-              // v5.8 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
+              // v5.9 Game theory: protect the White voting majority by executing an obvious/sure Communist (even if CNS)
               // over a risky low-confidence Stalin gamble; only skip an obvious Communist for a high-confidence Stalin kill.
               const obviousCommBonus = isObviousComm ? (2.2 + Math.min(0.8, Math.max(0, feudCnt - 1) * 0.4)) : 0;
               const highConfStalinBonus = (!isCns && pS >= 0.45) ? (2.6 + pS * 2.0) : 0;
@@ -9959,7 +10354,7 @@
           if (og.playerRecords[prem]) og.playerRecords[prem].disputes.push({ opponent: sec, reason: 'Contradiction', type: 'choice_denial' });
         }
         this.eng.brainObserveGovernment(sec, prem, pol, cl);
-        // v5.8 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
+        // v5.9 Hard logic: in a policy conflict, two Whites NEVER contradict each other — at least one is guaranteed Communist
         if (conflict && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -10008,7 +10403,7 @@
         }
         this.eng.brainObserveInvestigation(sec, target, dTeam);
         this.eng.brainPrivateInvestigate(sec, target, tTeam);
-        // v5.8 Hard logic: a White Secretary never falsely declares another White Communist
+        // v5.9 Hard logic: a White Secretary never falsely declares another White Communist
         if (dTeam === 'Communist' && this.eng.BRAIN && this.eng.BRAIN.H && this.eng.BRAIN.hRole && this.eng.BRAIN.wPub) {
           const B = this.eng.BRAIN;
           for (let h = 0; h < B.H; h++) {
@@ -10046,16 +10441,26 @@
         let pick = this.eng.pickNomination(secIdx);
         const og = this.eng.game;
         if (typeof pick === 'number' && g3d.isEligiblePremier(pick)) {
-          // v6.2 hard guard: a White Secretary never nominates a direct feud opponent or privately-investigated Communist if clean legal Premiers exist
+          const disputes = og.disputes || [];
+          const invLog = og.invLog || [];
+          // v5.9 Bidirectional direct-feud check: NEVER nominate someone you called Communist, who called YOU Communist, or who feuded directly with you!
+          const isDirectFeud = (idx) =>
+            disputes.some(d => (d.p1 === secIdx && d.p2 === idx) || (d.p2 === secIdx && d.p1 === idx)) ||
+            BRAIN.feuds.some(f => (f.a === secIdx && f.b === idx) || (f.b === secIdx && f.a === idx)) ||
+            invLog.some(iv => iv.declared === 'Communist' && ((iv.by === secIdx && iv.target === idx) || (iv.by === idx && iv.target === secIdx)));
+
+          // v5.9 hard guard: a White Secretary never nominates a direct feud opponent or privately-investigated Communist if any other legal Premier exists
           if (g3d.players[secIdx] && g3d.players[secIdx].role === 'W') {
             const priv = (og.botInvestigations && og.botInvestigations[secIdx]) || {};
-            const disputes = og.disputes || [];
-            const isBad = (idx) => priv[idx] === 'communist' || disputes.some(d => (d.p1 === secIdx && d.p2 === idx) || (d.p2 === secIdx && d.p1 === idx));
+            const isBad = (idx) => priv[idx] === 'communist' || isDirectFeud(idx);
             const v = this.eng.brainView(secIdx);
-            const invLog = og.invLog || [];
             const isAccusedComm = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist' && (!v || !v.F || (v.F[iv.by] || 0) < 0.68));
             const inSZ = g3d.comm >= 3;
-            // v5.8: In Stalin Zone, White Secretary strongly prefers a clean CNS Premier when eligible
+            const rankW = (a, b) => {
+              const sa = (v && v.F ? v.F[a.idx] : 0.35) + (inSZ && !BRAIN.cns.has(a.idx) ? (v && v.S ? v.S[a.idx] * 3.5 : 0.4) : 0) - (BRAIN.cns.has(a.idx) && inSZ ? 0.5 : 0);
+              const sb = (v && v.F ? v.F[b.idx] : 0.35) + (inSZ && !BRAIN.cns.has(b.idx) ? (v && v.S ? v.S[b.idx] * 3.5 : 0.4) : 0) - (BRAIN.cns.has(b.idx) && inSZ ? 0.5 : 0);
+              return sa - sb;
+            };
             const cnsElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && BRAIN.cns.has(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
             if (inSZ && cnsElig.length && (!BRAIN.cns.has(pick) || isBad(pick) || isAccusedComm(pick))) {
               cnsElig.sort((a, b) => (v && v.F ? v.F[a.idx] - v.F[b.idx] : 0));
@@ -10063,29 +10468,30 @@
             } else if (isBad(pick) || isAccusedComm(pick) || BRAIN.inActiveFeud(pick)) {
               const cleanElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && !isBad(p.idx) && !isAccusedComm(p.idx) && !BRAIN.inActiveFeud(p.idx));
               if (cleanElig.length) {
-                cleanElig.sort((a, b) => {
-                  const sa = (v && v.F ? v.F[a.idx] : 0.35) + (inSZ && !BRAIN.cns.has(a.idx) ? (v && v.S ? v.S[a.idx] * 3.5 : 0.4) : 0) - (BRAIN.cns.has(a.idx) && inSZ ? 0.5 : 0);
-                  const sb = (v && v.F ? v.F[b.idx] : 0.35) + (inSZ && !BRAIN.cns.has(b.idx) ? (v && v.S ? v.S[b.idx] * 3.5 : 0.4) : 0) - (BRAIN.cns.has(b.idx) && inSZ ? 0.5 : 0);
-                  return sa - sb;
-                });
+                cleanElig.sort(rankW);
                 pick = cleanElig[0].idx;
+              } else if (isBad(pick)) {
+                // Two-tier fallback: even in a messy board, never nominate our own direct accuser/feud opponent if anyone else is eligible
+                const nonDirect = g3d.players.filter(p => g3d.isEligiblePremier(p.idx) && !isBad(p.idx));
+                if (nonDirect.length) {
+                  nonDirect.sort(rankW);
+                  pick = nonDirect[0].idx;
+                }
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'S') {
-            // v5.8 Stalin Nomination Strategy:
-            // Early game (comm <= 2): build spotless White cover by nominating clean, non-feuding Premiers.
-            // Late game (comm >= 3 or white >= 4): guarantee the government PASSES so Stalin draws 3 cards & grabs the execution gun / 6th Red!
+            // v5.9 Stalin Nomination Strategy (never nominates a direct accuser/feud opponent if other legal Premiers exist)
             const pub = this.eng.brainView(-1);
             const pubF = (pub && pub.F) ? pub.F : [];
-            const elig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx));
+            const allElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx));
+            const nonDirectElig = allElig.filter(p => !isDirectFeud(p.idx));
+            const elig = nonDirectElig.length ? nonDirectElig : allElig;
             if (elig.length) {
               const informed = g3d.players.length <= 6;
               const lateGame = g3d.comm >= 3 || g3d.white >= 4;
-              const invLog = og.invLog || [];
               const isAccused = (idx) => invLog.some(iv => iv.target === idx && iv.declared === 'Communist');
-              const isClean = (idx) => (pubF[idx] ?? 0.35) < 0.46 && !BRAIN.inActiveFeud(idx) && !isAccused(idx);
+              const isClean = (idx) => (pubF[idx] ?? 0.35) < 0.46 && !BRAIN.inActiveFeud(idx) && !isAccused(idx) && !isDirectFeud(idx);
               if (lateGame) {
-                // In 5-6p, prefer an electable Communist ally first; otherwise pick the most electable (CNS / cleanest) Premier so Whites vote DA
                 const electableAlly = informed ? elig.filter(p => p.role === 'C' && (pubF[p.idx] ?? 0.35) < 0.56 && !BRAIN.inActiveFeud(p.idx) && !isAccused(p.idx)) : [];
                 if (electableAlly.length) {
                   electableAlly.sort((a, b) => (pubF[a.idx] ?? 0.35) - (pubF[b.idx] ?? 0.35));
@@ -10103,24 +10509,31 @@
                 if (cleanElig.length) {
                   cleanElig.sort((a, b) => (pubF[a.idx] ?? 0.35) - (pubF[b.idx] ?? 0.35));
                   pick = cleanElig[0].idx;
+                } else if (isDirectFeud(pick)) {
+                  elig.sort((a, b) => (pubF[a.idx] ?? 0.35) - (pubF[b.idx] ?? 0.35));
+                  pick = elig[0].idx;
                 }
               }
             }
           } else if (g3d.players[secIdx] && g3d.players[secIdx].role === 'C') {
-            // v5.8 Communist Nomination Guards:
-            // 1) In Stalin Zone (comm >= 3): if Stalin is eligible and reasonably electable (or tracker=2 panic), nominate Stalin for the win!
-            // 2) Pre-Stalin Zone (comm <= 2): if Comm Secretary is already burned/feuding, NEVER nominate Stalin and taint Stalin's cover!
+            // v5.9 Communist Nomination Guards:
+            // 1) NEVER nominate a direct accuser/feud opponent (breaks White cover & makes zero sense) unless Stalin at tracker=2 panic or no other option.
+            // 2) In Stalin Zone (comm >= 3): if Stalin is eligible and reasonably electable (or tracker=2 panic), nominate Stalin for the win!
+            // 3) Pre-Stalin Zone (comm <= 2): if Comm Secretary is already burned/feuding, NEVER nominate Stalin and taint Stalin's cover!
             const pub = this.eng.brainView(-1);
             const pubF = (pub && pub.F) ? pub.F : [];
-            const elig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx));
-            const stalinP = elig.find(p => p.role === 'S');
+            const allElig = g3d.players.filter(p => g3d.isEligiblePremier(p.idx));
+            const nonDirectElig = allElig.filter(p => !isDirectFeud(p.idx));
+            const elig = nonDirectElig.length ? nonDirectElig : allElig;
+            const stalinP = allElig.find(p => p.role === 'S');
+            let forcedStalin = false;
             if (stalinP) {
               const stSus = typeof pubF[stalinP.idx] === 'number' ? pubF[stalinP.idx] : 0.35;
-              const invLog = og.invLog || [];
               const stAccused = invLog.some(iv => iv.target === stalinP.idx && iv.declared === 'Communist');
               if (g3d.comm >= 3) {
-                if ((stSus < 0.62 && !BRAIN.inActiveFeud(stalinP.idx) && !stAccused) || g3d.tracker === 2) {
+                if ((stSus < 0.62 && !BRAIN.inActiveFeud(stalinP.idx) && !stAccused && !isDirectFeud(stalinP.idx)) || g3d.tracker === 2) {
                   pick = stalinP.idx;
+                  forcedStalin = true;
                 }
               } else if (pick === stalinP.idx) {
                 const mySus = typeof pubF[secIdx] === 'number' ? pubF[secIdx] : 0.35;
@@ -10132,6 +10545,13 @@
                   }
                 }
               }
+            }
+            if (!forcedStalin && isDirectFeud(pick) && nonDirectElig.length) {
+              const mySus = typeof pubF[secIdx] === 'number' ? pubF[secIdx] : 0.35;
+              const safePool = nonDirectElig.filter(p => !(g3d.comm < 3 && p.role === 'S' && (mySus >= 0.45 || BRAIN.inActiveFeud(secIdx))));
+              const pool = safePool.length ? safePool : nonDirectElig;
+              pool.sort((a, b) => ((pubF[a.idx] ?? 0.35) + (BRAIN.inActiveFeud(a.idx) ? 0.45 : 0) - (BRAIN.cns.has(a.idx) ? 0.25 : 0)) - ((pubF[b.idx] ?? 0.35) + (BRAIN.inActiveFeud(b.idx) ? 0.45 : 0) - (BRAIN.cns.has(b.idx) ? 0.25 : 0)));
+              pick = pool[0].idx;
             }
           }
           return pick;
@@ -10146,7 +10566,7 @@
         this.sync(g3d);
         let res = this.eng.botDecideVote(botIdx);
         if (typeof res === 'boolean') {
-          // v5.8 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
+          // v5.9 Complete Secret Hitler Game-Theory Voting Layer (Feud Box, CNS Discipline, Next-Sec Lookahead & Smart YES)
           const me = g3d.players[botIdx];
           if (me && me.role === 'W' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
             const og = this.eng.game;
@@ -10186,7 +10606,7 @@
               !isCrediblyAccused(p.idx) && !inUnresolvedFeud(p.idx) && priv[p.idx] !== 'communist'
             );
 
-            // v5.8 Trusted-Anchor Ranking: each White bot identifies the top 1-2 most trustworthy players at the table
+            // v5.9 Trusted-Anchor Ranking: each White bot identifies the top 1-2 most trustworthy players at the table
             // so Whites rally around trusted anchors without locking into endless NO votes, while forcing Stalin to EARN the seat!
             const whitePassesOf = (idx) => (og.policyHistory || []).filter(h => (h.president === idx || h.chancellor === idx) && h.policy === 'white').length;
             const trustRankList = g3d.players
@@ -10268,7 +10688,7 @@
                 }
               }
             }
-            // C) v5.8 Table Proposal Consensus Coordination (Conflict Freeze, Deliberate Force-Flip CNS Reset, Skip to Clean President)
+            // C) v5.9 Table Proposal Consensus Coordination (Conflict Freeze, Deliberate Force-Flip CNS Reset, Skip to Clean President)
             if (g3d.tablePlan) {
               const tp = g3d.tablePlan;
               const supList = (tp.supporters && tp.supporters.length) ? tp.supporters : [tp.proposer];
@@ -10282,7 +10702,7 @@
                 if (tp.kind === 'SKIP_TO_CLEAN' && g3d.tracker < 2 && !(g3d.white >= 4 && BRAIN.cns.has(g3d.prem))) return false;
               }
             }
-            // D) v5.8 Weighted Bot Comment Sway (small trust-weighted nudge on borderline decisions)
+            // D) v5.9 Weighted Bot Comment Sway (small trust-weighted nudge on borderline decisions)
             const sway = (g3d.botVoteSway && typeof g3d.botVoteSway[botIdx] === 'number') ? g3d.botVoteSway[botIdx] : 0;
             if (Math.abs(sway) >= 0.035 && !feudTicket && !(g3d.comm >= 3 && pS >= 0.16)) {
               const avgRisk = (pFSec + pFPrem) * 0.5;
@@ -10290,7 +10710,7 @@
               else if (sway < 0 && res && avgRisk > 0.32 && !(g3d.white >= 4 && BRAIN.cns.has(g3d.prem))) res = false;
             }
           } else if (me && me.role === 'S' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v5.8 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
+            // v5.9 Stalin Late-Game Voting Discipline: stop acting blindly liberal at 3-5C or 4W!
             const pub = this.eng.brainView(-1);
             const pubF = (pub && pub.F) ? pub.F : [];
             const mySus = typeof pubF[botIdx] === 'number' ? pubF[botIdx] : 0.35;
@@ -10318,7 +10738,7 @@
             if (g3d.comm >= 3 && secIsKnownAlly && !(g3d.comm >= 5 && g3d.tracker === 2 && BRAIN.cns.has(g3d.prem))) {
               return true;
             }
-            // 5. v5.8 Dynamic Stalin Playstyle (DEEP_COVER / OPPORTUNIST / DISRUPTOR):
+            // 5. v5.9 Dynamic Stalin Playstyle (DEEP_COVER / OPPORTUNIST / DISRUPTOR):
             //    Avoid predictable Stalin voting & dodge Voting Bloc detection!
             const stStyle = g3d.stalinStyle || 'OPPORTUNIST';
             const secP2 = g3d.players[g3d.sec], premP2 = g3d.players[g3d.prem];
@@ -10334,7 +10754,7 @@
               if (stStyle === 'DISRUPTOR' && secSus < 0.30 && premSus < 0.30 && Math.random() < 0.28) return false;
             }
           } else if (me && me.role === 'C' && botIdx !== g3d.sec && botIdx !== g3d.prem) {
-            // v5.8 Communist Voting Edge-Case Guards:
+            // v5.9 Communist Voting Edge-Case Guards:
             const secP = g3d.players[g3d.sec], premP = g3d.players[g3d.prem];
             // 1. Stalin on ballot in Stalin Zone -> ALWAYS vote DA (instant win!)
             if (g3d.comm >= 3 && premP && premP.role === 'S') return true;
@@ -10352,7 +10772,7 @@
                 if (secFeudsStalin || stSus >= 0.36 || BRAIN.inActiveFeud(stalinP.idx)) return false;
               }
             }
-            // 4b. v5.8 Burned Communist Stalin-Protection Guard:
+            // 4b. v5.9 Burned Communist Stalin-Protection Guard:
             //     If this Communist's cover is blown, NEVER vote DA on a Stalin ticket unless it's a Stalin-Zone instant win!
             if (g3d.tracker < 2 && !(g3d.comm >= 3 && premP && premP.role === 'S')) {
               const pub0 = this.eng.brainView(-1);
@@ -10363,7 +10783,7 @@
                 return false;
               }
             }
-            // 5. v5.8 Communist "Bussing" (High-Suspicion Threshold Only):
+            // 5. v5.9 Communist "Bussing" (High-Suspicion Threshold Only):
             //    When a Communist teammate is decently suspicious (pub pF >= 0.58, in a policy conflict, or investigated Red),
             //    actively vote NET to sacrifice the burned teammate and build White cover for late-game bullets/nominations!
             if (g3d.tracker < 2 && g3d.comm < 5) {
@@ -10391,7 +10811,7 @@
         this.sync(g3d);
         const secP = g3d.players[secIdx];
         if (secP && secP.role === 'S') {
-          // v5.8 Stalin Secretary Discard Overhaul:
+          // v5.9 Stalin Secretary Discard Overhaul:
           // - Early game (comm <= 1, white <= 2): disciplined White cover (even in 5-6p!) so Stalin isn't exposed early.
           // - Late game / Stalin Zone (comm >= 3): aggressive for execution bullets! At comm === 4 (final bullet + Veto unlock,
           //   making Stalin un-executable!), ALWAYS toss White on CCW to force CC and shoot the CNS!
@@ -10535,25 +10955,17 @@
             const pubF = (pub && pub.F) ? pub.F : [];
             const mySus = typeof pubF[secIdx] === 'number' ? pubF[secIdx] : 0.35;
             const premSus = typeof pubF[g3d.prem] === 'number' ? pubF[g3d.prem] : 0.35;
-            // At 4-5 Comm, mostly claim 3C (safe cover), occasionally frame a White Premier to seed chaos
-            if (g3d.white < 4 && mySus < premSus + 0.15 && !BRAIN.inActiveFeud(secIdx) && Math.random() < 0.28) {
+            // v5.9 With feuds locking players out, Stalin almost always claims 3C (avoiding self-lockout & blind infighting)
+            if (g3d.comm >= 4 && g3d.white < 4 && premSus < 0.42 && mySus < premSus + 0.10 && !BRAIN.inActiveFeud(secIdx) && Math.random() < 0.10) {
               return '2C1W';
             }
             return '3C';
           }
         }
         if (secP && secP.role === 'C' && enacted === 'C') {
-          const wPassed = (g3d.passed || []).filter(c => c === 'W').length;
           const premP = g3d.players[g3d.prem];
-          if (wPassed === 0 && premP) {
-            // Communist Secretary must NEVER frame Stalin, and never frame a clean Communist teammate!
-            if (premP.role === 'S') return '3C';
-            if (premP.role === 'C') {
-              const pub = this.eng.brainView(-1);
-              const premSus = (pub && pub.F && typeof pub.F[g3d.prem] === 'number') ? pub.F[g3d.prem] : 0.35;
-              if (premSus < 0.65) return '3C';
-            }
-          }
+          // v5.9 Communist Secretary NEVER creates a policy conflict with Stalin or a fellow Communist (regardless of wPassed!)
+          if (premP && premP.party === 'C') return '3C';
         }
         const res = this.eng.brainPresClaim(secIdx, g3d.prem, this.mapCard(enacted), drawn.map(c => this.mapCard(c)), (g3d.passed || []).map(c => this.mapCard(c)));
         if (res && typeof res.cd === 'number') {
@@ -10569,6 +10981,10 @@
       if (!this.ready) return null;
       try {
         this.sync(g3d);
+        const premP = g3d.players[premIdx];
+        const secP = g3d.players[g3d.sec];
+        // v5.9 Communist/Stalin Premier NEVER contradicts a teammate Secretary who covered with 3C
+        if (enacted === 'C' && premP && secP && premP.party === 'C' && secP.party === 'C' && g3d.secClaim === '3C') return '2C';
         const cPassed = passed.filter(c => c === 'C').length;
         const dPassed = passed.filter(c => c === 'W').length;
         const presClaimedPf = g3d.secClaim !== '3C';
@@ -10755,11 +11171,13 @@
               if (secP.role === 'W') {
                 decl = tgtP.role === 'W' ? 'W' : 'C'; // White always reports truth
               } else if (secP.role === 'C') {
-                if (tgtP.role === 'S') decl = 'W'; // Never accuse Stalin!
+                // v5.9 Reduce Communist infighting: NEVER bus Stalin or a fellow Communist into a feud that locks both out!
+                if (tgtP.party === 'C') decl = 'W';
                 else if (decl === 'C' && tgtP.role === 'W') {
                   const pub = this.eng.brainView(-1);
                   const tgtSus = (pub && pub.F && typeof pub.F[res.target] === 'number') ? pub.F[res.target] : 0.35;
-                  if (tgtSus < 0.16) decl = 'W'; // Don't pick a losing feud against a proven-clean White
+                  // With feuds locking players out, avoid suicidal 1-for-1 feuds against clean Whites unless high-value
+                  if (tgtSus < 0.28 || (g3d.comm <= 1 && Math.random() < 0.65)) decl = 'W';
                 }
               }
             }
@@ -11556,7 +11974,7 @@
         return (bv && bv[idx] && typeof bv[idx].pE === 'number') ? bv[idx].pE : 0.35;
       };
       const fmtSeatTags = (idx) => {
-        // v5.8 Minimalist: FEUD/SUS/CLEAN appear once in #action-read-strip; buttons only carry (CNS)
+        // v5.9 Minimalist: FEUD/SUS/CLEAN appear once in #action-read-strip; buttons only carry (CNS)
         return BRAIN.cns.has(idx) ? ' (CNS)' : '';
       };
       const showTableReadStrip = (excludeIdx = -1) => {
@@ -11653,6 +12071,7 @@
               vhCalls.forEach(hc => {
                 listBtns.push({
                   label: `TABLE CALL — ${hc.btnLabel}`,
+                  htmlLabel: hc.btnHtmlLabel ? `TABLE CALL — ${hc.btnHtmlLabel}` : undefined,
                   cls: 'persuade-btn danger',
                   onClick: () => {
                     this.uiVoteDiscussOpen = false;
@@ -11915,11 +12334,16 @@
       } else if (fx.kind === 'foley') {
         AUDIO.playFoley(fx.sound);
       } else if (fx.kind === 'endWin') {
+        SCENE.victoryMood = fx.winner;
+        if (AUDIO.setVictoryMood) AUDIO.setVictoryMood(fx.winner);
         if (AUDIO.ctx) {
           AUDIO.stopDrone();
-          AUDIO.musicHoldUntil = AUDIO.ctx.currentTime + 2.65;
+          AUDIO.musicHoldUntil = AUDIO.ctx.currentTime + 2.25;
         }
         AUDIO.playFoley(fx.winner === 'W' ? 'winW' : 'winC');
+      } else if (fx.kind === 'victoryMood') {
+        SCENE.victoryMood = fx.winner;
+        if (AUDIO.setVictoryMood) AUDIO.setVictoryMood(fx.winner);
       }
     },
 
@@ -11929,7 +12353,7 @@
       const now = performance.now();
       const prio = (k) => k === 'official' ? 3 : k === 'call' ? 2 : k === 'strat' ? 1 : 0;
       const newPrio = prio(kind);
-      // v5.8 Clear funny chatter immediately whenever real game info (claim, Table Call, or READ) pops up
+      // v5.9 Clear funny chatter immediately whenever real game info (claim, Table Call, or READ) pops up
       if (newPrio > 0) {
         for (const k of Object.keys(this.speeches)) {
           const sp = this.speeches[k];
@@ -12373,7 +12797,7 @@
       this.tablePlan = null;
       this.botVoteSway = {};
       const voteRound = this.round;
-      // v5.8 Validate any ongoing multi-round Table Call mandate (SKIP_TO_CLEAN / FORCE_FLIP)
+      // v5.9 Validate any ongoing multi-round Table Call mandate (SKIP_TO_CLEAN / FORCE_FLIP)
       if (this.activeTableMandate) {
         const m = this.activeTableMandate;
         let stillValid = true;
@@ -12503,7 +12927,7 @@
       this.persuasionBias = dir * 0.48 * avgTrust;
       this.speak(seatIdx, msg, 'call');
       this.log(`${this.players[seatIdx].name} addressed the comrades: "${msg}"`, 'sys');
-      // v5.8 Crisp 1-bot verbal micro-reaction so ADDRESS COMRADES feels live like a Table Call
+      // v5.9 Crisp 1-bot verbal micro-reaction so ADDRESS COMRADES feels live like a Table Call
       const voteRound = this.round;
       const rxPool = this.players.filter(bp => bp.alive && !bp.isHuman && bp.idx !== seatIdx && bp.idx !== this.sec && bp.idx !== this.prem);
       const responder = this.pickSpeakers(rxPool, 1)[0];
@@ -12722,26 +13146,38 @@
               const pIdx = this.prem;
               const pObj = this.players[pIdx];
               const isStalin = pObj.role === 'S';
-              // Zero-spoiler suspense check identical for BOTH Stalin and non-Stalin new Premiers!
+              // Zero-spoiler suspense check identical for BOTH Stalin and non-Stalin new Premiers (+2s extended suspense)!
               SCENE.triggerStalinCheck(pIdx);
-              UI.showStalinBanner('STALIN ZONE CHECK', `IS ${pObj.name.toUpperCase()} STALIN?`, 'All eyes on the new Premier…', 'wait', this.fast ? 300 : 1350);
+              UI.showStalinBanner('STALIN ZONE CHECK', `IS ${pObj.name.toUpperCase()} STALIN?`, 'All eyes on the new Premier…', 'wait', this.fast ? 300 : 3350);
               this.emitFX({ kind: 'foley', sound: 'tableKnock' });
               this.later(() => {
                 if (isStalin) {
                   SCENE.resolveStalinCheck(pIdx, 'elected');
+                  this.emitFX({ kind: 'victoryMood', winner: 'C' });
                   UI.showStalinBanner('STALIN ZONE VERDICT', `☭ CONFIRMED STALIN`, `${pObj.name} has seized the Premiership!`, 'stalin', this.fast ? 400 : 2100);
                   UI.showToast(`☭ CONFIRMED STALIN — ${pObj.name.toUpperCase()} ELECTED!`, 'C');
                   this.emitFX({ kind: 'foley', sound: 'stalinZone' });
                   this.emitFX({ kind: 'foley', sound: 'chaosSlam' });
-                  const sendElWave = () => {
-                    const endRx = this.players.filter(bp => bp.alive).map(bp => ({ seat: bp.idx, type: bp.party === 'C' ? 'cheer' : 'slump', delay: (bp.idx % 4) * 90 }));
+                  const sendElWave = (firstWave) => {
+                    const endRx = this.players.filter(bp => bp.alive).map(bp => {
+                      if (bp.idx === pIdx) return firstWave ? { seat: bp.idx, type: 'stalin_rise', delay: 0 } : null;
+                      return { seat: bp.idx, type: bp.party === 'C' ? 'win_cheer' : 'lose_slump', delay: (bp.idx % 4) * 80 };
+                    }).filter(Boolean);
                     if (endRx.length) this.emitFX({ kind: 'reactions', list: endRx });
                   };
-                  sendElWave();
-                  this.later(sendElWave, this.fast ? 120 : 2200);
-                  const wBotsE = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.party === 'C'));
+                  sendElWave(true);
+                  this.later(() => sendElWave(false), this.fast ? 120 : 2550);
+                  if (!pObj.isHuman) {
+                    const stLines = [
+                      'THE REPUBLIC IS DEAD. KNEEL.',
+                      'FOOLS. YOU HANDED ME THE STATE.',
+                      'THE CHAIR IS MINE. BOW TO YOUR PREMIER.'
+                    ];
+                    this.later(() => this.speak(pIdx, stLines[Math.floor(Math.random() * stLines.length)], 'official'), this.fast ? 60 : 950);
+                  }
+                  const wBotsE = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.party === 'C' && p.idx !== pIdx));
                   const lBotsE = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.party === 'W'));
-                  if (wBotsE[0]) this.later(() => this.speak(wBotsE[0].idx, `HA!! YOU ELECTED STALIN!!`, 'official'), this.fast ? 80 : 1100);
+                  if (wBotsE[0]) this.later(() => this.speak(wBotsE[0].idx, `HA!! YOU ELECTED STALIN!!`, 'official'), this.fast ? 80 : 1850);
                   if (lBotsE[0]) this.later(() => this.speak(lBotsE[0].idx, `NOOO!! HOW DID WE VOTE ДА ON ${pObj.name.toUpperCase()}?!`, 'official'), this.fast ? 140 : 2600);
                   this.later(() => this.endGame('C', `Stalin (${pObj.name}) was elected Premier in the Stalin Zone!`), this.fast ? 380 : 5400);
                 } else {
@@ -12755,9 +13191,9 @@
                   this.emitFX({ kind: 'foley', sound: 'cnsConfirm' });
                   this.log(`${pObj.name} is Confirmed Not Stalin (CNS).`, 'W');
                   UI.renderSeatTags();
-                  this.later(() => this.startLegislative(), this.fast ? 250 : 1550);
+                  this.later(() => this.startLegislative(), this.fast ? 250 : 1850);
                 }
-              }, this.fast ? 220 : 1200);
+              }, this.fast ? 220 : 3200);
               return;
             }
             this.startLegislative();
@@ -12774,7 +13210,9 @@
     },
 
     triggerChaos() {
+      const hadLimits = (this.lastSec !== null || this.lastPrem !== null);
       this.tracker = 0; this.lastSec = null; this.lastPrem = null; this.activeTableMandate = null;
+      if (hadLimits) this.log('Term limits reset — both prior officeholders are eligible again.', 'sys');
       this.ensureDeck(); const top = this.deck.pop();
       const isMPChaos = (this.white === 4 || this.comm === 5);
       this.emitFX({ kind: 'chaosSlam', card: top });
@@ -12919,18 +13357,19 @@
       const winParty = this.white >= 5 ? 'W' : (this.comm >= 6 ? 'C' : null);
 
       const fireTeamEndReactions = (party) => {
+        this.emitFX({ kind: 'victoryMood', winner: party });
         const sendWave = (baseDelay) => {
           const endRx = [];
           this.players.forEach((bp, bi) => {
             if (!bp.alive) return;
             const won = (bp.party === party);
-            endRx.push({ seat: bi, type: won ? 'cheer' : 'slump', delay: baseDelay + (bi % 4) * 95 });
+            endRx.push({ seat: bi, type: won ? 'win_cheer' : 'lose_slump', delay: baseDelay + (bi % 4) * 80 });
           });
           if (endRx.length) this.emitFX({ kind: 'reactions', list: endRx });
         };
         // Two waves so winners stay celebrating & losers stay slumped across the full 5s resonance window
         sendWave(0);
-        this.later(() => sendWave(0), this.fast ? 120 : 2100);
+        this.later(() => sendWave(0), this.fast ? 120 : 2450);
         // Victory & defeat table speech bubbles so player can look around and see everyone react!
         const winLines = party === 'W'
           ? [`YES!! WHITES WIN!`, `WE ACTUALLY PULLED IT OFF!`, `MOSCOW IS SAVED — POUR THE VODKA!`, `GET OUT OF MY KREMLIN, COMMIES!`]
@@ -13180,7 +13619,7 @@
       UI.updateHUD(); this.renderClientActionDock(); this.broadcastState();
 
       this.powerCallRecs = [];
-      if (!NET.active) this.runExecPowerTableCalls(pw, targets);
+      if (!NET.active && pw !== 'investigate') this.runExecPowerTableCalls(pw, targets);
       if (secP.isHuman) {
         this.startTurnTimer(this.sec, () => this.resolvePower(pw, this.botChoosePowerTarget(this.sec, pw, targets)));
       } else if (pw === 'execution' && this.mode !== 'watch' && this.players.some(p => p.isHuman && p.alive)) {
@@ -13249,10 +13688,10 @@
           const origDecl = ORIG_AI.lastInvDecl[this.sec + ':' + targetIdx];
           let claimParty = origDecl || tgt.party;
           if (secP.role === 'S') {
-            // v5.8 Stalin almost NEVER creates a 1-for-1 conflict (which freezes Stalin out of Premier in SZ!).
+            // v5.9 Stalin almost NEVER creates a 1-for-1 conflict (which freezes Stalin out of Premier in SZ!).
             // Vouch 'W' unless target is an already-burned Communist the table has dead-to-rights.
             const avgsInv = this.captureWhiteSus();
-            const tgtBurned = (avgsInv[targetIdx] ?? 0.35) >= 0.62 || BRAIN.inActiveFeud(targetIdx);
+            const tgtBurned = (avgsInv[targetIdx] ?? 0.35) >= 0.72 && BRAIN.inActiveFeud(targetIdx);
             claimParty = (tgt.party === 'C' && tgtBurned) ? 'C' : 'W';
           } else if (!origDecl && secP.role !== 'W') {
             claimParty = (tgt.party === 'C') ? 'W' : (Math.random() < 0.65 ? 'C' : 'W');
@@ -13306,7 +13745,7 @@
         }, 650);
         this.later(() => UI.showToast(`${tgt.name.toUpperCase()} EXECUTED${NET.active ? ' (VC MUTED)' : ''}`, 'C'), 2550);
         this.log(`${secP.name} EXECUTED ${tgt.name}!`, 'C');
-        // v5.8 If target is ALREADY Confirmed Not Stalin (CNS), skip redundant WAS [NAME] STALIN? animation!
+        // v5.9 If target is ALREADY Confirmed Not Stalin (CNS), skip redundant WAS [NAME] STALIN? animation!
         const alreadyCns = BRAIN.cns.has(targetIdx) && tgt.role !== 'S';
         if (alreadyCns) {
           this.later(() => {
@@ -13325,29 +13764,30 @@
           this.later(() => { this.advanceSecretary(); this.startNomination(); }, this.fast ? 450 : 4200);
           return;
         }
-        // Zero-spoiler post-shot Stalin check: identical standoff & gunshot every time, then amber spotlight -> obvious verdict!
+        // Zero-spoiler post-shot Stalin check: identical standoff & gunshot every time, then locked spotlight zoom (+2s longer) -> obvious verdict!
         const checkAt = this.fast ? 180 : 2850;
-        const revealAt = this.fast ? 380 : 4000;
+        const revealAt = this.fast ? 380 : 6000;
         this.later(() => {
           SCENE.triggerStalinCheck(targetIdx);
-          UI.showStalinBanner('EXECUTION CHECK', `WAS ${tgt.name.toUpperCase()} STALIN?`, 'Checking the body…', 'wait', this.fast ? 250 : 1250);
+          UI.showStalinBanner('EXECUTION CHECK', `WAS ${tgt.name.toUpperCase()} STALIN?`, 'Checking the body…', 'wait', this.fast ? 250 : 3250);
         }, checkAt);
         if (tgt.role === 'S') {
           this.pushSusMoment(this.sec, -0.50, `Executed Stalin (${tgt.name}) to win the match`, 30, 'trust');
           this.later(() => {
             if (secP.dossier.govs && secP.dossier.govs.length) secP.dossier.govs[secP.dossier.govs.length - 1].power = `Executed ${tgt.name} (STALIN)`;
             SCENE.resolveStalinCheck(targetIdx, 'executed');
+            this.emitFX({ kind: 'victoryMood', winner: 'W' });
             UI.showStalinBanner('EXECUTION VERDICT', `★ CONFIRMED STALIN — ELIMINATED!`, `${secP.name} shot Stalin (${tgt.name}). Whites win!`, 'stalin-dead', this.fast ? 400 : 2200);
             UI.showToast(`★ CONFIRMED STALIN (${tgt.name.toUpperCase()}) ELIMINATED!`, 'W');
             this.emitFX({ kind: 'foley', sound: 'execStalin' });
             this.emitFX({ kind: 'foley', sound: 'stalinZone' });
             this.emitFX({ kind: 'foley', sound: 'chaosSlam' });
             const sendExWave = () => {
-              const endRx = this.players.filter(bp => bp.alive).map(bp => ({ seat: bp.idx, type: bp.party === 'W' ? 'cheer' : 'slump', delay: (bp.idx % 4) * 90 }));
+              const endRx = this.players.filter(bp => bp.alive).map(bp => ({ seat: bp.idx, type: bp.party === 'W' ? 'win_cheer' : 'lose_slump', delay: (bp.idx % 4) * 80 }));
               if (endRx.length) this.emitFX({ kind: 'reactions', list: endRx });
             };
             sendExWave();
-            this.later(sendExWave, this.fast ? 120 : 2200);
+            this.later(sendExWave, this.fast ? 120 : 2450);
             const wBotsX = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.party === 'W'));
             const lBotsX = shuffle(this.players.filter(p => p.alive && !p.isHuman && p.party === 'C'));
             if (wBotsX[0]) this.later(() => this.speak(wBotsX[0].idx, `BULLSEYE!! STALIN IS DOWN!!`, 'official'), this.fast ? 80 : 1100);
@@ -13369,9 +13809,9 @@
           UI.renderSeatTags();
           this.broadcastState();
         }, revealAt);
-        this.sayEventReaction('exec_after', { exclude: [this.sec, targetIdx], secName: secP.name, tgtName: tgt.name }, this.fast ? 450 : 4450);
+        this.sayEventReaction('exec_after', { exclude: [this.sec, targetIdx], secName: secP.name, tgtName: tgt.name }, this.fast ? 450 : 6450);
         this.broadcastState();
-        this.later(() => { this.advanceSecretary(); this.startNomination(); }, this.fast ? 700 : 5850);
+        this.later(() => { this.advanceSecretary(); this.startNomination(); }, this.fast ? 700 : 7850);
         return;
       }
       this.later(() => { this.advanceSecretary(); this.startNomination(); }, 1600);
@@ -13546,7 +13986,7 @@
     },
 
     runExecPowerTableCalls(pw, targets) {
-      if (!targets || !targets.length) return;
+      if (pw === 'investigate' || !targets || !targets.length) return;
       const pool = this.players.filter(p => p.alive && !p.isHuman && p.idx !== this.sec);
       if (!pool.length) return;
       const avgs = this.captureWhiteSus();
@@ -13562,8 +14002,8 @@
           } else {
             // Comm/Stalin urges shooting a clean White (or a burned teammate for cover!)
             const whiteTgts = targets.filter(t => t.role === 'W').sort((x, y) => (avgs[y.idx] ?? 0.35) - (avgs[x.idx] ?? 0.35));
-            const burnedAlly = targets.find(t => t.role === 'C' && ((avgs[t.idx] ?? 0) >= 0.62 || BRAIN.inActiveFeud(t.idx)));
-            pick = (burnedAlly && Math.random() < 0.35) ? burnedAlly : (whiteTgts[0] || targets[0]);
+            const burnedAlly = targets.find(t => t.role === 'C' && (avgs[t.idx] ?? 0) >= 0.78 && BRAIN.inActiveFeud(t.idx));
+            pick = (burnedAlly && Math.random() < 0.12) ? burnedAlly : (whiteTgts[0] || targets[0]);
             reason = `Shoot ${pick.name} — their vote record and claims don't add up.`;
           }
         } else if (pw === 'investigate') {
@@ -13810,31 +14250,33 @@
       const myIdx = this.mySeatIdx;
       const amOnTicket = (myIdx === this.sec || myIdx === this.prem);
 
-      // 1. PRIORITY IN STALIN ZONE: Force Flip -> Reset Term-Limited Nominees (never against your own ticket)
+      // 1. PRIORITY IN STALIN ZONE: Force Flip -> Reset BOTH Term-Limited Nominees (especially CNS in bold; never against your own ticket)
       if (!amOnTicket && this.comm >= 3 && this.comm <= 4) {
-        const tlTrusted = this.players
-          .filter(p =>
-            p.alive && !BRAIN.inActiveFeud(p.idx) &&
-            (BRAIN.cns.has(p.idx) || (avgs[p.idx] ?? 0.35) < 0.36) &&
-            (p.idx === this.lastPrem || (aliveCnt > 5 && p.idx === this.lastSec))
-          )
-          .sort((a, b) => (BRAIN.cns.has(b.idx) ? 1 : 0) - (BRAIN.cns.has(a.idx) ? 1 : 0) || (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35))[0];
+        const tlAll = this.players
+          .filter(p => p.alive && (p.idx === this.lastPrem || (aliveCnt > 5 && p.idx === this.lastSec)))
+          .sort((a, b) => (BRAIN.cns.has(b.idx) ? 1 : 0) - (BRAIN.cns.has(a.idx) ? 1 : 0) || (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35));
+        const tlTrusted = tlAll.find(p => !BRAIN.inActiveFeud(p.idx) && (BRAIN.cns.has(p.idx) || (avgs[p.idx] ?? 0.35) < 0.36));
         if (tlTrusted) {
-          const tag = BRAIN.cns.has(tlTrusted.idx) ? ' (CNS)' : '';
+          const fmtPlain = p => `${p.name}${BRAIN.cns.has(p.idx) ? ' (CNS)' : ''}`;
+          const fmtHtml = p => BRAIN.cns.has(p.idx) ? `<strong>${p.name} (CNS)</strong>` : p.name;
+          const plainNames = tlAll.map(fmtPlain).join(' & ');
+          const htmlNames = tlAll.map(fmtHtml).join(' &amp; ');
+          const plural = tlAll.length > 1;
           opts.push({
             kind: 'FORCE_FLIP',
             targetCns: tlTrusted.idx,
-            btnLabel: `Force Flip → Reset ${tlTrusted.name}${tag}`,
-            shortLabel: `Force flip → reset ${tlTrusted.name}`,
-            pitch: `${tlTrusted.name} is term-limited — let's НЕТ to a Chaos flip to reset nominees and re-elect ${tlTrusted.name}.`,
-            secondLine: `Seconded — НЕТ to reset ${tlTrusted.name}.`,
+            btnLabel: `Force Flip → Reset ${plainNames}`,
+            btnHtmlLabel: `Force Flip → Reset ${htmlNames}`,
+            shortLabel: `Force flip → reset ${plainNames}`,
+            pitch: `${plainNames} ${plural ? 'are' : 'is'} term-limited — let's НЕТ to a Chaos flip to reset ${plural ? 'both nominees' : tlTrusted.name}.`,
+            secondLine: `Seconded — НЕТ to flip and reset ${plainNames}.`,
             pushbackLine: `Too risky — no flip.`
           });
         }
       }
 
-      // 2. Skip to a Trustworthy Upcoming Secretary (within tracker limit; never skip your own ticket)
-      const maxSkipSteps = Math.min(3, 2 - this.tracker);
+      // 2. Skip to the MOST TRUSTED Upcoming Secretary in reach before the next Chaos flip (never skip your own ticket)
+      const maxSkipSteps = Math.max(0, 2 - this.tracker);
       if (!amOnTicket && maxSkipSteps >= 1 && (this.comm >= 3 || (avgs[this.sec] ?? 0.35) >= 0.42 || BRAIN.inActiveFeud(this.sec))) {
         const n = this.players.length;
         const cleanCands = [];
@@ -13843,30 +14285,34 @@
           if (!this.players[cand] || !this.players[cand].alive) continue;
           seen++;
           const sus = avgs[cand] ?? 0.35;
-          if ((sus < 0.36 || BRAIN.cns.has(cand)) && !BRAIN.inActiveFeud(cand)) {
-            cleanCands.push({ player: this.players[cand], stepsAway: seen, sus });
+          if (!BRAIN.inActiveFeud(cand) && (sus < 0.40 || BRAIN.cns.has(cand))) {
+            const trustScore = sus - (BRAIN.cns.has(cand) ? 0.18 : 0);
+            cleanCands.push({ player: this.players[cand], stepsAway: seen, sus, trustScore });
           }
         }
-        cleanCands.sort((a, b) => a.sus - b.sus);
+        cleanCands.sort((a, b) => a.trustScore - b.trustScore || a.stepsAway - b.stepsAway);
         if (cleanCands.length) {
           const best = cleanCands[0];
+          const cnsTag = BRAIN.cns.has(best.player.idx) ? ' (CNS)' : '';
           opts.push({
             kind: 'SKIP_TO_CLEAN',
             targetSec: best.player.idx,
-            btnLabel: `Skip → ${best.player.name} (${best.stepsAway} away)`,
+            btnLabel: `Skip → ${best.player.name}${cnsTag} (${best.stepsAway} away)`,
+            btnHtmlLabel: BRAIN.cns.has(best.player.idx) ? `Skip → <strong>${best.player.name} (CNS)</strong> (${best.stepsAway} away)` : undefined,
             shortLabel: `Skip → ${best.player.name}`,
-            pitch: `Let's vote НЕТ and pass the gavel to ${best.player.name} in ${best.stepsAway === 1 ? 'the next seat' : best.stepsAway + ' seats'}.`,
+            pitch: `Let's vote НЕТ and pass the gavel to ${best.player.name}${cnsTag} in ${best.stepsAway === 1 ? 'the next seat' : best.stepsAway + ' seats'} — most trusted in reach.`,
             secondLine: `Seconded — skip to ${best.player.name}. НЕТ.`,
             pushbackLine: `Don't burn the tracker — ДА.`
           });
         }
       }
 
-      // 3. Call Conflict Freeze ONLY if one of the feuding players is on the current ballot, not already agreed upon, AND never freezing yourself!
+      // 3. Call Conflict Freeze ONLY if an UNRESOLVED feud (neither side vindicated yet) is on the current ballot, not already agreed upon, AND never freezing yourself!
       const activeFeud = (BRAIN.feuds || []).find(f => {
         if (!this.players[f.a]?.alive || !this.players[f.b]?.alive) return false;
         if (f.a === myIdx || f.b === myIdx) return false;
         if (f.a !== this.sec && f.b !== this.sec && f.a !== this.prem && f.b !== this.prem) return false;
+        if (!BRAIN.isFeudActiveFor(f, f.a) || !BRAIN.isFeudActiveFor(f, f.b)) return false;
         const fk = `${Math.min(f.a, f.b)}-${Math.max(f.a, f.b)}`;
         return !(this.agreedFreezes && this.agreedFreezes.has(fk));
       });
@@ -13904,7 +14350,7 @@
           pushbackLine: `Not enough proof — ДА.`
         });
       }
-      // v5.8 Don't offer a duplicate Table Call whose kind is already active on this ballot or ongoing mandate
+      // v5.9 Don't offer a duplicate Table Call whose kind is already active on this ballot or ongoing mandate
       const activeKinds = new Set();
       if (this.tablePlan && this.tablePlan.kind) activeKinds.add(this.tablePlan.kind);
       if (this.activeTableMandate && this.activeTableMandate.kind) activeKinds.add(this.activeTableMandate.kind);
@@ -13983,11 +14429,11 @@
       const secP = this.players[this.sec], premP = this.players[this.prem];
       if (!secP || !premP) return null;
 
-      // v5.8 Both White AND Communist/Stalin bots can initiate Table Calls (Comms do it to look White or sow confusion!)
+      // v5.9 Both White AND Communist/Stalin bots can initiate Table Calls (Comms do it to look White or sow confusion!)
       const whiteSpeakers = this.players
         .filter(p => p.alive && !p.isHuman && p.role === 'W' && p.idx !== this.sec && p.idx !== this.prem)
         .sort((a, b) => (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35));
-      // v5.8 Burned Communists can still speak & make Table Calls to sow confusion (while NEVER vouching for or incriminating Stalin!)
+      // v5.9 Burned Communists can still speak & make Table Calls to sow confusion (while NEVER vouching for or incriminating Stalin!)
       const evilSpeakers = this.players
         .filter(p => p.alive && !p.isHuman && p.role !== 'W' && p.idx !== this.sec && p.idx !== this.prem)
         .sort((a, b) => (avgs[a.idx] ?? 0.35) - (avgs[b.idx] ?? 0.35));
@@ -13999,7 +14445,7 @@
       const secFeud = BRAIN.inActiveFeud(this.sec);
       const premFeud = BRAIN.inActiveFeud(this.prem);
 
-      // 0. VOTING BLOC CALLOUT (v5.8): Shout out suspicious voting blocs on the ballot!
+      // 0. VOTING BLOC CALLOUT (v5.9): Shout out suspicious voting blocs on the ballot!
       const activeBloc = (this.voteBlocs || []).find(b =>
         !(this.agreedBlocs && this.agreedBlocs.has(b.key)) &&
         b.seats.some(s => (s === this.sec || s === this.prem) && this.players[s]?.alive && !BRAIN.cns.has(s)) &&
@@ -14024,12 +14470,12 @@
         };
       }
 
-      // 1. CONFLICT FREEZE ("Box Them Both"): Only call ONCE per feud — once agreed, bots enforce it silently without spamming!
+      // 1. CONFLICT FREEZE ("Box Them Both"): Only call ONCE per unresolved feud (neither side vindicated) — once agreed, bots enforce it silently!
       if ((secFeud || premFeud) && !(this.white >= 4 && !premFeud && BRAIN.cns.has(this.prem))) {
         const bad = premFeud ? premP : secP;
-        const feudPair = BRAIN.feuds.find(f => f.a === bad.idx || f.b === bad.idx);
+        const feudPair = BRAIN.feuds.find(f => (f.a === bad.idx || f.b === bad.idx) && BRAIN.isFeudActiveFor(f, f.a) && BRAIN.isFeudActiveFor(f, f.b));
         const fKey = feudPair ? `${Math.min(feudPair.a, feudPair.b)}-${Math.max(feudPair.a, feudPair.b)}` : `solo-${bad.idx}`;
-        if (!(this.agreedFreezes && this.agreedFreezes.has(fKey))) {
+        if (feudPair && !(this.agreedFreezes && this.agreedFreezes.has(fKey))) {
           const other = feudPair ? this.players[feudPair.a === bad.idx ? feudPair.b : feudPair.a] : null;
           const pairTxt = other ? `${bad.name} and ${other.name}` : bad.name;
           return {
@@ -14057,45 +14503,56 @@
           p.alive && p.idx !== termLimitedCns?.idx && BRAIN.cns.has(p.idx) && this.isEligiblePremier(p.idx) && (avgs[p.idx] ?? 0.35) < 0.34
         );
         if (termLimitedCns && !otherCleanCns && (avgs[this.prem] ?? 0.35) >= 0.28) {
+          const tlAllBot = this.players
+            .filter(p => p.alive && (p.idx === this.lastPrem || (aliveCnt > 5 && p.idx === this.lastSec)))
+            .sort((a, b) => (BRAIN.cns.has(b.idx) ? 1 : 0) - (BRAIN.cns.has(a.idx) ? 1 : 0));
+          const bothLbl = tlAllBot.map(p => `${p.name}${BRAIN.cns.has(p.idx) ? ' (CNS)' : ''}`).join(' & ');
           return {
             kind: 'FORCE_FLIP',
             proposer,
             targetCns: termLimitedCns.idx,
             supporters: [proposer],
             opponents: [],
-            shortLabel: `НЕТ → flip to reset ${termLimitedCns.name} (CNS)`,
-            pitch: `${termLimitedCns.name} is term-limited and nobody else is proven CNS — let's НЕТ to flip and put ${termLimitedCns.name} right back in.`,
-            secondLine: `Seconded — НЕТ to reset ${termLimitedCns.name}.`,
+            shortLabel: `НЕТ → flip to reset ${bothLbl}`,
+            pitch: `${bothLbl} ${tlAllBot.length > 1 ? 'are' : 'is'} term-limited — let's НЕТ to a Chaos flip to reset ${tlAllBot.length > 1 ? 'both' : termLimitedCns.name} and put ${termLimitedCns.name} back in.`,
+            secondLine: `Seconded — НЕТ to reset ${bothLbl}.`,
             pushbackLine: `Too risky — no flip.`
           };
         }
       }
 
-      // 3. НЕТ-VOTE SKIP TO A TRUSTED PRESIDENT WITHIN THE NEXT 3 SEATS (Stalin Zone table-wide play)
+      // 3. НЕТ-VOTE SKIP TO THE MOST TRUSTED SECRETARY IN REACH BEFORE NEXT FLIP (Stalin Zone table-wide play)
       if (this.comm >= 3 && this.tracker < 2 && (avgs[this.sec] ?? 0.35) >= 0.42 && !(this.white >= 4 && BRAIN.cns.has(this.prem))) {
-        const maxLook = Math.min(3, 2 - this.tracker);
+        const maxLook = Math.max(0, 2 - this.tracker);
         const upcoming = this.getUpcomingSecretaries(maxLook);
-        const cleanNext = upcoming.find(u =>
-          !BRAIN.inActiveFeud(u.player.idx) &&
-          ((avgs[u.player.idx] ?? 0.35) <= 0.24 || (BRAIN.cns.has(u.player.idx) && (avgs[u.player.idx] ?? 0.35) <= 0.30))
-        );
+        const cleanNext = upcoming
+          .filter(u =>
+            !BRAIN.inActiveFeud(u.player.idx) &&
+            ((avgs[u.player.idx] ?? 0.35) <= 0.32 || (BRAIN.cns.has(u.player.idx) && (avgs[u.player.idx] ?? 0.35) <= 0.36))
+          )
+          .sort((a, b) => {
+            const sa = (avgs[a.player.idx] ?? 0.35) - (BRAIN.cns.has(a.player.idx) ? 0.18 : 0);
+            const sb = (avgs[b.player.idx] ?? 0.35) - (BRAIN.cns.has(b.player.idx) ? 0.18 : 0);
+            return sa - sb || a.step - b.step;
+          })[0];
         if (cleanNext) {
           const stepsTxt = cleanNext.step === 1 ? 'next' : `in ${cleanNext.step} seats`;
+          const cnsTag = BRAIN.cns.has(cleanNext.player.idx) ? ' (CNS)' : '';
           return {
             kind: 'SKIP_TO_CLEAN',
             proposer,
             targetSec: cleanNext.player.idx,
             supporters: [proposer],
             opponents: [],
-            shortLabel: `НЕТ — skip ${secP.name} to ${cleanNext.player.name} (${stepsTxt})`,
-            pitch: `Skip ${secP.name} — ${cleanNext.player.name} is Secretary ${stepsTxt} and far more trustworthy. Vote НЕТ.`,
+            shortLabel: `НЕТ — skip ${secP.name} to ${cleanNext.player.name}${cnsTag} (${stepsTxt})`,
+            pitch: `Skip ${secP.name} — ${cleanNext.player.name}${cnsTag} is Secretary ${stepsTxt} and the most trusted in reach. Vote НЕТ.`,
             secondLine: `Seconded — skip to ${cleanNext.player.name}. НЕТ.`,
             pushbackLine: `Don't burn the tracker — ДА.`
           };
         }
       }
 
-      // 5. v5.8 Communist Misdirection / Cover Table Call: sow plausible-sounding doubt!
+      // 5. v5.9 Communist Misdirection / Cover Table Call: sow plausible-sounding doubt!
       //    CRITICAL: If the Communist caller has their cover blown, NEVER skip to / vouch for Stalin (don't incriminate Stalin!)
       if (evilSpeakers.length && this.tracker < 2 && Math.random() < 0.26) {
         const commProp = evilSpeakers[0].idx;
@@ -14204,7 +14661,7 @@
       const pCns = BRAIN.cns.has(premIdx);
       const sWhite = BRAIN.whitePassed[secIdx] || 0, pWhite = BRAIN.whitePassed[premIdx] || 0;
 
-      // v5.8 White vote-record fingerprinting callout (shout out sus voting blocs or repeat anomalies)
+      // v5.9 White vote-record fingerprinting callout (shout out sus voting blocs or repeat anomalies)
       if (me.role === 'W' && !leanYes && this.voterFlags) {
         const sFlag = this.voterFlags[secIdx] || {};
         const pFlag = this.voterFlags[premIdx] || {};
@@ -14220,7 +14677,7 @@
         }
       }
 
-      // v5.8 Communist & Stalin strategic cover / subtle misdirection comments (sound White or sow plausible doubt!)
+      // v5.9 Communist & Stalin strategic cover / subtle misdirection comments (sound White or sow plausible doubt!)
       if ((me.role === 'C' || me.role === 'S') && Math.random() < 0.45) {
         if (!leanYes && secP.role === 'W' && sSus < 0.38 && premP.role === 'W') {
           const misdirect = [
@@ -14492,7 +14949,10 @@
     botChoosePremier(secIdx) {
       const origPick = ORIG_AI.pickPremier(this, secIdx);
       if (origPick !== null) return origPick;
-      const me = this.players[secIdx], v = BRAIN.view(secIdx), elig = this.players.filter(p => this.isEligiblePremier(p.idx));
+      const me = this.players[secIdx], v = BRAIN.view(secIdx);
+      const allElig = this.players.filter(p => this.isEligiblePremier(p.idx));
+      const nonDirect = allElig.filter(p => !BRAIN.feuds.some(f => (f.a === secIdx && f.b === p.idx) || (f.b === secIdx && f.a === p.idx)));
+      const elig = nonDirect.length ? nonDirect : allElig;
       if (me.role === 'W') {
         elig.sort((a, b) => {
           const s = x => v[x.idx].pE + (this.comm >= 3 ? v[x.idx].pS * 2.5 : 0) - (BRAIN.cns.has(x.idx) ? 0.45 : 0) + (BRAIN.inActiveFeud(x.idx) ? 0.65 : 0) - (BRAIN.whitePassed[x.idx] || 0) * 0.14 - (BRAIN.vetoClears[x.idx] || 0) * 0.35;
@@ -14686,7 +15146,7 @@
 
     botSecretaryDiscard(secIdx, drawn) {
       const me = this.players[secIdx], wIdx = drawn.indexOf('W'), cIdx = drawn.indexOf('C');
-      // v5.8 Non-Stalin Communist Presidents pass Reds as much as possible (~85-96%), varied & deck-aware
+      // v5.9 Non-Stalin Communist Presidents pass Reds as much as possible (~85-96%), varied & deck-aware
       if (me && me.role === 'C' && wIdx !== -1 && cIdx !== -1) {
         const wCount = drawn.filter(x => x === 'W').length;
         const premP = this.players[this.prem];
@@ -14704,7 +15164,7 @@
           return cIdx;
         }
       }
-      // v5.8 Dynamic Stalin legislative tempo (overrides predictable defaults when Stalin has a choice)
+      // v5.9 Dynamic Stalin legislative tempo (overrides predictable defaults when Stalin has a choice)
       if (me && me.role === 'S' && wIdx !== -1 && cIdx !== -1 && this.white < 4) {
         const stStyle = this.stalinStyle || 'OPPORTUNIST';
         const avgs = this.captureWhiteSus();
@@ -14728,7 +15188,7 @@
 
     botPremierPlay(premIdx, passed) {
       const me = this.players[premIdx], wIdx = passed.indexOf('W'), cIdx = passed.indexOf('C');
-      // v5.8 Non-Stalin Communist Premiers push Reds when safe/high-value, but vary play & avoid blowing cover into unnecessary conflicts!
+      // v5.9 Non-Stalin Communist Premiers push Reds when safe/high-value, but vary play & avoid blowing cover into unnecessary conflicts!
       if (me && me.role === 'C' && wIdx !== -1 && cIdx !== -1) {
         const secP = this.players[this.sec];
         if (this.comm >= 5) return cIdx; // Instant Communist win!
@@ -14745,7 +15205,7 @@
         else if (secSus >= 0.42) playRedProb = 0.74; // Easy frame against already-murky Secretary
         return (Math.random() < playRedProb) ? cIdx : wIdx;
       }
-      // v5.8 Dynamic Stalin Premier play (DEEP_COVER earns trust early, DISRUPTOR pushes tempo)
+      // v5.9 Dynamic Stalin Premier play (DEEP_COVER earns trust early, DISRUPTOR pushes tempo)
       if (me && me.role === 'S' && wIdx !== -1 && cIdx !== -1 && this.white < 4) {
         const stStyle = this.stalinStyle || 'OPPORTUNIST';
         const avgs = this.captureWhiteSus();
@@ -14773,7 +15233,7 @@
     },
 
     botMakeSecClaim(secIdx, drawn, enacted) {
-      // v5.8 Never start a pointless 2W vs 1W1C feud when a White policy was already enacted!
+      // v5.9 Never start a pointless 2W vs 1W1C feud when a White policy was already enacted!
       const me0 = this.players[secIdx];
       if (enacted === 'W' && me0 && me0.role !== 'W' && this.passed && this.passed.length === 2) {
         const pw = this.passed.filter(c => c === 'W').length;
@@ -14789,7 +15249,7 @@
     },
 
     botMakePremClaim(premIdx, enacted, passed) {
-      // v5.8 Never start a pointless 2W vs 1W1C feud when a White policy was already enacted!
+      // v5.9 Never start a pointless 2W vs 1W1C feud when a White policy was already enacted!
       const me0 = this.players[premIdx];
       if (enacted === 'W' && me0 && me0.role !== 'W') {
         if (this.secPassed === '2W' || this.secPassed === '1W1C') return this.secPassed;
